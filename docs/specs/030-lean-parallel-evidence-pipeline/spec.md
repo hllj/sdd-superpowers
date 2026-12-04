@@ -1,9 +1,19 @@
 # Feature 030: Lean, Parallel, Evidence-Gated SDD Pipeline
 
 **Status:** Approved
+**Version:** 1.0.1
 **Created:** 2026-12-04
 **Branch:** `030-lean-parallel-evidence-pipeline`
 **PRD:** [prd.md](prd.md)
+
+---
+
+## Changelog
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0.0 | 2026-12-04 | Initial approved spec |
+| 1.0.1 | 2026-12-04 | PATCH: AC-1.7 target changed from an absolute "under 2,000 words" to "at most 50% of the original plan's word count". Spec 028 has no spec.md, so an absolute target is unreliable; the relative reduction measures the intent. User-approved during final review. |
 
 ---
 
@@ -72,7 +82,7 @@ This feature makes plans contract-level, runs independent tasks in parallel on a
 - [ ] **AC-1.4** Given a Review Focus entry, When the plan is inspected, Then exactly one task names a test case that pins that entry.
 - [ ] **AC-1.5** Given the plan is saved, When `sdd-plan` hands off, Then it offers Parallel and Native, recommends one, and gives a one-sentence reason drawn from the plan's content.
 - [ ] **AC-1.6** Given the `sdd-plan` template and skill files, When `tests/016-verify-skill-structure.sh` runs, Then it fails if the plan template contains a fenced code block outside its Wave 0 section.
-- [ ] **AC-1.7** Given spec 028, When it is re-planned once under the new template, Then the resulting plan is under 2,000 words, and the word count is recorded in feature 030's `evidence.md`.
+- [ ] **AC-1.7** Given spec 028, When it is re-planned once under the new template, Then the resulting plan's word count is at most 50% of the original 028 plan's word count, and both counts are recorded in feature 030's `evidence.md`.
 
 ### Story 2: Parallel wave execution
 

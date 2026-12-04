@@ -541,7 +541,7 @@ summarize
 - [ ] **Run the suite:** `bash tests/hooks/run_all.sh && bash tests/016-verify-skill-structure.sh`. Expected: every test file passes, and the output reads "All N skills pass structural validation."
 - [ ] **Check the manifests:** `jq . hooks/hooks.json .claude-plugin/plugin.json .claude-plugin/marketplace.json`. Expected: valid JSON.
 - [ ] **Check history is linear:** `git log --merges <merge-base>..HEAD`. Expected: empty (AC-2.9).
-- [ ] **Re-plan spec 028 once (AC-1.7):** dispatch a Sonnet agent with the new `sdd-plan` template, writing to a scratch path outside the repo. Then `wc -w` the result. Expected: under 2,000 words.
+- [ ] **Re-plan spec 028 once (AC-1.7):** dispatch a Sonnet agent with the new `sdd-plan` template, writing to a scratch path outside the repo. Then `wc -w` the result. Expected: at most 50% of the original plan's word count (spec v1.0.1).
 - [ ] **Run the final review:** run `sdd-review` on the branch, then the fix pass, then write `docs/specs/030-lean-parallel-evidence-pipeline/evidence.md`. Coverage is `unsupported` (Bash), so every changed branch is enumerated by hand. The status becomes PASS only after the user approves the rulings.
 - [ ] **Hand off:** `finishing-a-development-branch`.
 

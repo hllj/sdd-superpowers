@@ -137,7 +137,7 @@ This repo dogfoods itself, so each phase must leave the pipeline usable:
 ## Success Criteria
 
 - The plan template contains no implementation code blocks outside Wave 0. `tests/016-verify-skill-structure.sh` checks this.
-- Re-planning spec 028 under the new template produces a plan under 2,000 words, down from 6,273. This is verified once, as a one-off check recorded in feature 030's `evidence.md`.
+- Re-planning spec 028 under the new template produces a plan at most 50% of the original's 6,273 words (spec v1.0.1). This is verified once, as a one-off check recorded in feature 030's `evidence.md`.
 - A plan with two independent tasks in one wave dispatches both implementers concurrently, each in its own worktree, and produces linear feature-branch history containing both tasks' commits.
 - No implementer dispatch inherits the session model. Implementers run on Sonnet (Opus only on escalation), and the reviewer and spec-challenger run on Opus.
 - A feature branch numbered ≥030 cannot be merged locally into main/master unless its `evidence.md` is at `Status: PASS`. The hook test suite shows:
