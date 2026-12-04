@@ -19,6 +19,7 @@ Combines features 031 (per-spec progress log and handoff) and 032 (lean plugin r
 - **Plan approval and the execution-mode question are gone.** After spec approval the user stops only at evidence sign-off and the merge or PR choice (plus four stop conditions and a MAJOR spec change).
 - **`SubagentStart` fires only** for `implementer`, `spec-challenger` and `code-reviewer`.
 - **Requires Claude Code 2.1.91 or later**, which puts the plugin `bin/` directory on PATH.
+- **The evidence gate covers every numbered feature.** `finishing-a-development-branch` and the merge hook now require PASS evidence for all features, not only those numbered 030 or higher. A new project starting at 001 is gated from its first feature.
 
 ### Added
 

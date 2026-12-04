@@ -97,7 +97,7 @@ sequenceDiagram
 | No completion claim without fresh verification | `verification-before-completion` |
 | No merge without `evidence.md` reading `**Status:** PASS` | `finishing-a-development-branch` and the merge hook |
 
-PASS needs branch coverage at or above the project's threshold (default 90%), a test or Ruling for every uncovered branch, and your approval. The merge gate applies to features numbered 030 or higher.
+PASS needs branch coverage at or above the project's threshold (default 90%), a test or Ruling for every uncovered branch, and your approval.
 
 ## Skills and agents
 

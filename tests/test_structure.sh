@@ -25,7 +25,7 @@ declare -A GATE_KEYWORD=(
   [sdd-plan]='NEEDS CLARIFICATION'                  # no plan with an unapproved spec or open clarifications
   [sdd-execute]='main/master'                       # never execute on main/master; Parallel mode never in-session
   [sdd-review]='one fix pass'                       # one review, one fix pass, RED then GREEN
-  [finishing-a-development-branch]='evidence-check' # evidence gate before merge (features >= 030)
+  [finishing-a-development-branch]='evidence-check' # evidence gate before merge or PR
   [session-wrap]='lesson'                           # no memory or lesson write without approval
   [test-driven-development]='failing test'          # Iron Law: no code without a failing test
   [verification-before-completion]='fresh evidence' # no completion claim without fresh evidence

@@ -14,14 +14,12 @@ deny() {
   jq -n --arg reason "$1" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
   exit 0
 }
-# Gate one merge head; denies (and exits) if it is a gated feature (>= 030) without PASS evidence on that head.
+# Gate one merge head; denies (and exits) if it resolves to a feature spec without PASS evidence on that head.
 check_head() {
-  local repo="$1" head="$2" spec_dir spec_name n
+  local repo="$1" head="$2" spec_dir spec_name
   spec_dir=$(spec_dir_for_source "${repo}" "${head}")
   [[ -n "${spec_dir}" ]] || return 0
   spec_name="${spec_dir##*/}"
-  n="${spec_name%%-*}"; n="${n#"${n%%[!0]*}"}"; n="${n:-0}"
-  (( ${#n} > 2 || 10#${n} >= 30 )) || return 0
   evidence_status "${repo}" "${spec_dir}" "${head}" >/dev/null 2>&1 && return 0
   deny "SDD Gate: docs/specs/${spec_name}/evidence.md on ${head} is missing or its Status is not PASS. Run sdd-review (which writes evidence.md) and get **Status:** PASS committed on the feature branch before merging; see finishing-a-development-branch."
 }

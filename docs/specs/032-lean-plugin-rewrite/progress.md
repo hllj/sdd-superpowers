@@ -84,3 +84,4 @@ Phase: review — complete — 2026-12-05 — evidence PASS
 Phase: finish — complete — 2026-12-05
 Fix: memory-index — lint_memory and the memory hook accept an index entry linking the filename (<fname>) as well as the name slug — RED lint and hook tests failed, GREEN suite 21/21 and all 13 memories lint clean
 Ruling: release 031 and 032 together as 5.0.0 instead of 5.0.0 then 6.0.0, and close PR #64 in favour of #66 — the user asked; 5.0.0 never shipped (upstream is 4.0.0) and #66 contains every 031 commit — cost if wrong: none; spec, plan and ADR keep their historical v6.0.0 wording
+Ruling: drop the 030 cutoff so the merge evidence gate covers every numbered feature — the user asked; a new project starting at 001 was never gated by the hook — cost if wrong: merging an old pre-evidence feature branch now needs evidence.md

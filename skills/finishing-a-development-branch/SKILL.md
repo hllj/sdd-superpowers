@@ -20,7 +20,7 @@ effort: high
 ## Gates
 
 - Tests pass before any option is offered.
-- evidence-check passes before a merge or PR, for features numbered 030 or higher; Keep needs no evidence.
+- evidence-check passes before a merge or PR; Keep needs no evidence.
 - Offer exactly 3 options; discard only on explicit user request, confirmed by typing `discard`.
 - Never force-push; never force-remove a worktree.
 
