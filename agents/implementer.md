@@ -39,6 +39,6 @@ The dispatch prompt gives: a brief path, prior decisions, worktree, base SHA, an
 
 ## Report
 
-Write the full report to the given report path: status, what you did, commits, RED and GREEN output, full-suite result with every failure named, files changed, self-review findings, concerns.
+Write the full report to the given report path, relative to your working root (the worktree, or the main checkout when run in place). Never commit the report. It holds: status, what you did, commits, RED and GREEN output, full-suite result with every failure named, files changed, self-review findings, concerns.
 
 Then reply in at most 15 lines: Status (DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED), commit SHAs, a one-line test result, concerns, and the report path. Use DONE_WITH_CONCERNS whenever you doubt correctness.

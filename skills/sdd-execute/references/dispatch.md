@@ -2,7 +2,7 @@
 
 ## Dispatching one task
 
-1. Run `sdd brief <plan> <task-id>`. It prints a `brief:` path and a `report:` path, and clears any stale report from an earlier attempt.
+1. Run `sdd brief <plan> <task-id>`. It prints an absolute `brief:` path and a `report:` path relative to the implementer's working root, and clears any stale report from an earlier attempt.
 2. Dispatch the `implementer` agent (never inherit a model) with this shape, filled in:
 
 ```text
@@ -10,13 +10,13 @@
 Read first: <brief path>   (your requirements; use its values verbatim)
 Prior decisions: <only interfaces/rulings this task consumes, or "none">
 Worktree: <path>   Base SHA: <sha>
-Write your full report to: <report path>
+Write your full report to: <report path>   (relative to your working root; never commit it)
 Reply in ≤15 lines: Status, commits, one-line test result, concerns, report path.
 ```
 
 3. Base SHA is `git rev-parse HEAD`, recorded before dispatch.
 4. Never paste prior history, earlier reports or transcripts into the dispatch. Prior decisions name only what this task consumes.
-5. Read the reply for the status. Read the report file only when you need detail.
+5. Read the reply for the status. Read the report only when you need detail: from `<worktree>/<report path>`, or from the main checkout for an in-place run.
 
 ## Handling status
 

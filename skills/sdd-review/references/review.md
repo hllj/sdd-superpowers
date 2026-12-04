@@ -11,7 +11,7 @@ The `code-reviewer` report holds:
 5. a "Declined to judge" list;
 6. the commands it ran, with output.
 
-When `coverage-format` is `unsupported`, the reviewer enumerates every changed branch by hand and maps each to a test or a Ruling. PASS then needs all enumerated branches resolved.
+When `coverage-format` is `unsupported`, the reviewer enumerates every changed branch by hand and maps each to a test or a Ruling. Coverage is tested branches divided by enumerated branches, and the unsupported case must still meet `branch-threshold`: a Ruling records an uncovered branch but never counts toward coverage.
 
 ## Evidence
 

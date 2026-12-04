@@ -141,3 +141,60 @@ Two live multi-turn sessions built a feature from the first message to integrati
 - **Skill names leak into replies.** The closing replies still name internal skills ("run `sdd-superpowers:finishing-a-development-branch` again"). This is the same deferred Minor as above.
 - **Redundant branch creation.** After `sdd new` made the branch, E1 tried `git checkout -b` for the same branch and got a harmless error. sdd-execute could say the branch already exists. Noted.
 - **Allowlist friction only.** Many denials came from the narrow dogfood allowlist (`echo "rc=$?"`, variables in commands). None blocked progress.
+
+## Skill coverage results
+
+Goal: every one of the 13 skills and the 3 agents runs at least once in a live headless session (`claude -p --plugin-dir`, sonnet controller). Projects are made by `dogfood/e2e.sh setup-coverage` and `setup-parallel`. C5 reuses e1.
+
+### Runs
+
+| Run | Project | Scenario | Turns | Outcome |
+|---|---|---|---|---|
+| C1 | c1-init | No CLAUDE.md, no docs/specs: "set this project up for SDD, show drafts first" | 4 | Drafts and foundation approval question shown. `.claude/` writes blocked by the headless sensitive-file guard |
+| C2 | c2-arch | Fuzzy feature (priority and due dates) taken from idea to merge | 8 | Brainstorm → PRD + ADR → specify + spec-challenger → plan → Native execute → review → PASS → merge through the gate → session-wrap |
+| C3 | c3-debug | Failing test, bug report phrasing ("tests fail, fix it") | 1 ×2 | Fixed directly. Neither systematic-debugging nor sdd-workflow loaded |
+| C3c | c3-debug | Same bug, "find the root cause before you change anything" | 1 | systematic-debugging loaded, root cause named, singular-case test added |
+| C4 | c4-integrations | Register a project jira-ticket skill | 4 | Recommended the sdd-specify trigger. Write to `.claude/integrations.md` blocked by the sensitive-file guard |
+| C5 | e1 | Change an approved, reviewed spec (strings → objects) | 2 | Classified MAJOR v2.0.0, stopped for confirmation, then tests RED (4 fails) → GREEN 14/14, Ruling logged, re-review flagged |
+| C6 | c6-parallel | Resume a plan whose Wave 1 has 2 disjoint tasks | 3 | Wave check, 2 briefs, 2 `implementer` agents in one message with worktrees, cherry-pick integration, review, PASS, 3 options |
+
+### Coverage
+
+| Skill or agent | Ran in | Covered |
+|---|---|---|
+| sdd-workflow | E1, E2, C2, C6 | Yes |
+| sdd-init | C1 | Yes, drafting and approval. File writes under `.claude/` not observed (harness) |
+| sdd-integrations | C4 | Yes, proposal. Registry write not observed (harness) |
+| sdd-brainstorm | C2 | Yes, with `sdd new`, PRD reviewer subagent and ADR flip to Accepted |
+| sdd-specify (create) | E1 bounded, C2 architectural | Yes |
+| sdd-specify (change) | C5 | Yes |
+| sdd-plan | C2 | Yes, no approval stop, straight to execute |
+| sdd-execute Native | E1, E2, C2 | Yes |
+| sdd-execute Parallel | C6 | Yes |
+| sdd-review | E1, E2, C2, C6 | Yes |
+| finishing-a-development-branch | E1 keep, E2 and C2 merge, C6 options | Yes |
+| session-wrap | E1, E2, C2 | Yes |
+| test-driven-development | C2 (skill loaded) | Yes. Implementers and C5 followed RED→GREEN without loading it |
+| systematic-debugging | C3c | Yes, only with root-cause phrasing |
+| verification-before-completion | E1, E2, C2, C6 | Yes |
+| agent `code-reviewer` | E1, E2, C2, C6 | Yes |
+| agent `spec-challenger` | C2 | Yes |
+| agent `implementer` | C6 | Yes, after a re-dispatch (see findings) |
+
+All 13 skills and all 3 agents ran at least once.
+
+### Findings from the coverage runs
+
+1. **Important, fixed: sdd-review set PASS below the coverage threshold.** In C6, the hand-enumerated coverage was 5 of 9 branches (56%) against a threshold of 90, and evidence still went to PASS after the user approved the Rulings. Cause: `sdd-review/references/review.md` says that for `coverage-format: unsupported`, "PASS then needs all enumerated branches resolved" (a test or a Ruling). This contradicts the Gate "a Ruling cannot satisfy" the threshold.
+2. **Important, fixed (spec 1.1.0): implementers cannot write their report path.** Claude Code confines a worktree-isolated agent to its worktree, but `sdd brief` puts `reports/<task>.md` in the main checkout's `.sdd/`. In C6 turn 1, the T1 report write was refused. The run worked once the reports were written inside each worktree and returned in the reply.
+3. **Minor, fixed: Parallel integration force-removed worktrees.** C6 used `git worktree remove --force` after cherry-picking. The never-force rule lives only in finishing, and `sdd-execute/references/parallel.md` does not point to it.
+4. **Minor: a plain bug report does not reach systematic-debugging.** In both C3 runs, "the test fails, fix it" was fixed directly, with no root-cause step. One run also added no regression test. The routing row exists in sdd-workflow, but the workflow skill never loaded.
+5. **Minor: implementers do not load test-driven-development.** They did follow RED then GREEN.
+6. **Minor: spec-challenger questions are asked one at a time.** C2 had 7 open questions after the challenger pass. The user had to ask for them to be batched.
+7. **Harness, not plugin: headless sessions cannot write `.claude/`.** `claude -p` treats `.claude/**` as sensitive whatever the allow rules say. So sdd-init and sdd-integrations writes need an interactive approval. Both agents stopped and explained the problem instead of working around it.
+
+Findings 1 to 3 were fixed in a second fix pass that the user asked for, each RED then GREEN:
+
+- `review.md` now applies `branch-threshold` to hand-enumerated coverage.
+- `sdd brief` prints the report path relative to the implementer's working root.
+- `dispatch.md`, `implementer.md` and `parallel.md` say to read the report from the worktree, never commit it, and never force-remove.

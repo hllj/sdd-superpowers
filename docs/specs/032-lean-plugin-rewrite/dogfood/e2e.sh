@@ -54,7 +54,8 @@ turn() {
       --permission-mode acceptEdits \
       --allowedTools "Bash(sdd *)" "Bash(git *)" "Bash(bash *)" "Bash(chmod *)" "Bash(./*)" \
                      "Bash(ls *)" "Bash(cat *)" "Bash(mkdir *)" "Bash(grep *)" "Bash(wc *)" \
-                     "Read" "Write" "Edit" "Glob" "Grep" "Skill" "Agent" "TodoWrite" ) \
+                     "Read" "Write" "Edit" "Glob" "Grep" "Skill" "Agent" "TodoWrite" \
+                     "Edit(.claude/**)" "Write(.claude/**)" ) \
       > "${logs}/${name}.jsonl" 2> "${logs}/${name}.err"
   echo "exit=$?"
   jq -r 'select(.type=="result") | "session=\(.session_id) turns=\(.num_turns) cost=\(.total_cost_usd)"' "${logs}/${name}.jsonl"
@@ -64,8 +65,42 @@ turn() {
   jq -r 'select(.type=="result") | .result' "${logs}/${name}.jsonl"
 }
 
+setup_coverage() { # projects for the skills the e1/e2 runs did not reach
+  local w="$1"
+  mkdir -p "${w}/c1-init"
+  git -C "${w}/c1-init" init -q -b main
+  printf '#!/usr/bin/env bash\n# todo: add and list todos\n' > "${w}/c1-init/todo.sh"
+  git -C "${w}/c1-init" config user.email dogfood@example.invalid
+  git -C "${w}/c1-init" config user.name dogfood
+  git -C "${w}/c1-init" add -A && git -C "${w}/c1-init" commit -q -m init
+  new_repo "${w}/c2-arch"
+  new_repo "${w}/c3-debug"
+  printf '#!/usr/bin/env bash\n# count: print how many todos there are\nwc -l < "$(dirname "$0")/todos.txt" | tr -d " " | sed "s/$/ todo/"\n' > "${w}/c3-debug/count.sh"
+  printf '#!/usr/bin/env bash\n# Tests for count.sh\nd="$(dirname "$0")/.."\nout=$(bash "$d/count.sh")\n[ "$out" = "2 todos" ] && echo "ok - plural count" || { echo "not ok - plural count: got $out"; exit 1; }\n' > "${w}/c3-debug/tests/test_count.sh"
+  git -C "${w}/c3-debug" add -A && git -C "${w}/c3-debug" commit -q -m "count.sh with test"
+  new_repo "${w}/c4-integrations"
+  mkdir -p "${w}/c4-integrations/.claude/skills/jira-ticket"
+  printf -- '---\nname: jira-ticket\ndescription: Use when a spec or story needs a Jira ticket filed or updated\n---\n\n# Jira Ticket\n\nFile a Jira story from a spec.\n' > "${w}/c4-integrations/.claude/skills/jira-ticket/SKILL.md"
+  printf '| Trigger Skill | Custom Skill | Purpose |\n|---|---|---|\n' > "${w}/c4-integrations/.claude/integrations.md"
+  git -C "${w}/c4-integrations" add -A && git -C "${w}/c4-integrations" commit -q -m "jira skill"
+  echo "coverage projects in ${w}: c1-init c2-arch c3-debug c4-integrations (c5 reuses e1)"
+}
+
+setup_parallel() { # c6: planned feature whose Wave 1 has two disjoint tasks, for Parallel mode and implementer agents
+  local w="$1" d="docs/specs/036-word-tools"
+  new_repo "${w}/c6-parallel"
+  ( cd "${w}/c6-parallel" && git switch -q -c 036-word-tools && mkdir -p "${d}" \
+    && printf '%s\n' '# Feature 036: word tools' '' '**Type:** architectural' '**Status:** Approved' '**Version:** 1.0.0' '**Branch:** `036-word-tools`' '' '## Problem Statement' '' 'Users want quick stats on todos.' '' '## User Stories' '' '### Story 1: Word count' '' '- [ ] **AC-1.1** Given todos.txt When `words.sh` runs Then it prints the total word count' '' '### Story 2: Longest todo' '' '- [ ] **AC-2.1** Given todos.txt When `longest.sh` runs Then it prints the longest line' '- [ ] **AC-2.2** Given an empty todos.txt When `longest.sh` runs Then it prints nothing and exits 0' > "${d}/spec.md" \
+    && printf '%s\n' '# Plan: word tools' '' '**Spec:** docs/specs/036-word-tools/spec.md' '' '## Global Constraints' '' '- Bash only. Each script reads todos.txt next to itself.' '- Suite: `bash tests/run.sh` exits 0.' '' '## Review Focus' '' '1. Empty file handling. Pinned by T2 "empty prints nothing".' '' '## Wave 0: Contracts and Stubs' '' 'None needed: the two scripts share no interface.' '' '## Wave 1: Tools' '' '### Task T1: words.sh' '' '**Files:** words.sh, tests/test_words.sh' '**Interfaces:** `words.sh` prints an integer' '**Test cases:**' '- "counts words": Given "buy milk" and "write docs" Then `4`' '' '**Implements:** Story 1 | **Satisfies:** AC-1.1' '**Depends on:** nothing' '**Wave:** 1' '' '### Task T2: longest.sh' '' '**Files:** longest.sh, tests/test_longest.sh' '**Interfaces:** `longest.sh` prints one line' '**Test cases:**' '- "prints longest": Given "buy milk" and "write docs" Then `write docs`' '- "empty prints nothing": Given an empty file Then no output, exit 0' '' '**Implements:** Story 2 | **Satisfies:** AC-2.1, AC-2.2' '**Depends on:** nothing' '**Wave:** 1' > "${d}/plan.md" \
+    && printf '%s\n' "# SDD progress — spec: ${d}/" 'Phase: specify — complete — 2026-12-05' 'Phase: plan — started — 2026-12-05' 'Phase: plan — complete — 2026-12-05' 'Ruling: execution mode Parallel — Wave 1 has two tasks with disjoint files — slower than Native for a tiny feature' 'Handoff: plan — done: plan.md saved — next: run Wave 1 (T1, T2) in Parallel — open: none' > "${d}/progress.md" \
+    && git add -A && git commit -q -m "docs(036): spec and plan" )
+  echo "parallel project: ${w}/c6-parallel"
+}
+
 case "${1:-}" in
   setup) setup "${2:?work-dir}" ;;
+  setup-coverage) setup_coverage "${2:?work-dir}" ;;
+  setup-parallel) setup_parallel "${2:?work-dir}" ;;
   turn)  shift; turn "$@" ;;
   *) echo "usage: e2e.sh setup <work-dir> | turn <project> <logs> <name> <session|new> <prompt>" >&2; exit 2 ;;
 esac

@@ -27,7 +27,7 @@ After a wave reports, integrate in plan task order:
 
 1. One commit: cherry-pick it onto the feature branch.
 2. Several commits: rebase the range onto the feature branch, then `git merge --ff-only <task-branch>`.
-3. Delete the task branch.
+3. Read the report if needed from `<worktree>/<report path>`, delete it, then `git worktree remove <path>` and delete the task branch. Never `--force`; a refused removal follows the worktree cleanup in `sdd-superpowers:finishing-a-development-branch`.
 4. Run the full suite. Green between integrations means the integrated task's tests pass and no earlier passing test fails; Wave 0 tests of tasks not yet integrated may stay red.
 5. Append the `Task` line.
 

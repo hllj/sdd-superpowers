@@ -24,10 +24,11 @@ repo_with_plan
 run_sdd brief "${PLAN_REL}" T3
 BRIEF="${ROOT_REAL}/.sdd/032-feat/briefs/T3.md"
 REPORT="${ROOT_REAL}/.sdd/032-feat/reports/T3.md"
+REPORT_REL=".sdd/032-feat/reports/T3.md"  # relative to the implementer's working root (worktree or main checkout)
 
 # --- Brief Output Format and absolute paths keyed by the spec dir
 assert_eq "${CODE}" "0" "paths keyed by spec dir and absolute: exit 0"
-assert_eq "${OUT}" "brief: ${BRIEF}"$'\n'"report: ${REPORT}" "paths keyed by spec dir and absolute"
+assert_eq "${OUT}" "brief: ${BRIEF}"$'\n'"report: ${REPORT_REL}" "paths keyed by spec dir: brief absolute, report relative to the implementer root"
 assert_eq "$([[ -f "${BRIEF}" ]] && echo file || echo missing)" "file" "paths keyed by spec dir and absolute: brief written"
 assert_eq "$([[ -d "${ROOT_REAL}/.sdd/032-feat/reports" ]] && echo dir || echo missing)" "dir" "paths keyed by spec dir and absolute: reports/ created"
 

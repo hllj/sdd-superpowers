@@ -2,6 +2,8 @@
 
 **Status:** Approved
 **Created:** 2026-12-04
+**Version:** 1.1.0
+**Last Updated:** 2026-12-05
 **Branch:** `032-lean-plugin-rewrite`
 **Type:** architectural
 **PRD:** [prd.md](prd.md)
@@ -177,14 +179,14 @@ This feature rebuilds the plugin as 13 lean skills over a small tested CLI. It k
 - [ ] **AC-6.1** Given a plan with `## Global Constraints` and `### Task T3: …` When `sdd brief <plan> T3` runs Then:
   - it writes `<main-root>/.sdd/<NNN-slug>/briefs/T3.md` containing the Global Constraints section and the T3 section verbatim, and nothing else, where `<NNN-slug>` is the plan's spec directory name;
   - it creates `<main-root>/.sdd/<NNN-slug>/reports/` and deletes any existing `reports/T3.md`;
-  - it prints the absolute brief and report paths in the Brief Output Format;
+  - [REWRITE] it prints the absolute brief path and the report path relative to the implementer's working root (its worktree, or the main checkout for an in-place run), in the Brief Output Format;
   - it exits 0.
 - [ ] **AC-6.2** Given the command runs inside a linked worktree of the repository When `sdd brief` runs Then the files are written under the main checkout's `.sdd/`, not the worktree's.
 - [ ] **AC-6.3** Given a task id not present in the plan, or a plan path that does not exist When `sdd brief` runs Then it exits 1, names what is missing, and writes nothing.
 - [ ] **AC-6.4** Given `sdd-execute` When its files are read Then `references/dispatch.md` defines the dispatch shape from Design and Contracts. No other shipped file restates that shape.
 - [ ] **AC-6.5** Given `agents/implementer.md` When read Then:
   - its frontmatter has `model: sonnet` and `disallowedTools: Agent`;
-  - its body says to read the brief first, write the full report to the given report path, and reply in at most 15 lines with Status, commits, a one-line test result, concerns and the report path.
+  - [REWRITE] its body says to read the brief first, write the full report to the given report path relative to its working root without committing it, and reply in at most 15 lines with Status, commits, a one-line test result, concerns and the report path.
 - [ ] **AC-6.6** Given `.gitignore` in this repository When read Then it contains a `.sdd/` line.
 
 ### Story 7: Review, evidence and merge on shared code
@@ -375,7 +377,7 @@ This feature rebuilds the plugin as 13 lean skills over a small tested CLI. It k
 **Must:**
 - Pin agent tools and models as in AC-6.5, AC-7.6 and AC-9.1.
 - Define the dispatch shape once, in `sdd-execute/references/dispatch.md`.
-- Pass absolute brief and report paths.
+- Pass an absolute brief path, and a report path relative to the implementer's working root.
 - Escalate to `model: opus` after a task's second failure.
 
 **Must not:**
@@ -503,7 +505,7 @@ When `Spec: none`, the other three lines are `none`. `Next:` is `none` for a fin
 
 ```text
 brief: <main-root>/.sdd/<NNN-slug>/briefs/<task-id>.md
-report: <main-root>/.sdd/<NNN-slug>/reports/<task-id>.md
+report: .sdd/<NNN-slug>/reports/<task-id>.md   (relative to the implementer's working root)
 ```
 
 **Dispatch shape.** This is defined in `sdd-execute/references/dispatch.md`:
@@ -513,7 +515,7 @@ report: <main-root>/.sdd/<NNN-slug>/reports/<task-id>.md
 Read first: <brief path>   (your requirements; use its values verbatim)
 Prior decisions: <only interfaces/rulings this task consumes, or "none">
 Worktree: <path>   Base SHA: <sha>
-Write your full report to: <report path>
+Write your full report to: <report path>   (relative to your working root; never commit it)
 Reply in ≤15 lines: Status, commits, one-line test result, concerns, report path.
 ```
 
@@ -563,3 +565,10 @@ None. All decisions are recorded in the PRD and ADRs 032-lean-skill-format, 032-
 - A behaviour eval suite using `claude plugin eval`.
 - The `sdd integrate`, `wave-check`, `check-branch` and `check-commit` subcommands.
 - Rewriting the legacy 030 `progress.md` into the 031 grammar.
+
+## Changelog
+
+| Version | Date | Change and reason |
+|---|---|---|
+| 1.0.0 | 2026-12-04 | Approved. |
+| 1.1.0 | 2026-12-05 | MINOR: the report path in the Brief Output Format and dispatch shape is relative to the implementer's working root (AC-6.1, AC-6.5). Coverage run C6 showed that a worktree-isolated agent cannot write to the main checkout's `.sdd/`. |

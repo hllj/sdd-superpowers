@@ -238,6 +238,22 @@ grep -qi 'report' "${IMPL}" 2>/dev/null || OK="no report path"
 grep -qE '15 lines' "${IMPL}" 2>/dev/null || OK="no 15-line reply limit"
 assert_eq "${OK}" "yes" "implementer reply contract ≤15 lines"
 
+# Worktree-isolated agents can write only inside their worktree, so the report path is relative to it (coverage run C6).
+OK=yes
+grep -qF 'relative to your working root' "${IMPL}" 2>/dev/null || OK="implementer: report path not relative to its working root"
+grep -qiF 'never commit the report' "${IMPL}" 2>/dev/null || OK="implementer: may commit the report"
+PAR="${ROOT}/skills/sdd-execute/references/parallel.md"
+grep -qF '<worktree>/<report path>' "${PAR}" 2>/dev/null || OK="parallel.md: controller does not read the report from the worktree"
+grep -qiE 'never `?--force`?' "${PAR}" 2>/dev/null || OK="parallel.md: worktree removal may be forced"
+assert_eq "${OK}" "yes" "implementer report stays in its own worktree; removal never forced"
+
+# Unsupported coverage still has to meet branch-threshold; Rulings never stand in for coverage (coverage run C6).
+REVIEW_REF="${ROOT}/skills/sdd-review/references/review.md"
+OK=yes
+grep -F 'unsupported' "${REVIEW_REF}" 2>/dev/null | grep -qF 'branch-threshold' || OK="review.md: unsupported case does not apply branch-threshold"
+grep -qF 'all enumerated branches resolved' "${REVIEW_REF}" 2>/dev/null && OK="review.md: Rulings can still resolve enumerated branches toward PASS"
+assert_eq "${OK}" "yes" "unsupported coverage still meets branch-threshold"
+
 # Pins as in v5.0.0: "<model>|<effort>" ("-" when unpinned).
 declare -A PINS=(
   [sdd-workflow]='-|-' [sdd-init]='-|-' [sdd-integrations]='-|-' [sdd-brainstorm]='opus|high' [sdd-specify]='opus|-'
