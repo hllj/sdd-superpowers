@@ -1,6 +1,6 @@
 ---
-name: evidence-template
-description: Template for docs/specs/NNN-slug/evidence.md, written by sdd-review and checked by finishing-a-development-branch
+name: evidence
+description: Template for docs/specs/NNN-slug/evidence.md, written by sdd-review and checked before merge
 ---
 
 # Evidence: <Feature>
@@ -26,11 +26,11 @@ description: Template for docs/specs/NNN-slug/evidence.md, written by sdd-review
 
 ## Rulings
 
-- `Ruling:` <finding or branch> — <reason it is not fixed>
+- `Ruling:` <decision> — <why> — <cost if wrong>
 
 ## Deferred Minors
 
-- `Final: minor (deferred):` <summary>
+- `Finding:` <summary> — deferred
 
 ## User Approval
 
