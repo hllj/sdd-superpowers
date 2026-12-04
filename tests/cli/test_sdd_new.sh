@@ -106,4 +106,16 @@ SDD_CWD="${TMP}" run_sdd new my-feature
 assert_eq "${CODE}" "1" "outside git repo → exit 1"
 assert_eq "$(find "${TMP}/docs/specs" -mindepth 1 -maxdepth 1 -type d -printf '%f ')" "031-old " "outside git repo → nothing created"
 
+# --- branch creation failing leaves nothing created (a pre-commit-style hook cannot stop `git switch -c`; a
+# read-only refs dir does)
+repo_with_031
+chmod a-w "${REPO}/.git/refs/heads"
+run_sdd new my-feature
+chmod u+w "${REPO}/.git/refs/heads"
+assert_eq "$([[ "${CODE}" -eq 1 ]] || [[ "$(id -u)" -eq 0 ]] && echo ok || echo "exit ${CODE}")" "ok" "git switch -c failure → exit 1"
+if [[ "$(id -u)" -ne 0 ]]; then
+  assert_eq "$(spec_dirs)" "031-old " "git switch -c failure → no spec directory created"
+  assert_has "${ERR}" "could not create branch" "git switch -c failure → names the failure"
+fi
+
 summarize

@@ -18,6 +18,10 @@ status_next_for() {
 }
 line_n() { printf '%s\n' "${OUT}" | sed -n "${1}p"; }
 
+# review — complete with no evidence field is not a Resume Table row (only evidence PASS and FAIL are)
+status_next_for 'Phase: review — complete — 2026-12-04'
+assert_eq "${NEXT}" "unknown" "review complete without an evidence field: Next is unknown"
+
 # --- Status Format
 add_spec 032-feat \
   'Phase: plan — started — 2026-12-03' \

@@ -34,6 +34,19 @@ OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
 assert_contains "$OUTPUT" "description" "AC-3.1: mentions missing description"
 assert_contains "$OUTPUT" "type" "AC-3.1: mentions missing metadata.type"
 
+# AC-3.1: validate when the name field is missing
+cat > "$TMP/.claude/memory/noname.md" <<'NONAME'
+---
+description: A memory without a name
+metadata:
+  type: feedback
+---
+# Body
+NONAME
+INPUT=$(make_input "$TMP" "$TMP/.claude/memory/noname.md")
+OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
+assert_contains "$OUTPUT" "'name' field" "AC-3.1: mentions missing name"
+
 # AC-3.1: validate when slug not in MEMORY.md
 cat > "$TMP/.claude/memory/valid.md" <<'VALID'
 ---

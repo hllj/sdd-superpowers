@@ -147,4 +147,13 @@ run_sdd progress remove "${SPEC_DIR}" 'Phase: plan — started — 2026-12-04'
 assert_eq "${CODE}" "2" "usage error exits 2: unknown progress action"
 run_sdd progress add "${SPEC_DIR}" a b;             assert_eq "${CODE}" "2" "usage error exits 2: extra argument"
 
+# --- appending to a file that lacks a trailing newline keeps both lines whole
+new_tmp; NL_SPEC="${TMP}/docs/specs/099-sample"; mkdir -p "${NL_SPEC}"
+printf '%s\nPhase: plan — started — 2026-12-04' "${IDENTITY_099}" > "${NL_SPEC}/progress.md"
+run_sdd progress add "${NL_SPEC}" 'Phase: plan — complete — 2026-12-04'
+assert_eq "${CODE}" "0" "progress add to a file without a trailing newline: exit 0"
+assert_eq "$(tail -n 2 "${NL_SPEC}/progress.md")" $'Phase: plan — started — 2026-12-04\nPhase: plan — complete — 2026-12-04' "progress add to a file without a trailing newline: lines stay separate"
+run_sdd lint progress "${NL_SPEC}/progress.md"
+assert_eq "${CODE}" "0" "progress add to a file without a trailing newline: file lints clean"
+
 summarize

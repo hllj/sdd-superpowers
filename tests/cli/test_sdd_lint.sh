@@ -17,6 +17,10 @@ DEFECTS=(
   "broken-link     alpha/SKILL.md                     link|missing"
   "unknown-skill   alpha/SKILL.md                     skill|ghost"
   "ref-over-limit  alpha/references/detail.md         words|limit|800"
+  "no-name         alpha/SKILL.md                     name"
+  "long-description alpha/SKILL.md                    1024|description"
+  "two-h1          alpha/SKILL.md                     H1"
+  "no-steps        alpha/SKILL.md                     Steps"
 )
 for row in "${DEFECTS[@]}"; do
   read -r dir file pattern <<< "${row}"
@@ -63,6 +67,7 @@ mkdir -p "${MEM}/docs/specs" "${MEM}/.claude/memory"
 echo "# Memory Index" > "${MEM}/.claude/memory/MEMORY.md"
 echo "# No frontmatter"                                                   > "${MEM}/.claude/memory/no-frontmatter.md"
 printf -- '---\nname: partial-test\n---\n# Body\n'                          > "${MEM}/.claude/memory/partial.md"
+printf -- '---\ndescription: d\nmetadata:\n  type: feedback\n---\n# Body\n'   > "${MEM}/.claude/memory/noname.md"
 printf -- '---\nname: unindexed\ndescription: d\nmetadata:\n  type: feedback\n---\n# Body\n' > "${MEM}/.claude/memory/unindexed.md"
 printf -- '---\nname: valid-memory\ndescription: d\nmetadata:\n  type: feedback\n---\n# Body\n' > "${MEM}/.claude/memory/valid.md"
 echo "- [valid-memory](valid.md) — test" >> "${MEM}/.claude/memory/MEMORY.md"
@@ -73,7 +78,7 @@ hook_issues() {
     '{"hook_event_name":"PostToolUse","session_id":"t1","cwd":$cwd,"tool_name":"Write","tool_input":{"file_path":$path}}' \
     | CLAUDE_PLUGIN_ROOT="${ROOT}" bash "${HOOK}" | jq -r '.hookSpecificOutput.additionalContext // empty' | grep '^- ' || true
 }
-for name in no-frontmatter partial unindexed valid; do
+for name in no-frontmatter partial noname unindexed valid; do
   file="${MEM}/.claude/memory/${name}.md"
   EXPECTED=$(hook_issues "${file}")
   SDD_CWD="${MEM}" run_sdd lint memory "${file}"
@@ -90,6 +95,8 @@ for name in no-frontmatter partial unindexed valid; do
     assert_eq "${MISSING}" "0" "lint memory: same issues as hook for each memory fixture: ${name}"
   fi
 done
+run_sdd lint memory "${MEM}/.claude/memory/noname.md"
+assert_has "${OUT}" "missing the 'name' field" "lint memory: a file missing name: reports it"
 run_sdd lint memory "${MEM}/.claude/memory/nonexistent.md"
 assert_eq "$([[ "${CODE}" -ne 0 ]] && echo failed || echo passed)" "failed" "lint memory: missing file fails"
 

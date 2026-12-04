@@ -46,6 +46,13 @@ assert_eq "${OUT}" "" "empty steering dir prints nothing"
 SDD_CWD="${PROJ}" run_sdd steering '.*'
 assert_eq "${OUT}" "" "skill name is matched literally, not as a pattern"
 
+# --- a steering file with no frontmatter is skipped, even when it mentions the skill
+printf '# No frontmatter\n\nloaded-by: sdd-plan\nNOFM-BODY\n' > "${PROJ}/.claude/memory/steering/nofm.md"
+run_sdd steering sdd-plan
+assert_eq "${CODE}" "0" "file without frontmatter: exit 0"
+assert_lacks "${OUT}" "NOFM-BODY" "file without frontmatter is skipped"
+assert_has "${OUT}" "CONVENTIONS-BODY" "file without frontmatter: matching files still print"
+
 # --- usage errors exit 2
 SDD_CWD="${PROJ}"
 run_sdd steering;            assert_eq "${CODE}" "2" "usage error exits 2: no skill"
