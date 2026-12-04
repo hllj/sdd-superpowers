@@ -21,7 +21,7 @@ Scan the conversation for knowledge worth preserving. Present candidates for app
 
 ## Quick Mode (auto-digest)
 
-**When invoked by an endpoint skill (e.g., `finishing-a-development-branch`) or routed via `sdd-workflow`.** Scan the conversation and produce a digest of up to 5 candidates labeled by type:
+**When invoked by an endpoint skill (e.g., `finishing-a-development-branch`) or routed via `sdd-workflow`.** Scan the conversation and this session's `Ruling:`/`BLOCKED:`/`Fix:`/`Finding:` lines (memory and lesson candidate sources); produce a digest of up to 5 candidates labeled by type:
 
 ```
 **Memory candidates:**
@@ -40,11 +40,11 @@ Save these?
 4. **Deep Mode** — hand off to Deep Mode below
 ```
 
-**Handoff group (both modes):** Draft from this session's `Ruling:`/`BLOCKED:`/`Fix:`/`Finding:` lines in `git diff HEAD -- <progress.md>` plus this session's commits. Suppress the group when the spec's last `Phase:` line is `finish — complete`. Save all, or Select naming the handoff, appends exactly that line; Skip, or Select without it, writes nothing. Close with `handoff written` or `handoff skipped`. Template: `reference.md` `### Progress lines`.
+**Handoff group (both modes):** Draft from those same lines (`git diff HEAD -- <progress.md>` plus this session's commits). Suppress the group when the spec's last `Phase:` line is `finish — complete`. Save all, or Select naming the handoff, appends exactly that line; Skip, or Select without it, writes nothing. Close with `handoff written` or `handoff skipped`. Template: `reference.md` `### Progress lines`.
 
 **Select with no bullets named:** Treat as Skip — write nothing.
 **No candidates:** Report "Nothing worth saving found this session." Close without prompting.
-**Over 5:** Present top 5 by significance; note more are available in deep mode.
+**Over 5:** Present top 5; note more are available in deep mode.
 **On write:** Memory → `.claude/memory/<slug>.md` + `MEMORY.md`. Lessons → `docs/lessons/YYYY-MM-DD-<slug>.md` (create if needed). On memory slug collision, warn before overwriting. Suggest `chore(memory): capture session learnings`.
 
 ## Deep Mode (full review)
@@ -54,8 +54,7 @@ Save these?
 ## Constraints
 
 - Does NOT spawn subagents — runs entirely in-session
-- Does NOT write any file the user has not explicitly approved
-- Does NOT re-propose skipped candidates
+- Does NOT write any file the user has not approved or re-propose skipped candidates
 - Quick Mode does NOT auto-write files — the user must explicitly choose "Save all" or "Select"
 
 ## Error Handling

@@ -366,4 +366,19 @@ text_has "$(printf '%s\n' "$EX_STEP5" | grep 'Phase: execute — complete')" '[O
 EARLY=$(grep -n 'Phase: execute — complete' "$EX_REF" | head -1)
 text_has "$EARLY" 'Step 5|only after verification|never earlier' "I3: any earlier mention of execute complete defers to Step 5"
 
+# I4: session-wrap mines progress lines for memory and lesson candidates (AC-6.5)
+sec() { awk -v h="$2" 'index($0,h)==1{f=1;next} f && /^#{1,3} /{exit} f' "${ROOT}/$1" 2>/dev/null; }
+QM=$(sec skills/session-wrap/SKILL.md '## Quick Mode')
+MP=$(sec skills/session-wrap/reference.md '### Memory Phase')
+LP=$(sec skills/session-wrap/reference.md '### Lesson Phase')
+for name in "Quick Mode" "Memory Phase" "Lesson Phase"; do
+  case "$name" in "Quick Mode") body="$QM" ;; "Memory Phase") body="$MP" ;; *) body="$LP" ;; esac
+  for tag in 'Ruling:' 'BLOCKED:' 'Fix:' 'Finding:'; do
+    text_hasf "$body" "$tag" "I4: ${name} mines ${tag} lines"
+  done
+  text_has "$(printf '%s\n' "$body" | grep 'Finding:')" '(memory|lesson).*(candidate|source)|(candidate|source).*(memory|lesson)' "I4: ${name} names progress lines as memory/lesson candidate sources"
+done
+SW_W=$(wc -w < "${ROOT}/skills/session-wrap/SKILL.md" | tr -d ' ')
+assert_eq "$([[ "$SW_W" -le 500 ]] && echo ok || echo "words=${SW_W}")" "ok" "I4: session-wrap SKILL.md at most 500 words"
+
 summarize

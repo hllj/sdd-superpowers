@@ -6,7 +6,7 @@ Detail moved out of `SKILL.md`. Read when running Deep Mode, resolving errors, o
 
 ### Memory Phase
 
-Scan for facts that are non-obvious from code or git history. Group by type, omit empty groups:
+Scan for facts that are non-obvious from code or git history. `Ruling:`/`BLOCKED:`/`Fix:`/`Finding:` lines added this session (`git diff HEAD -- <progress.md>` plus this session's commits) are sources for memory candidates, in addition to drafting the handoff. Group by type, omit empty groups:
 
 | Type | What to scan for |
 |------|-----------------|
@@ -21,7 +21,7 @@ For each candidate, present: type, slug, rationale, and body (Why + How to apply
 
 ### Lesson Phase
 
-Scan for narrative learnings worth referencing in future specs or plans:
+Scan for narrative learnings worth referencing in future specs or plans. `Ruling:`/`BLOCKED:`/`Fix:`/`Finding:` lines added this session (`git diff HEAD -- <progress.md>` plus this session's commits) are sources for lesson candidates, in addition to drafting the handoff. Look for:
 
 - Decisions that required non-obvious reasoning
 - Approaches that failed before the working solution was found
