@@ -7,6 +7,6 @@
 ✓ Declare all function-scoped variables with `local`.
 ✓ Functions and local variables: `lowercase_with_underscores`. Constants/exports: `UPPER_CASE`. Script filenames: `kebab-case.sh`.
 ✓ Use `mktemp` for temp files; always clean up with `trap 'rm -rf "$TMP"' EXIT`.
-✓ When a script exceeds ~100 lines or needs shared logic, extract into a sourced library under `scripts/hooks/lib/`.
+✓ When a script exceeds ~100 lines or needs shared logic, extract into a sourced library under `scripts/lib/`.
 ✗ Never parse `ls` output — use globs or `find` directly.
 ✗ Never use `eval` — use arrays for multi-value data instead.

@@ -190,6 +190,10 @@ assert_eq "$(grep -ciE 'before option|before the (choice|question)' "${ROOT}/ski
 assert_eq "$(section "$(skill_md sdd-review)" '## Steps' | grep -F 'evidence.md' | grep -qi 'commit' && echo commits || echo "no commit of evidence.md")" \
   "commits" "sdd-review steps commit evidence.md"
 
+# No removed shared-lib path left in rules, docs or shipped skills.
+STALE=$(cd "${ROOT}" && grep -rIl -- 'scripts/hooks/lib' .claude/rules CLAUDE.md docs/contributing.md skills agents 2>/dev/null | tr '\n' ' ')
+assert_eq "${STALE}" "" "no scripts/hooks/lib reference in rules, CLAUDE.md, contributing, skills, agents"
+
 # RF5: each hard gate is stated once, in its owner's `## Gates`.
 for s in "${GATE_OWNERS[@]}"; do
   G=$(gates_of "${s}"); K="${GATE_KEYWORD[${s}]}"
