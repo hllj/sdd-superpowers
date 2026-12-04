@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `code-reviewer` is pinned to opus; `sdd-brainstorm` and `sdd-specify` are pinned to opus; `sdd-execute` is unpinned.
 
+### Fixed
+
+- `scripts/review-package.sh` now excludes `ledger.md` from the diff on macOS, where `realpath -m` is unsupported.
+
 ---
 
 ## [3.1.0] - 2026-08-15
