@@ -22,3 +22,23 @@ Task T8: complete (commits 818e305..d4b3cc7, tests: AC-3.3/10.x/11.x pass; 016 a
 Wave 2: complete — every test owned by Wave 2 green; remaining 8 contract failures all owned by T9 (AC-12.1, 12.4, 12.5, 12.6).
 Ruling: add Task T9b (trim finishing-a-development-branch 693w, sdd-brainstorm 831w, sdd-specify 724w, subagent-driven-development 593w SKILL.md files to ≤500 words, moving detail to reference.md) in Wave 3 alongside T9 — Global Constraints require ≤500 words and 016 only checks lines — cost if wrong: trimming drops guidance; mitigated by moving, not deleting, content.
 Wave 3: check — files disjoint: yes (T9 sdd-tasks/README/CLAUDE.md/.claude/CLAUDE.md/docs/contributing.md/tests/016/manifests/CHANGELOG/memory; T9b the four SKILL.md + their reference.md); deps earlier-wave: yes
+Task T9: complete (commits e9cca64..62df3b8, tests: contracts 77/77 after integration)
+Task T9b: complete (commits 62df3b8..b9354d0, tests: 016 all 17 pass; four SKILL.md 496–499 words)
+Wave 3: complete — run_all 12/12 files green, 016 green, jq ok, 0 merge commits since branch point.
+Ruling: T9b moved the "Announce at start" line of finishing/sdd-brainstorm/sdd-specify into reference.md — to fit 500 words — cost if wrong: skills stop announcing themselves; flagged to the final reviewer.
+AC-1.7 measurement: re-plan of spec 028 under new template = 2951 words (old 6273, −53%); 0 fenced lines outside Wave 0; all 8 derived FRs covered. Target <2000 → NOT MET. Note: 028 has no spec.md, FRs derived from design.md. Escalated to user (spec threshold vs template tightening) — not a ruling.
+Final review (code-reviewer, opus, package sdd-review-package-b9354d0.md): NOT merge-ready — 2 Critical (C1 gate reads main working tree; C2 source-token parsing bypass incl. finishing's own `-m` form), 10 Important (I1 bounded path halts; I2 template Goal; I3 Wave 0 not a task; I4 implementer base alignment + dispatch contract; I5 routing.md stale; I6 receiving-code-review re-review; I7 missing coverage-command; I8 tasks.md leftovers; I9 review-package subdir pathspec; I10 uncovered branches incl. 016 FAIL path), 13 Minor.
+Final: minor (deferred): M1 hook false positive on `echo git merge …`
+Final: minor (deferred): M2 metachar tests prove less than labelled
+Final: minor (deferred): M3 review-package missing-coverage-file, working-tree reads, vacuous Review Focus assertion, AC-6.3 no-package assertion
+Final: minor (deferred): M4 duplicated Model Selection heading in subagent-driven-development/reference.md
+Final: minor (deferred): M5 announce lines at end of reference files
+Final: minor (deferred): M6 evidence template frontmatter copied into prose evidence.md
+Final: minor (deferred): M7 cherry-pick integration not reflected in spec/ADR (needs sdd-spec-update PATCH)
+Final: minor (deferred): M8 "run in place" should still be an implementer dispatch in Parallel mode
+Final: minor (deferred): M9 baseline/plan-missing halts not labelled as preconditions
+Final: minor (deferred): M10 front-end prose gaps (AC-11.1 not re-asked, AC-11.3 invite correction, Ruling cost field, declined-approval follow-up)
+Final: minor (deferred): M11 `30-foo` does not map to `030-*`
+Final: minor (deferred): M12 016 awk toggles on `## ` inside Wave 0 fences
+Final: minor (deferred): M13 sdd-workflow 480 words vs 200-word every-session rule (pre-existing)
+Ruling: one fix pass for C1, C2, I1–I10 dispatched as ONE implementer (sonnet) in place on the feature branch (single-task wave, no worktree) — superpowers/ADR-030-d single fix wave — cost if wrong: a large fix diff with only TDD + suite as verification.
