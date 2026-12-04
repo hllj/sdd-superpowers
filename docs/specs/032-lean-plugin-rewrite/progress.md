@@ -68,3 +68,7 @@ Finding: dogfood run (dogfood.md): scripted 39/39 pass on 3 throwaway projects; 
 Finding: live sessions name internal skills and progress-line prefixes in user-facing summaries; skills say plain language but do not forbid skill names — deferred
 Ruling: user approved the Rulings and Deferred Minors lists after the dogfood run; evidence.md set to PASS — explicit approval in chat — cost if wrong: none
 Phase: review — complete — 2026-12-05 — evidence PASS
+Finding: end-to-end live runs E1 (new bounded feature, kept) and E2 (resume planned feature, merged) completed every phase with only the allowed user stops — noted
+Finding: session-wrap drafted no Handoff for an unfinished kept branch in the E1 run — deferred
+Finding: after sdd new created the branch, sdd-execute still tried git checkout -b for it (harmless error) — noted
+Ruling: user re-approved the Deferred Minors list (now 12) after the end-to-end runs; evidence stays PASS — explicit approval in chat — cost if wrong: none

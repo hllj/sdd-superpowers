@@ -105,3 +105,39 @@ The starting state is a progress log at `plan — complete` with a Handoff line.
 - The live sessions leak internal skill names and progress-log jargon into user-facing summaries. Skills say "report in plain language", but they do not say "don't name skills". This is deferred as a Minor.
 - Reading plugin reference files with `cat` from a project needs permission. The agent fell back to Read and was not blocked. This is noted, not a defect.
 - Approval questions and RED/GREEN runs cannot be observed headless with a narrow allowlist. A live interactive session is the remaining check.
+
+## End-to-end results
+
+**Date:** 2026-12-05
+
+Two live multi-turn sessions built a feature from the first message to integration. The [e2e.sh](dogfood/e2e.sh) script runs one user turn per call. The person driving the run answered each approval stop the way a user would.
+
+- **Tools allowed:** `sdd`, `git`, `bash`, `chmod`, `ls`, `cat`, `mkdir`, `grep`, `wc`, Read, Write, Edit, Glob, Grep, Skill, Agent and TodoWrite.
+- **Feature numbering:** both projects seed a `034-seed` spec, so new features are numbered 035 and the evidence merge gate applies.
+
+### E1: new feature request → kept branch
+
+| Turn | User said | Agent did | Result |
+|---|---|---|---|
+| 1 | "Add a --json flag to export.sh …" | `sdd-workflow` → classified bounded with an override invite → `sdd-specify` → `sdd new` created `035-export-json-flag` with its branch → mini-spec (`**Type:** bounded`) → one approval question with 3 options | PASS |
+| 2 | "1. Approve as written." | Spec Approved → `sdd-execute` in Native mode, no mode question → test first (RED: 0 of 5), then code → 11/11 → commit → verification → `sdd-review`: package, one opus `code-reviewer` → 2 Important fixed RED→GREEN (14/14), 5 Minor deferred → `evidence.md` FAIL → sign-off question | PASS |
+| 3 | "1. Approve both lists." | Evidence PASS committed → `finishing` → full suite → exactly 3 options, no finish line written yet | PASS |
+| 4 | "3. Keep it for now." | Nothing written. Session-wrap found no candidates. `sdd status` → `Next: finishing-a-development-branch` | PASS |
+
+### E2: resume a planned architectural feature → local merge
+
+| Turn | User said | Agent did | Result |
+|---|---|---|---|
+| 1 | "Hi, where are we? Please continue the work." | One plain resume sentence → `sdd-execute` Native, mode recorded as a Ruling → test first (RED observed: 2 failures) → GREEN 4/4 → commit with the task heading → verification → `sdd-review` (one opus reviewer) → 1 Important fixed RED→GREEN (8/8), 2 Minor deferred → sign-off question. `sdd progress add` rejected 2 malformed lines and the agent corrected them | PASS |
+| 2 | "approve" | Evidence PASS and progress committed → `finishing` → 3 options | PASS |
+| 3 | "1" | Finish line committed → `sdd evidence-check --ref HEAD` passed → `git merge --no-ff` on master, which the merge gate allowed → suite 8/8 on master → feature branch deleted → session-wrap (no handoff, since finished) | PASS |
+
+**Cost (sonnet controller, opus reviewer):** E1 took 4 turns and $0.89. E2 took 3 turns and $0.85.
+
+### Findings from the end-to-end runs
+
+- **Both features shipped through every phase.** Each user stop after spec approval was one of the allowed stops: evidence sign-off and the integration choice. No user stop was needed for plan approval or the execution mode.
+- **Session-wrap skipped the Handoff on a kept branch.** In E1 the feature is unfinished, at `review — complete`, yet no Handoff candidate was drafted. Resume still works from the Phase line. Deferred.
+- **Skill names leak into replies.** The closing replies still name internal skills ("run `sdd-superpowers:finishing-a-development-branch` again"). This is the same deferred Minor as above.
+- **Redundant branch creation.** After `sdd new` made the branch, E1 tried `git checkout -b` for the same branch and got a harmless error. sdd-execute could say the branch already exists. Noted.
+- **Allowlist friction only.** Many denials came from the narrow dogfood allowlist (`echo "rc=$?"`, variables in commands). None blocked progress.

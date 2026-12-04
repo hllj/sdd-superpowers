@@ -6,7 +6,7 @@ Evidence SHA: `4a2aec4` (feature commits plus the fix pass). Suite: `bash tests/
 
 ## Dogfood
 
-[dogfood.md](dogfood.md) records 39/39 scripted checks on 3 throwaway projects, plus two live headless Claude Code sessions (a new feature and a resume). The chat-flow ACs AC-11.1, 11.2, 11.3 and 11.5 were observed live. AC-11.6 (approval as a chat question) cannot be observed headless.
+[dogfood.md](dogfood.md) records 39/39 scripted checks on 3 throwaway projects, plus two live headless Claude Code sessions (a new feature and a resume). The chat-flow ACs AC-11.1, 11.2, 11.3 and 11.5 were observed live. End-to-end multi-turn runs E1 and E2 then built two features from request to kept branch and local merge. They confirmed AC-11.2, 11.3, 11.5 and 11.6 live, along with TDD RED→GREEN, the single review, the evidence gate and both integration paths.
 
 ## Acceptance Criteria
 
@@ -75,9 +75,10 @@ Full AC → test matrix: the final review report (code-reviewer, package `0e172a
 - `Finding: memory hook now reports a missing name field where v5 exited silently — deferred`
 - `Finding: the 032 plan itself fails sdd lint plan because T0 has no Test cases field — deferred`
 - `Finding: live sessions name internal skills and progress-line prefixes in user-facing summaries; skills say plain language but do not forbid skill names — deferred`
+- `Finding: session-wrap drafted no Handoff for an unfinished kept branch in the E1 run — deferred`
 
 ## User Approval
 
 - Approved by: the user, in chat
 - Date: 2026-12-05
-- Lists approved: Rulings (13), Deferred Minors (11)
+- Lists approved: Rulings (13), Deferred Minors (12; re-approved after the end-to-end runs)
