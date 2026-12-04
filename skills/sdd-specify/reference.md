@@ -173,3 +173,14 @@ These are spec failures — never appear in a finished spec:
 ## Announcement
 
 Announce at start: "I'm using the sdd-specify skill to create a feature specification."
+
+## Progress Log
+
+### Progress lines
+
+Bookkeeping only. Line grammar and the shared re-entry and no-duplicate-`started` rules: `sdd-workflow/routing.md` ("Progress log rules").
+
+1. If `docs/specs/NNN-slug/progress.md` does not exist (no prior brainstorm), create it with first line `# SDD progress — spec: docs/specs/NNN-slug/`.
+2. On entering this skill, append `Phase: <phase> — started — <date>` with phase `specify`, unless the last `Phase:` line is already `specify` and `started`.
+3. When the user approves `spec.md`, append `Phase: <phase> — complete — <date>` with phase `specify`.
+4. Leave the lines uncommitted on master until the doc-first commit at the start of `sdd-execute`.

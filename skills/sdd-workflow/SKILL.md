@@ -15,7 +15,7 @@ If there is even a 1% chance an SDD skill applies, you MUST invoke it BEFORE any
 
 ## Overview
 
-Entry point for SDD. Classify, then route. Details: [routing.md](routing.md).
+Entry point for SDD. Classify, then route. Details and resume-from-progress: [routing.md](routing.md).
 
 <examples>
 <example>

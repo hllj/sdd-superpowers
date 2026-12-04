@@ -117,3 +117,12 @@ Save `plan.md`, then offer two execution modes and recommend one with a one-sent
 **Exact signatures:** Interfaces list exact function and type names with parameter and return types, since an implementer subagent sees only its own task text.
 
 **Exact commands with expected output:** The suite command in Global Constraints names the command and its expected result.
+
+## Progress Log
+
+### Progress lines
+
+Bookkeeping only. Line grammar and the shared re-entry and no-duplicate-`started` rules: `sdd-workflow/routing.md` ("Progress log rules"). `progress.md` already exists from the earlier phases.
+
+1. On entering this skill, append `Phase: <phase> — started — <date>` with phase `plan`, unless the last `Phase:` line is already `plan` and `started`.
+2. When the user approves `plan.md`, append `Phase: <phase> — complete — <date>` with phase `plan`.

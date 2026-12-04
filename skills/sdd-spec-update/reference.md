@@ -67,7 +67,7 @@ Read the current `spec.md` before classifying. The classification depends on wha
 **Downstream:**
 1. Update `spec.md` — update/remove affected requirements; strike through nothing, rewrite sections
 2. Review `plan.md` — identify phases that implement the changed requirement; flag or rewrite them
-3. Review the `plan.md` task blocks — mark invalid ones `[INVALIDATED vX.0.0 — <reason>]` and note them in `ledger.md`; rewrite or add task blocks for the new behavior
+3. Review the `plan.md` task blocks — mark invalid ones `[INVALIDATED vX.0.0 — <reason>]` and note them in `progress.md`; rewrite or add task blocks for the new behavior
 4. Flag in-progress code — list files that implement the invalidated requirement; surface to user before continuing
 
 ---
@@ -127,19 +127,19 @@ Add a `Version` field to the spec frontmatter:
 
 ---
 
-## Step 5: Update plan.md Task Blocks and the Ledger (MINOR and MAJOR only)
+## Step 5: Update plan.md Task Blocks and progress.md (MINOR and MAJOR only)
 
-Work units are the `### Task <N>` blocks in `plan.md`; progress is the `ledger.md` beside it (`Task <N>: complete` lines). There is no separate task file.
+Work units are the `### Task <N>` blocks in `plan.md`; progress is the `progress.md` beside it (`Task <N>: complete` lines). There is no separate task file.
 
 ### MINOR: Add new task blocks
 
-Append a new `### Task <N>: [NEW v1.1.0] <name>` block at the end of the affected wave in `plan.md`, with the same fields as every other block (Files, Interfaces, Test cases, Implements, Depends on, Wave). Tasks that already have a `Task <N>: complete` ledger line stay complete.
+Append a new `### Task <N>: [NEW v1.1.0] <name>` block at the end of the affected wave in `plan.md`, with the same fields as every other block (Files, Interfaces, Test cases, Implements, Depends on, Wave). Tasks that already have a `Task <N>: complete` progress line stay complete.
 
 ### MAJOR: Handle invalidated task blocks
 
 1. For each task block whose requirement changed, mark its heading `[INVALIDATED v2.0.0 — <reason>]` in `plan.md`.
 2. Add replacement `### Task <N>: [REWRITE v2.0.0] <name>` blocks for the new behavior, then re-derive the waves.
-3. Append a `Ruling:` line to `ledger.md` naming each invalidated task and why (the old `Task <N>: complete` lines are never rewritten).
+3. Append a `Ruling:` line to `progress.md` naming each invalidated task and why (the old `Task <N>: complete` lines are never rewritten).
 
 ---
 
@@ -180,3 +180,12 @@ After propagating all changes:
 **Don't over-classify:** A "clarification" that adds a new acceptance criterion is MINOR, not PATCH. Classify conservatively — it's safer to bump higher than to under-classify and miss downstream impact.
 
 **Don't under-classify:** A MAJOR change disguised as "just a small wording change" that contradicts the architecture is still MAJOR. Read what the spec currently says before deciding.
+
+## Progress Log
+
+### Progress lines
+
+A spec update is not a phase: append no `Phase:` line. Append one `Ruling:` line to `progress.md` once the user accepts the version bump:
+
+1. `Ruling: spec <PATCH|MINOR|MAJOR> v<X.Y.Z>: <change> — <why> — <cost if wrong>`
+2. Fields are separated by ` — `; write `;` or `-` inside free text, never ` — `.

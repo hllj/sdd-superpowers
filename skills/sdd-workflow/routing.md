@@ -107,6 +107,33 @@ When the idea contains a concrete user action, clear outcome, and no competing a
 
 ---
 
+## Progress log rules
+
+Writers append to `docs/specs/NNN-slug/progress.md`. Grammar: spec 031 Design and Contracts.
+
+1. **No duplicate `started`:** if the last `Phase:` line is already `<phase> — started`, do not append another.
+2. **Re-entry:** when a phase is re-entered after its `complete` line (for example a reopened spec or a failed review), append a fresh `Phase: <phase> — started — <date>`.
+3. Appended lines are never rewritten.
+
+## Resume from progress
+
+Runs at the start of a conversation, before classification. Read the active spec's `progress.md` directly.
+
+1. **Condition:** the file has at least one `Phase:` line and the last `Phase:` line is not `finish — complete`. Otherwise make no announcement and route normally.
+2. **Announce:** `Resuming spec NNN at phase <X>; next: <Y>`. `<Y>` is the last handoff's `next:` field, or `unknown` when there is no handoff or it is stale.
+3. **Propose, don't invoke:** propose the skill from the table and wait for the user. Skip classification.
+
+| Last `Phase:` line | Proposed skill |
+|--------------------|----------------|
+| `<X> — started` | the skill for phase X |
+| `brainstorm — complete` | `sdd-specify` |
+| `specify — complete` | `sdd-plan`, or `sdd-execute` (Native) for a bounded mini-spec |
+| `plan — complete` | `sdd-execute` |
+| `execute — complete` | `sdd-review` |
+| `review — complete — evidence FAIL` | `sdd-execute` |
+| `review — complete — evidence PASS` | `finishing-a-development-branch` |
+| `finish — complete` | none (no announcement) |
+
 ## Trigger Language
 
 The following tables map exact user phrases and agent-action signals to bundled skills. These supplement the Skill Map above with phrase-level specificity — use when the situation description in the Skill Map is insufficient.

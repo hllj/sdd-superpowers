@@ -259,3 +259,14 @@ Brainstorm outputs two kinds of artifacts:
 Approval applies only to the artifact presented — an approved idea or design does not approve the spec or plan.
 
 Key principles: one question per message, YAGNI ruthlessly, always 2-3 approaches before settling, decompose multi-subsystem ideas before brainstorming any single piece, only write an ADR for decisions that are hard to reverse or have genuine trade-offs.
+
+## Progress Log
+
+### Progress lines
+
+Bookkeeping only: `progress.md` sits beside `prd.md` and is not a design artifact. Line grammar and the shared re-entry and no-duplicate-`started` rules: `sdd-workflow/routing.md` ("Progress log rules").
+
+1. When the spec directory is created, create `docs/specs/NNN-slug/progress.md` whose first line is `# SDD progress — spec: docs/specs/NNN-slug/`.
+2. On entering this skill, append `Phase: <phase> — started — <date>` with phase `brainstorm`, unless the last `Phase:` line is already `brainstorm` and `started`.
+3. When the user approves `prd.md` and every linked ADR, append `Phase: <phase> — complete — <date>` with phase `brainstorm`.
+4. Leave the lines uncommitted on master until the doc-first commit at the start of `sdd-execute`.
