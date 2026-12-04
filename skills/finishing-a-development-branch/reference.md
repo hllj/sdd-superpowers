@@ -2,6 +2,10 @@
 
 > Complete step-by-step procedure for each integration option. See [SKILL.md](SKILL.md) for the summary.
 
+## Step 0: Check Evidence (features 030+)
+
+Read `docs/specs/NNN-slug/evidence.md`. If it is missing or lacks `**Status:** PASS`, refuse options 1 and 2, name the missing evidence, and stop. The `pre-bash-merge-evidence-gate` hook enforces this for the local `git merge`; remote merges rely on this check.
+
 ## Step 1: Verify Tests
 
 **Before presenting options, verify tests pass:**

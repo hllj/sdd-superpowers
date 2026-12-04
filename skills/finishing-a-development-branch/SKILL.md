@@ -25,7 +25,7 @@ Verify tests, prepare a merge commit message, and present integration options: m
 
 ## When to Use
 
-- After `sdd-superpowers:sdd-review` reports SPEC-ALIGNED and all tasks are complete
+- After `sdd-superpowers:sdd-review` has written `evidence.md` with `**Status:** PASS` and all tasks are complete
 - All tests passing on the feature branch
 - Choosing between merge / PR / keep
 - **NOT** before tests pass — fix failures first
@@ -35,6 +35,7 @@ Verify tests, prepare a merge commit message, and present integration options: m
 
 | Step | Action |
 |------|--------|
+| 0 | Features numbered 030 or higher: check `evidence.md` (see Evidence Gate) |
 | 1 | Verify tests pass (`npm test` / `pytest` / etc.) |
 | 2 | Determine base branch |
 | 2.5 | Invoke `sdd-superpowers:using-git` — Merge Commit Message |
@@ -59,6 +60,12 @@ Which option?
 
 **Discarding the work happens only in response to an explicit request** to throw it away — it is never a standing menu item. See [reference.md](reference.md) for the discard flow and its typed-confirmation requirement.
 
+## Evidence Gate
+
+For features numbered 030 or higher, refuse every integration option (local merge and PR) unless `docs/specs/NNN-slug/evidence.md` has `**Status:** PASS`. Name the missing evidence: no evidence.md, Status FAIL, or no recorded user approval. Run `sdd-superpowers:sdd-review` to produce it.
+
+The local `git merge` is also enforced by the `pre-bash-merge-evidence-gate` hook; remote merges rely on this check.
+
 ## Common Mistakes
 
 | Mistake | Fix |
@@ -76,10 +83,12 @@ Which option?
 ## Constraints
 
 - Does NOT present integration options while tests are failing
+- Does NOT integrate a feature numbered 030 or higher without a PASS `evidence.md`
 - Does NOT claim merge-ready without running the full test suite
 
 ## Error Handling
 
+- **evidence.md missing or not PASS (feature 030+)**: Halt. Name the missing evidence and invoke `sdd-superpowers:sdd-review`.
 - **Tests are failing**: Halt. Fix failing tests before choosing an integration option.
 - **No test suite exists**: Document what was manually verified before presenting options.
 - **User requests gate bypass**: Tests must pass before integration. Explain that merging failing tests breaks main; offer to fix failures first.
