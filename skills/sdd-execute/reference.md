@@ -1,6 +1,6 @@
 # SDD Execute: Full Process Reference
 
-> Complete dispatch procedure, model selection, and failure escalation paths. See [SKILL.md](SKILL.md) for the summary.
+> Complete wave, Native, ledger, and failure-escalation procedure. See [SKILL.md](SKILL.md) for the summary.
 
 ## Step 0: Load Steering Context
 
@@ -27,191 +27,108 @@ If output is `main` or `master`: **STOP**. Ask user to confirm the correct featu
 ```
 If tests fail: stop, report failures, do not proceed.
 
-## Step 2: Derive Work Units
+## Step 2: Derive Tasks, Waves, and the Ledger
 
 ### 2a. Read source files
 
-Read both files in full:
-- `docs/specs/<NNN>-<feature-slug>/plan.md`
-- `docs/specs/<NNN>-<feature-slug>/spec.md`
+Read `docs/specs/<NNN>-<slug>/plan.md` and `spec.md` in full.
+- Missing plan: "No plan.md found at docs/specs/NNN-feature/plan.md. Run sdd-plan first." Halt.
+- Plan with no tasks: "plan.md has no sections to derive work units from." Halt.
 
-If `plan.md` cannot be read: surface error "No plan.md found at docs/specs/NNN-feature/plan.md. Run sdd-plan first." Halt.
-If `plan.md` has no sections: surface error "plan.md has no sections to derive work units from." Halt.
+### 2b. Tasks and waves
 
-**Do NOT make subagents read these files** — extract and inject content directly into each subagent prompt.
+Each `### Task <N>` block is one work unit. Group units by their `**Wave:**` field. Record them in TodoWrite. Restart detection: run `git log --oneline`; a task whose heading appears in a commit message is complete — skip it.
 
-### 2b. Derive work units
+### 2c. Ledger
 
-From `plan.md`, produce a flat ordered list of work units. Each work unit:
-- Is scoped to one plan section or sub-section
-- Is sized to be implementable by one subagent in a single TDD red-green-refactor cycle
-- Has a title equal to the plan section heading (used for commit message matching in restart detection)
+Create `docs/specs/NNN-slug/ledger.md` (committed) if absent. First line: `# SDD ledger — plan: <path to plan.md>`. Append, never rewrite:
 
-Work unit size guide:
-- One well-scoped function or behavior change = one work unit
-- If a plan section describes 3+ distinct behaviors, split into sub-units (one per behavior)
-- If a plan section is a single configuration change or single file edit, keep as one unit
+| Event | Line |
+|-------|------|
+| Wave check | `Wave <k>: check — files disjoint: yes/no; deps earlier-wave: yes/no` |
+| Task done | `Task <N>: complete (commits <base7>..<head7>, tests: <command> → <result>)` — result copied from a test run in this session |
+| Ruling | `Ruling: <decision> — <why> — <cost if wrong>` — written before the ruled action takes effect |
 
-Record all derived work units as TodoWrite entries before dispatching any subagent.
+A ruling covers any ambiguity, conflict, or plan defect that is not one of the four stop conditions.
 
-### 2c. Determine parallelization
+## Step 3: Parallel Mode — Waves
 
-For each pair of work units, mark as parallelizable only if BOTH conditions hold:
-1. The plan text explicitly states the sections are independent, OR the units modify disjoint sets of files
-2. No ordering constraint is stated or implied in the plan between the two sections
+For each wave, in order:
 
-Default to sequential when parallelism cannot be confirmed. Do not invent concurrency.
+1. **Wave check.** Verify (a) the file sets of its tasks are pairwise disjoint, and (b) each task consumes only interfaces committed in an earlier wave. Write the `Wave <k>: check` line.
+2. **Failing check:** run the conflicting tasks sequentially in place and write a `Ruling:` line saying why.
+3. **Single-task wave:** run the task in place on the feature branch. No worktree.
+4. **Passing check, 2+ tasks:** dispatch every task of the wave in ONE message, one `implementer` agent (`agents/implementer.md`) per task, each with `isolation: "worktree"`.
 
-### 2d. Restart detection
+When disjointness or earlier wave interfaces cannot be confirmed, default to sequential. Do not invent concurrency.
 
-Run:
-```bash
-git log --oneline
-```
+### Dispatch contents
 
-For each work unit, check whether its plan section heading appears in any commit message. If a match is found: mark that unit complete in TodoWrite and skip it in dispatch. Only dispatch units with no matching commit.
+Every dispatch names the `implementer` agent and carries:
+- the task heading and its plan path (the agent reads only that task section) and the spec path;
+- the feature branch name and the **base SHA** (`git rev-parse HEAD`, recorded before dispatch).
 
-## Step 3: Execute Each Phase
+The harness creates `isolation: "worktree"` worktrees from the default branch, not the feature HEAD. So the implementer's step 1 is `git reset --hard <base-sha>` on its own empty task branch. If that is refused, it reports BLOCKED; the controller re-dispatches with context or runs the task in place with a `Ruling:`.
 
-### Sequential Tasks
+The implementer follows `sdd-superpowers:test-driven-development` (prose and config use grep RED then GREEN), runs the full suite, commits with the task heading in the message, and reports DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, or BLOCKED.
 
-For each sequential task, in order:
+### Worktree creation denied
 
-**3a. Dispatch implementer subagent**
+If the sandbox or permissions deny worktree creation, run that wave sequentially in place and write a `Ruling:` line.
 
-Provide the subagent with:
-- The complete work unit text (from the derived plan section)
-- The feature branch name
-- The spec file path: `docs/specs/<NNN>-<feature-slug>/spec.md`
-- The scene: "You are implementing [work unit title / task ID] as part of feature NNN-<slug>. Complete this work using the `sdd-superpowers:test-driven-development` skill (RED-GREEN-REFACTOR: write failing test → confirm it fails → write minimal implementation → confirm it passes → commit). Do NOT write implementation code before a failing test exists. Include the work unit title '[exact plan section heading]' in your commit message. Report DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, or BLOCKED."
+### Integration
 
-> **TDD for prose/config changes:** If the work unit is a prose or Markdown edit (skill files, config, documentation) rather than executable code, TDD still applies — adapted as verification assertions: (1) grep/check to confirm the old text exists before editing (RED — change not yet made), (2) apply the edit, (3) grep/check to confirm the new text is present (GREEN — change verified). The implementer subagent must still invoke `sdd-superpowers:test-driven-development` and follow this adapted cycle. "It's just prose" is not an exemption from the discipline.
+After all agents of a wave report DONE, integrate in plan task order:
 
-**3b. Handle implementer status**
+1. Single-commit task: cherry-pick its commit onto the feature branch. This yields the same linear history as rebase plus `--ff-only`.
+2. Multi-commit task: rebase the task's commit range onto the feature branch, then `git merge --ff-only <task-branch>`.
+3. Delete the task branch afterwards.
+4. Run the full suite. **Green-between-integrations:** the integrated task's own tests pass and no previously passing test now fails. Wave 0 tests of not-yet-integrated tasks may still be red.
+5. Record the `Task <N>: complete` line.
+
+History stays linear: no merge commits from task integration, and each task's commits stay individual.
+
+**Wave end:** run the full suite. Every test owned by the wave must pass, otherwise the wave is not complete. Then write `Wave <k>: complete`.
+
+### Handling status
 
 | Status | Action |
 |--------|--------|
-| DONE | Commit directly (3c), then mark unit complete in TodoWrite |
-| DONE_WITH_CONCERNS | If correctness concern, address before committing; if observational, commit and note it; mark unit complete in TodoWrite |
-| NEEDS_CONTEXT | Provide missing context, re-dispatch same task |
-| BLOCKED | Assess: context problem → provide context; wrong model → upgrade; task too large → split; plan wrong → escalate to human |
+| DONE | Integrate (above) |
+| DONE_WITH_CONCERNS | Correctness concern: fix or re-dispatch first. Observational: integrate and note it |
+| NEEDS_CONTEXT | Add the missing context and re-dispatch |
+| BLOCKED | Add context, re-dispatch on a new HEAD, split the task, or escalate to the user |
 
-Never ignore BLOCKED. Never force retry without changing something.
+Never retry unchanged. A rebase conflict or non-green integration: rebase-retry or re-dispatch the task on the new HEAD. On the **second** failure of the same task, re-dispatch the same `implementer` with a dispatch-time `model: opus` override (the most capable model).
 
-**3c. Commit completed task**
+## Step 4: Native Mode
 
-Invoke `sdd-superpowers:using-git` — **Per-Task Commit**. Pass: prior commit SHA (`git rev-parse HEAD` recorded before dispatch) and task description. `sdd-superpowers:using-git` handles conflict detection, staging, message validation, and commit execution.
+The session implements each task itself, in plan order, under `sdd-superpowers:test-driven-development`. No implementer agents, no worktrees. Commit each task with its heading in the message (`sdd-superpowers:using-git`), then write the same `Task <N>: complete` ledger line. Same ledger, same rulings, same single final review.
 
-The implementer's own TDD cycle (failing test → passing test) is the quality gate for this unit — no review subagent runs between DONE and commit, and no gate runs at phase boundaries. Proceed straight to the next work unit.
+## Step 5: Final Verification and Review
 
-### Parallel Task Groups
-
-**REQUIRED:** Invoke `sdd-superpowers:dispatching-parallel-agents` before dispatching this group.
-
-Safety check before dispatch:
-- [ ] Tasks touch different source files
-- [ ] Tasks touch different test files
-- [ ] No task depends on another in this group's output
-
-If any check fails: execute sequentially.
-
-1. Dispatch all tasks concurrently (one subagent each)
-2. Wait for ALL implementers to finish
-3. Commit each unit directly once its own tests pass (can be concurrent per unit)
-
-## Step 4: Final Verification
-
-```bash
-<project test command>
-```
-
-Read complete output. Count failures. If any fail: use `sdd-superpowers:systematic-debugging` before proceeding.
-
-Invoke `sdd-superpowers:verification-before-completion` — capture fresh test evidence before any completion claim. This is a **hard gate**: no completion claim without running this.
-
-Dispatch `sdd-superpowers:sdd-review` (implementation mode) to build the coverage matrix. Building the matrix (mapping acceptance criteria to tests) is mechanical enough to use a cheap model (e.g. haiku); if the reviewer reports ambiguity that requires judgment to resolve, re-dispatch on the calling session's model instead.
-
-This is the **only** review in the entire execution flow. No spec-compliance, code-quality, or phase-boundary review precedes it.
-
-## Step 4b: Follow-Up Loop
-
-If `sdd-superpowers:sdd-review` reports SPEC-ALIGNED: go to Step 5.
-
-If it reports `DRIFT DETECTED` or `INCOMPLETE`:
-
-1. From the reviewer's coverage matrix and drift findings, derive the corrective/missing work units — do not guess; use the reviewer's stated gaps directly
-2. Dispatch implementer subagents for those units via `sdd-superpowers:subagent-driven-development` (each following TDD, per Step 3)
-3. Commit each unit directly once its own tests pass (Step 3c)
-4. Re-run the full test suite, then re-dispatch `sdd-superpowers:sdd-review` (Mode B)
-5. Record this round's unresolved-AC set (the ACs marked ✗ Missing or ⚠ Partial in the coverage matrix), keeping the sets from the last 3 rounds (drop older ones)
-6. Evaluate:
-   - If this round's set is empty: SPEC-ALIGNED — go to Step 5
-   - If any single AC appears in the unresolved sets of 2 of the last 3 rounds (consecutive or not — this catches an AC that oscillates between resolved and unresolved, not just one that repeats back-to-back): **stop looping**. Surface that specific AC to the user and ask how to proceed — do not dispatch another automatic round
-   - Otherwise: repeat from step 1
-
-Fewer than 3 rounds have happened yet? Just compare against whatever rounds exist so far (e.g. on round 2, check whether any AC from round 1 also appears in round 2's set).
-
-Do not ask the user for confirmation before starting a follow-up round — only hitting the 2-of-3 threshold escalates.
-
-## Step 5: Finish
-
-After `sdd-superpowers:sdd-review` reports SPEC-ALIGNED (whether on the first dispatch or after follow-up rounds), use `sdd-superpowers:finishing-a-development-branch`. Do not merge, push, or delete branches directly.
-
----
-
-## Mid-Flight Spec Changes
-
-If the user requests a change, addition, or correction during execution:
-
-1. **STOP** the current task (do not implement the change directly)
-2. Invoke `sdd-superpowers:sdd-spec-update` — classify PATCH / MINOR / MAJOR, version the spec
-3. Propagate to `plan.md` as directed by `sdd-spec-update`
-4. Resume execution from the updated work units
-
-**MAJOR bump** (architectural change): re-evaluate all derived work units before resuming.
-**MINOR bump** (new scope): add work units, continue sequential execution.
-**PATCH bump** (clarification): update work unit text in place, continue.
-
-Never touch plan or tasks directly — `sdd-spec-update` owns that propagation.
-
----
-
-## Model Selection Guide
-
-| Task Characteristics | Model |
-|---------------------|-------|
-| Single file, clear spec, 1-2 functions | Fast/cheap model |
-| Multiple files, needs integration judgment | Standard model |
-| Architecture decisions, broad codebase knowledge | Most capable model |
-| sdd-review (Mode B) coverage-matrix build | Fast/cheap model — escalate to calling session's model if ambiguity needs judgment (see Step 4) |
-
----
+1. Run the full suite and read the complete output. Failures: `sdd-superpowers:systematic-debugging` first.
+2. Invoke `sdd-superpowers:verification-before-completion` (hard gate).
+3. Invoke `sdd-superpowers:sdd-review` once. It is the only review: no per-task, per-wave, or follow-up review rounds.
+4. Use `sdd-superpowers:finishing-a-development-branch`. Do not merge, push, or delete branches directly.
+5. Final message: list every ledger `Ruling:` line, in ledger order, none omitted, under the heading "Rulings I made".
 
 ## When a Task Fails Repeatedly
 
-If an implementer is BLOCKED after re-dispatch with context or model upgrade:
+If a task is still BLOCKED after context and the `model: opus` override:
+1. Plan problem: fix via `sdd-superpowers:sdd-spec-update` and continue.
+2. Spec ambiguity: rule on it using the spec as the authority.
+3. Architectural issue (3+ different fixes fail): stop, invoke `sdd-superpowers:systematic-debugging`, and discuss with the user.
 
-1. Read the failure carefully
-2. Plan problem? → Update `plan.md`, continue
-3. Spec ambiguity? → Clarify with user, update `spec.md`, continue
-4. Architectural issue (3+ different fixes all fail)? → Stop, invoke `sdd-superpowers:systematic-debugging`, discuss with user
+## Mid-Flight Spec Changes
 
-**Never try a 4th implementation approach without architectural discussion.**
-
----
+1. STOP the current task.
+2. Invoke `sdd-superpowers:sdd-spec-update` to classify PATCH / MINOR / MAJOR and version the spec.
+3. Propagate to `plan.md` as directed, then resume from the updated tasks. MAJOR: re-derive all waves.
 
 ## Integration
 
-**Called after:** `sdd-superpowers:sdd-plan`
-
-**Subagents must use:**
-- `sdd-superpowers:test-driven-development` — mandatory for every implementation task
-- `sdd-superpowers:verification-before-completion` — before reporting DONE
-
-**During execution:**
-- `sdd-superpowers:dispatching-parallel-agents` — before every parallel group dispatch
-- `sdd-superpowers:receiving-code-review` — whenever sdd-review (Mode B) findings require fixes, during the follow-up loop
-
-**On failure:** `sdd-superpowers:systematic-debugging`
-
-**On completion:** `sdd-superpowers:sdd-review` (once, plus follow-up rounds if needed) → `sdd-superpowers:finishing-a-development-branch`
+- Agent: `implementer` (`agents/implementer.md`), which uses `sdd-superpowers:test-driven-development`.
+- `sdd-superpowers:subagent-driven-development` covers the sequential in-session dispatch variant.
+- On failure: `sdd-superpowers:systematic-debugging`.
+- On completion: `sdd-superpowers:sdd-review`, then `sdd-superpowers:finishing-a-development-branch`.
