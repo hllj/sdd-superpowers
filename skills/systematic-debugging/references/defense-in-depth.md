@@ -111,12 +111,4 @@ Bug: Empty `projectDir` caused `git init` in source code
 
 **Result:** All 1847 tests passed, bug impossible to reproduce
 
-## Key Insight
-
-All four layers were necessary. During testing, each layer caught bugs the others missed:
-- Different code paths bypassed entry validation
-- Mocks bypassed business logic checks
-- Edge cases on different platforms needed environment guards
-- Debug logging identified structural misuse
-
-**Don't stop at one validation point.** Add checks at every layer.
+Do not stop at one validation point: each layer caught cases the others missed (other code paths, mocks, platforms).

@@ -5,60 +5,26 @@ description: Use when ending a session to capture memory candidates and narrativ
 
 # Session Wrap
 
-**Announce at start:** "Starting session-wrap to capture session memory and lessons."
+## Steps
 
-## Overview
+1. Scan the conversation and this session's `Ruling:`, `BLOCKED:`, `Fix:` and `Finding:` progress lines (`git diff HEAD` on `progress.md`, plus this session's commits).
+2. Draft up to 5 candidates, labeled memory (feedback, project, user, reference) or lesson. Drop what code or git history already tells a fresh session.
+3. Draft one handoff line, unless the spec's last phase line is `finish — complete`.
+4. Ask one chat question with options: Save all, Select, Skip, or Deep review.
+5. Write only what the user approved:
+   - memory into `.claude/memory/<slug>.md` plus its `MEMORY.md` entry
+   - lessons into `docs/lessons/YYYY-MM-DD-<slug>.md` from [the template](templates/lesson.md)
+   - the handoff via `sdd progress add`
+6. Report "N memories, M lessons written", then `handoff written` or `handoff skipped`. Suggest the commit `chore(memory): capture session learnings`.
 
-<examples>
-<example>
-<context>The user says "let's wrap up" at the end of a session with several approach corrections and a couple of external references mentioned along the way.</context>
-<correct>Invoke session-wrap, scan for feedback/project/user/reference memory candidates and lesson candidates, present a labeled digest, and write only the candidates the user approves.</correct>
-<incorrect>Silently write observations to memory without presenting them for approval, or let the session close without checking whether anything is worth capturing.</incorrect>
-</example>
-</examples>
+Nothing worth saving: say so and close without asking. Select naming nothing counts as Skip.
 
-Scan the conversation for knowledge worth preserving. Present candidates for approval. Write only what the user approves — skipped candidates produce no files.
+## Gates
 
-## Quick Mode (auto-digest)
+- No memory, lesson or handoff write without the user's approval in this session; a skipped candidate is never re-proposed.
+- A slug collision needs the user's choice: overwrite, rename or skip.
+- Runs in-session; never spawn subagents.
 
-**When invoked by an endpoint skill (e.g., `finishing-a-development-branch`) or routed via `sdd-workflow`.** Scan the conversation and this session's `Ruling:`/`BLOCKED:`/`Fix:`/`Finding:` lines (memory and lesson candidate sources); produce a digest of up to 5 candidates labeled by type:
+## References
 
-```
-**Memory candidates:**
-- [feedback] <summary>
-
-**Lesson candidates:**
-- [lesson] <summary>
-
-**Handoff:**
-- [handoff] Handoff: <phase|none> — done: <…> — next: <…> — open: <…|none>
-
-Save these?
-1. **Save all** — write all to standard locations; report "N memories written, M lessons written"; suggest commit
-2. **Select** — name bullets to keep; write only those
-3. **Skip** — save nothing
-4. **Deep Mode** — hand off to Deep Mode below
-```
-
-**Handoff group (both modes):** Draft from those same lines (`git diff HEAD -- <progress.md>` plus this session's commits). Suppress the group when the spec's last `Phase:` line is `finish — complete`. Save all, or Select naming the handoff, appends exactly that line; Skip, or Select without it, writes nothing. Close with `handoff written` or `handoff skipped`. Template: `reference.md` `### Progress lines`.
-
-**Select with no bullets named:** Treat as Skip — write nothing.
-**No candidates:** Report "Nothing worth saving found this session." Close without prompting.
-**Over 5:** Present top 5; note more are available in deep mode.
-**On write:** Memory → `.claude/memory/<slug>.md` + `MEMORY.md`. Lessons → `docs/lessons/YYYY-MM-DD-<slug>.md` (create if needed). On memory slug collision, warn before overwriting. Suggest `chore(memory): capture session learnings`.
-
-## Deep Mode (full review)
-
-**When invoked directly by the user, or when the user selects "Deep Mode".** Review each candidate individually. Memory phase, lesson phase, and closing summary: see `reference.md`. Write only approved ones.
-
-## Constraints
-
-- Does NOT spawn subagents — runs entirely in-session
-- Does NOT write any file the user has not approved or re-propose skipped candidates
-- Quick Mode does NOT auto-write files — the user must explicitly choose "Save all" or "Select"
-
-## Error Handling
-
-- **Memory slug collision**: Warn before overwriting; ask whether to overwrite, rename, or skip.
-- **No candidates**: Report "Nothing worth saving found this session" and close.
-- **User requests gate bypass**: No memory, lesson, or handoff write without explicit approval. Offer "Save all" as the faster path. More in `reference.md`.
+- [modes.md](references/modes.md): read for Deep review, the Handoff rules and the Progress lines template.
