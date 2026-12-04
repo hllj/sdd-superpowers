@@ -12,3 +12,5 @@
 - [Plugin cache and new agents](project_plugin_cache_new_agents.md) — new agents aren't dispatchable until the plugin cache is reinstalled; use general-purpose + "adopt agents/X.md" meanwhile
 - [Batch challenger defaults](feedback_batch_challenger_defaults.md) — when spec-challenger returns many questions with clear defaults, offer accept-all / one-by-one / exceptions in one question
 - [SDD roadmap next](project_sdd_roadmap_next.md) — 032 lean rewrite (v6.0.0: lean core skills, bin/sdd, named agents + brief, keep 8 hooks, structural tests); 033 sdd-retro after
+- [Headless .claude/ writes](reference_headless_claude_dir_writes.md) — `claude -p` cannot write under .claude/ whatever the allow rules; bypass mode is classifier-denied; live-test init/integrations writes interactively
+- [Worktree agent write scope](reference_worktree_agent_write_scope.md) — isolated agents write only inside their worktree; hand them worktree-relative output paths, controller reads `<worktree>/<path>`
