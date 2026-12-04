@@ -13,3 +13,16 @@ Ruling: leave the pre-existing uncommitted MEMORY.md edit and deleted project_pl
 Ruling: run single-task Wave 0 as an implementer dispatch in place (no worktree) — Parallel-mode gate forbids controller implementation — cost if wrong: none
 Task T0: complete — commits 4476df3..d03ce81 — tests: run_all 8/15 files green; all red cases are new contracts owned by T1–T10; 016 17/17
 Wave 1: check — files disjoint yes (T1 lib/progress.sh; T2 review-package.sh + 030 log; T3 execute/sdd/implementer; T4 review/receiving/finishing; T5 brainstorm/specify/plan/spec-update/workflow; T6 session-wrap); deps earlier-wave yes (Wave 0 only)
+Task T1: complete — commits baf1689..2d5b8e1 — tests: test_progress_lib 43/43
+Task T2: complete — commits 2d5b8e1..d61074c — tests: test_review_package 27/27; T2 contract cases green
+Task T3: complete — commits d61074c..663f9af — tests: test_pipeline_contracts 97/97
+Finding: T4 broke pre-existing AC-6.7/AC-6.8 assertions in test_pipeline_contracts.sh (old Final: wording) because Wave 0 did not update them — noted
+Ruling: T4 also updates AC-6.7/AC-6.8 in test_pipeline_contracts.sh as a second commit — no other Wave 1 task modifies that file, so disjointness holds — cost if wrong: none
+Task T4: complete — commits 663f9af..35b08d0 — tests: test_pipeline_contracts 97/97; T4 contract cases green
+Task T5: complete — commits 35b08d0..4925dc0 — tests: T5 contract cases green; 016 17/17
+Task T6: complete — commits 4925dc0..1902a27 — tests: session-wrap contract cases green; SKILL.md 495 words
+Ruling: T4–T6 integrated in one batch with one suite run instead of a run after each — all six were file-disjoint and T1–T3 runs were green-between — cost if wrong: a regression is harder to attribute (none seen)
+Ruling: add the brainstorm SKILL.md HARD-GATE one-line fix (allow progress.md as bookkeeping) to T10 — T5 flagged it and the file is in no task — cost if wrong: brainstorm gate text contradicts its reference
+Wave 1: complete — every Wave 1-owned test green; remaining red owned by T7 T8 T9 T10 (session_start 10, subagent_start 6, stop 2, contracts 5)
+Wave 2: check — files disjoint yes (T7 session-start.sh; T8 subagent-start.sh; T9 stop.sh; T10 README docs/contributing CLAUDE.md CHANGELOG manifests sdd-brainstorm/SKILL.md); deps earlier-wave yes (T1 lib integrated)
+Finding: controller wrote 6 Task lines off-grammar (cherry-pick notes instead of <sha>..<sha>); the AC-1.4 dogfood check caught them; corrected in the same unpushed commit by amend — noted
