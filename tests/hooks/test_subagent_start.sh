@@ -43,5 +43,62 @@ else
   PASS=$((PASS + 1)); echo "  PASS: FR-7 must-not: no memory context in subagent"
 fi
 
-rm -rf "$TMP" "$TMP_EMPTY"
+# --- spec 031: progress lines ---
+FIX="$SCRIPT_DIR/fixtures"
+SPEC_DIR="$TMP/docs/specs/011-plugin-hooks"
+ctx_of() { echo "$1" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null; }
+line_of() { echo "$1" | grep -n -m1 -- "$2" | cut -d: -f1 | grep . || echo 0; }
+# run the hook against $1 (project root) with the fake branch name $2
+run_subagent_start() {
+  local root="$1" branch="$2" inp
+  inp=$(jq -n --arg cwd "$root" '{"hook_event_name":"SubagentStart","session_id":"t1","cwd":$cwd}')
+  (cd "$root" && git() { echo "$branch"; }; export -f git; \
+   CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" CWD="$root" bash "$SCRIPT" <<< "$inp")
+}
+
+# AC-5.1: spec and progress -> title, objective, then phase and handoff
+cp "$FIX/progress_normal.md" "$SPEC_DIR/progress.md"
+CTX_SP=$(ctx_of "$(run_subagent_start "$TMP" "011-plugin-hooks")")
+L_T=$(line_of "$CTX_SP" "^Title: Feature 011")
+L_O=$(line_of "$CTX_SP" "This is the objective content")
+L_PH=$(line_of "$CTX_SP" "^Phase: plan — started — 2026-12-03$")
+L_HO=$(line_of "$CTX_SP" "^Handoff: plan — done: spec approved")
+assert_eq "$([[ "$L_T" -gt 0 && "$L_O" -gt "$L_T" && "$L_PH" -gt "$L_O" && "$L_HO" -gt "$L_PH" ]] && echo ordered || echo "t=$L_T o=$L_O p=$L_PH h=$L_HO")" \
+  "ordered" "AC-5.1: spec and progress -> title, objective, then phase and handoff"
+
+# AC-5.1: absent handoff rendered none (phase only in the log)
+printf '# SDD progress — spec: docs/specs/011-plugin-hooks/\nPhase: specify — started — 2026-12-02\n' > "$SPEC_DIR/progress.md"
+CTX_NH=$(ctx_of "$(run_subagent_start "$TMP" "011-plugin-hooks")")
+assert_contains "$CTX_NH" "^Phase: specify — started — 2026-12-02$" \
+  "AC-5.1: phase-only progress -> phase emitted"
+assert_contains "$CTX_NH" "^Handoff: none$" \
+  "AC-5.1: absent handoff rendered none"
+
+# AC-5.2: progress without spec.md -> phase and handoff emitted
+TMP_NOSPEC=$(mktemp -d)
+mkdir -p "$TMP_NOSPEC/docs/specs/012-no-spec-md"
+cp "$FIX/progress_normal.md" "$TMP_NOSPEC/docs/specs/012-no-spec-md/progress.md"
+OUT_NS=$(run_subagent_start "$TMP_NOSPEC" "012-no-spec-md")
+CTX_NS=$(ctx_of "$OUT_NS")
+assert_contains "$CTX_NS" "^Phase: plan — started — 2026-12-03$" \
+  "AC-5.2: progress without spec.md -> phase emitted"
+assert_contains "$CTX_NS" "^Handoff: plan — done: spec approved" \
+  "AC-5.2: progress without spec.md -> handoff emitted"
+echo "$OUT_NS" | jq -e . >/dev/null 2>&1
+assert_eq "$?" "0" "AC-5.2: progress without spec.md -> valid JSON"
+
+# AC-5.3: no spec.md and identity-only progress -> no output
+TMP_NOSPEC_ID=$(mktemp -d)
+mkdir -p "$TMP_NOSPEC_ID/docs/specs/013-identity-only"
+cp "$FIX/progress_identity_only.md" "$TMP_NOSPEC_ID/docs/specs/013-identity-only/progress.md"
+assert_empty "$(run_subagent_start "$TMP_NOSPEC_ID" "013-identity-only")" \
+  "AC-5.3: no spec, identity-only progress -> no output"
+
+# AC-5.3: no spec.md and no progress.md -> no output
+TMP_NOSPEC_NONE=$(mktemp -d)
+mkdir -p "$TMP_NOSPEC_NONE/docs/specs/014-nothing"
+assert_empty "$(run_subagent_start "$TMP_NOSPEC_NONE" "014-nothing")" \
+  "AC-5.3: no spec, no progress -> no output"
+
+rm -rf "$TMP" "$TMP_EMPTY" "$TMP_NOSPEC" "$TMP_NOSPEC_ID" "$TMP_NOSPEC_NONE"
 summarize

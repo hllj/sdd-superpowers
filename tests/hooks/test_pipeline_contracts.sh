@@ -39,7 +39,7 @@ has "$E" 'rebase'                      "AC-2.5: rebase onto feature branch"
 has "$E" 'previously passing'          "AC-2.6: green-between-integrations rule"
 has "$E" 'model: opus'                 "AC-2.8: escalation by dispatch-time override"
 has skills/sdd-execute/SKILL.md 'Native' "AC-4.1: Native mode documented"
-has "$E" 'ledger\.md'                  "AC-5.1: ledger file"
+has "$E" 'progress\.md'                "AC-5.1: progress file"
 has "$E" 'Rulings I made'              "AC-5.4: final rulings list"
 has "$E" 'Task <N>: complete'          "AC-5.2: completion line format"
 
@@ -66,7 +66,7 @@ lacks skills/sdd-review/reference.md 'or no coverage command exists' "I7: missin
 
 # I1 — bounded path reaches sdd-execute (Native mode, mini-spec ACs as tasks)
 has "$E" 'mini-spec'                   "I1: execute handles bounded mini-spec without plan.md"
-has "$E" '# SDD ledger — spec:'       "I1: bounded ledger first line names spec.md"
+has "$E" '# SDD progress — spec: docs/specs/' "I1: execute creates progress with directory identity"
 has skills/sdd-execute/SKILL.md 'mini-spec' "I1: execute SKILL names mini-spec path"
 has skills/sdd-specify/SKILL.md 'bounded.*sdd-execute|sdd-execute.*bounded' "I1: specify handoff routes bounded to sdd-execute"
 
