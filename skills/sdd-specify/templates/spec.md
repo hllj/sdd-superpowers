@@ -1,7 +1,10 @@
 # Feature NNN: <Feature Name>
 
+**Type:** bounded|architectural
 **Status:** Draft
+**Version:** 1.0.0
 **Created:** YYYY-MM-DD
+**Last Updated:** YYYY-MM-DD
 **Branch:** `NNN-<feature-slug>`
 
 ---
@@ -99,3 +102,9 @@
 ## Out of Scope (Future Considerations)
 
 - <Feature that was discussed but explicitly deferred>
+
+## Changelog
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0.0 | YYYY-MM-DD | Initial approved spec |
