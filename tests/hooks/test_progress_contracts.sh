@@ -381,4 +381,8 @@ done
 SW_W=$(wc -w < "${ROOT}/skills/session-wrap/SKILL.md" | tr -d ' ')
 assert_eq "$([[ "$SW_W" -le 500 ]] && echo ok || echo "words=${SW_W}")" "ok" "I4: session-wrap SKILL.md at most 500 words"
 
+# C: AC-6.3 / AC-6.4 handoff approval semantics are stated in session-wrap prose
+text_has "$SW_TEXT" 'Skip, or Select without it, writes nothing' "AC-6.3: Skip and Select-without-handoff write nothing"
+text_has "$SW_TEXT" 'Save all, or Select naming the handoff, appends exactly that line' "AC-6.4: Save all and Select-naming-it append exactly that line"
+
 summarize

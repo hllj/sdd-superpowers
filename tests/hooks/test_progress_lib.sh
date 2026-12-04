@@ -91,8 +91,19 @@ assert_contains "$SEC_LONG" "^Handoff: execute — done: wave 1 integrated — n
   "progress_section: budget keeps the handoff line whole"
 assert_contains "$SEC_LONG" "TAIL-NEWEST" \
   "progress_section: budget drops oldest tail, newest tail line present"
-assert_empty "$(printf '%s\n' "$SEC_LONG" | grep -F 'decision-01 ')" \
-  "progress_section: budget drops oldest tail lines first"
+# The tail window is the last 15 lines minus Phase:/Handoff: lines; kept lines must be a
+# contiguous newest suffix of that window, so the oldest in-window line (decision-03) goes first.
+WINDOW=$(progress_tail "$FIX/progress_long_tail.md" 15 | grep -v -e '^Phase:' -e '^Handoff:')
+KEPT=$(printf '%s\n' "$SEC_LONG" | tail -n +3)
+KEPT_N=$(printf '%s\n' "$KEPT" | wc -l | tr -d ' ')
+assert_eq "$(printf '%s\n' "$WINDOW" | head -1 | cut -d' ' -f2)" "decision-03" \
+  "progress_section: oldest line inside the 15-line window is decision-03"
+assert_empty "$(printf '%s\n' "$SEC_LONG" | grep -F 'decision-03 ')" \
+  "progress_section: budget drops the oldest in-window tail line (decision-03) first"
+assert_eq "$KEPT" "$(printf '%s\n' "$WINDOW" | tail -n "$KEPT_N")" \
+  "progress_section: kept tail is a contiguous newest suffix of the window"
+assert_eq "$([[ "$KEPT_N" -ge 1 && "$KEPT_N" -lt 14 ]] && echo ok || echo "kept=$KEPT_N")" "ok" \
+  "progress_section: budget actually dropped some window lines"
 # Every surviving tail line is whole: it still ends with its final field.
 PARTIAL=$(printf '%s\n' "$SEC_LONG" | grep '^Ruling:' | grep -vc 'cost')
 assert_eq "$PARTIAL" "0" \
@@ -167,5 +178,35 @@ assert_contains "$BIG_SECTION" "^Phase: execute — started" \
 # Whole-second clock: allow one tick of boundary jitter, so this means "under about 1s".
 assert_eq "$([[ $((END - START)) -le 1 ]] && echo fast || echo "slow: $((END - START))s")" "fast" \
   "2000-line file under 1s"
+
+# --- remaining branches ---
+NOPHASE="$TMP/nophase.md"
+printf '# SDD progress — spec: docs/specs/098-x/\nHandoff: none — done: a — next: b — open: none\n' > "$NOPHASE"
+assert_eq "$(progress_last_handoff "$NOPHASE")" "Handoff: none — done: a — next: b — open: none" \
+  "progress_last_handoff: handoff with no Phase line is printed fresh, not stale"
+
+assert_eq "$(code_of progress_tail "$FIX/progress_normal.md" abc)" "0" \
+  "progress_tail: non-numeric n exits 0"
+assert_empty "$(progress_tail "$FIX/progress_normal.md" abc)" \
+  "progress_tail: non-numeric n prints nothing"
+
+assert_eq "$(progress_section "$FIX/progress_long_tail.md" abc)" "$(progress_section "$FIX/progress_long_tail.md" 2000)" \
+  "progress_section: non-numeric max falls back to 2000"
+
+TIGHT=$(progress_section "$FIX/progress_long_tail.md" 50)
+assert_eq "$(code_of progress_section "$FIX/progress_long_tail.md" 50)" "0" \
+  "progress_section: phase+handoff over budget exits 0"
+assert_eq "$(printf '%s\n' "$TIGHT" | wc -l | tr -d ' ')" "2" \
+  "progress_section: phase+handoff over budget prints no tail lines"
+assert_contains "$TIGHT" "^Phase: execute — started — 2026-12-03$" \
+  "progress_section: phase+handoff over budget keeps the phase line whole"
+assert_contains "$TIGHT" "^Handoff: execute — done: wave 1 integrated — next: dispatch wave 2 — open: none$" \
+  "progress_section: phase+handoff over budget keeps the handoff line whole"
+
+SEC_NORMAL=$(progress_section "$FIX/progress_normal.md" 2000)
+assert_eq "$(printf '%s\n' "$SEC_NORMAL" | grep -c '^Phase:')" "1" \
+  "progress_section: Phase: appears exactly once (tail excludes Phase: lines)"
+assert_eq "$(printf '%s\n' "$SEC_NORMAL" | grep -c '^Handoff:')" "1" \
+  "progress_section: Handoff: appears exactly once (tail excludes Handoff: lines)"
 
 summarize
