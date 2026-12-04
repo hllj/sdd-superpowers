@@ -25,7 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Every skill** now follows the Steps / Gates / References shape with word limits, enforced by `sdd lint skills`.
-- Skills are 13 in total; the README usage section is a chat-flow walkthrough.
+- Skills are 13 in total.
+- **README** rewritten: a chat Quickstart, plus mermaid diagrams of the pipeline, parallel execution and project files. `docs/contributing.md` gained an architecture diagram and a contributor quickstart.
+- **`sdd brief`** prints the report path relative to the implementer's working root, because worktree-isolated agents cannot write to the main checkout.
+
+### Fixed
+
+- **`sdd-review`** no longer accepts Rulings in place of coverage when `coverage-format` is `unsupported`: hand-counted coverage must meet `branch-threshold`.
+- **Memory lint and the memory hook** accept a `MEMORY.md` entry that links the filename, so memories named `reference-x` in `reference_x.md` are no longer reported as unindexed.
 
 ## [5.0.0] - 2026-12-04
 
