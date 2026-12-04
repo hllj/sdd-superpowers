@@ -34,3 +34,4 @@ Task T10: complete — commits c035708..87e7fda — tests: run_all 15/15 files; 
 Wave 2: complete — run_all 15/15 files green; 016 17/17; jq ok on 3 configs; shellcheck not installed
 Finding: manual resume check on this repo shows Phase: execute and the tail in SessionStart, phase and handoff in SubagentStart — noted
 Phase: execute — complete — 2026-12-04
+Phase: review — started — 2026-12-04
