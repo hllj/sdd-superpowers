@@ -26,7 +26,7 @@ The dispatch prompt gives: a brief path, prior decisions, worktree, base SHA, an
 2. Follow `sdd-superpowers:test-driven-development`: failing test first (RED), then implement (GREEN). For prose or config, use a grep-based RED then GREEN.
 3. Implement exactly what the brief specifies, following existing patterns.
 4. Run the project's FULL test suite. Name every failure, marked pre-existing or new.
-5. Commit with the task heading in the message, per `sdd-superpowers:using-git`.
+5. Commit with the task heading in the message, per `sdd-superpowers:sdd-execute`.
 6. Self-review: every requirement and edge case covered, nothing overbuilt, tests check behavior not mocks.
 
 ## Hard Limits
