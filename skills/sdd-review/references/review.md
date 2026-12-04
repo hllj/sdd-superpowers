@@ -26,7 +26,7 @@ Summarise the Rulings and Deferred Minors in plain language, then ask one questi
 
 ### Progress lines
 
-Append each with `sdd progress add` (controller only):
+Append each with `sdd progress add <spec-dir> "<line>"` (controller only):
 
 1. On entry: `Phase: review — started — <date>`
 2. Per fixed finding: `Fix: <finding-id> — <what> — <test result>`

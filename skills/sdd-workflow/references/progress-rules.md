@@ -1,6 +1,6 @@
 # Progress rules
 
-Every phase skill appends to `docs/specs/NNN-slug/progress.md`, an append-only log. Write lines by running `sdd progress add "<line>"` as an agent step; never edit the file by hand.
+Every phase skill appends to `docs/specs/NNN-slug/progress.md`, an append-only log. Write lines by running `sdd progress add <spec-dir> "<line>"` as an agent step; never edit the file by hand.
 
 1. `sdd progress add` validates the line against the grammar, rejects a bad line with a reason, and creates the file with its identity line when absent.
 2. No duplicate `started`: when the last `Phase:` line is already `<phase> — started`, appending another is skipped. `sdd progress add` enforces this and exits 0.
@@ -9,8 +9,8 @@ Every phase skill appends to `docs/specs/NNN-slug/progress.md`, an append-only l
 
 ### Progress lines
 
-- Phase started: `sdd progress add "Phase: <phase> — started — <date>"`
-- Phase complete: `sdd progress add "Phase: <phase> — complete — <date>"`
-- Review result: `sdd progress add "Phase: review — complete — <date> — evidence <PASS|FAIL>"`
-- Decision: `sdd progress add "Ruling: <decision> — <why> — <cost if wrong>"`
-- Handoff: `sdd progress add "Handoff: <phase> — done: <text> — next: <text> — open: <text>"`
+- Phase started: `sdd progress add <spec-dir> "Phase: <phase> — started — <date>"`
+- Phase complete: `sdd progress add <spec-dir> "Phase: <phase> — complete — <date>"`
+- Review result: `sdd progress add <spec-dir> "Phase: review — complete — <date> — evidence <PASS|FAIL>"`
+- Decision: `sdd progress add <spec-dir> "Ruling: <decision> — <why> — <cost if wrong>"`
+- Handoff: `sdd progress add <spec-dir> "Handoff: <phase> — done: <text> — next: <text> — open: <text>"`

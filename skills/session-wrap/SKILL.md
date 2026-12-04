@@ -14,7 +14,7 @@ description: Use when ending a session to capture memory candidates and narrativ
 5. Write only what the user approved:
    - memory into `.claude/memory/<slug>.md` plus its `MEMORY.md` entry
    - lessons into `docs/lessons/YYYY-MM-DD-<slug>.md` from [the template](templates/lesson.md)
-   - the handoff via `sdd progress add`
+   - the handoff via `sdd progress add <spec-dir> "<line>"`
 6. Report "N memories, M lessons written", then `handoff written` or `handoff skipped`. Suggest the commit `chore(memory): capture session learnings`.
 
 Nothing worth saving: say so and close without asking. Select naming nothing counts as Skip.

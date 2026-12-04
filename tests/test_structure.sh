@@ -156,7 +156,11 @@ progress_templates() { # <skill>: one template line per output line
   for f in "${ROOT}/skills/$1/SKILL.md" "${ROOT}/skills/$1"/references/*.md; do
     [[ -f "${f}" ]] || continue
     section "${f}" '### Progress lines' | grep -o '`[^`]*`' | sed 's/^`//; s/`$//' | while IFS= read -r span; do
-      [[ "${span}" == "sdd progress add "* ]] && span=$(printf '%s' "${span}" | sed -n 's/.*"\(.*\)"[^"]*$/\1/p')
+      if [[ "${span}" == "sdd progress add"* ]]; then
+        # the 3-arg form is required: `sdd progress add <spec-dir> "<line>"`
+        [[ "${span}" == 'sdd progress add <spec-dir> "'* ]] || { printf 'BAD-PREFIX: %s\n' "${span}"; continue; }
+        span=$(printf '%s' "${span}" | sed -n 's/.*"\(.*\)"[^"]*$/\1/p')
+      fi
       [[ "${span}" =~ ^(Phase:|Task\ |Wave\ |Ruling:|BLOCKED:|Fix:|Finding:|Handoff:) ]] && printf '%s\n' "${span}"
     done
   done
