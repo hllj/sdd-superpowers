@@ -1,0 +1,107 @@
+# Dogfood: Feature 032 (v6.0.0)
+
+**Date:** 2026-12-05
+**Plugin SHA:** `4a2aec4`
+**Claude Code:** 2.1.334
+
+The v6 plugin was run on throwaway projects before evidence sign-off, at the user's request. There are two levels:
+
+1. **Scripted** ([scripted.sh](dogfood/scripted.sh)): drives `bin/sdd` and all 8 hooks through a feature lifecycle in three projects.
+   - `todo-cli`: a bounded feature, numbered below 030.
+   - `billing`: feature numbers of 030 and above, which turns on the merge gate.
+   - `plain-repo`: not an SDD project.
+2. **Live** ([live.sh](dogfood/live.sh)): headless `claude -p` sessions with this checkout loaded via `--plugin-dir` and the sonnet model. Tools were limited to `sdd`, `git`, Read, Write, Edit, Glob, Grep and Skill.
+
+Re-run with `bash docs/specs/032-lean-plugin-rewrite/dogfood/scripted.sh` and `bash docs/specs/032-lean-plugin-rewrite/dogfood/live.sh <out-dir>`.
+
+## Scripted results: 39 passed, 0 failed
+
+| Project | Feature | Result | Detail |
+|---|---|---|---|
+| todo-cli | status on master, no feature | PASS | Spec: none, exit 0 |
+| todo-cli | new creates spec dir and branch | PASS | docs/specs/001-add-json-flag on 001-add-json-flag |
+| todo-cli | new writes identity line only | PASS | identity line |
+| todo-cli | new makes no commit | PASS | 1 commit |
+| todo-cli | status right after new | PASS | Next: unknown |
+| todo-cli | status mid-specify resumes specify | PASS | Next: sdd-specify |
+| todo-cli | duplicate started skipped | PASS | notice on stderr, 1 Phase line |
+| todo-cli | bad progress line rejected, file untouched | PASS | Final: prefix |
+| todo-cli | bounded spec routes to Native execute | PASS | Next: sdd-execute (Native) |
+| todo-cli | plan gate denies plan.md on Draft spec | PASS | deny |
+| todo-cli | plan gate allows plan.md on Approved spec | PASS | no output |
+| todo-cli | lint plan accepts a valid plan | PASS | exit 0 |
+| todo-cli | brief has constraints and full task | PASS | H4 kept, plan title dropped |
+| todo-cli | brief from a worktree lands in main checkout | PASS | todo-cli/.sdd/001-add-json-flag/briefs/T1.md |
+| todo-cli | steering prints matching files | PASS | tech-stack.md |
+| todo-cli | steering with no match is empty | PASS | exit 0 |
+| todo-cli | subagent-start for implementer | PASS | spec context |
+| todo-cli | subagent-start for sdd-superpowers:code-reviewer | PASS | spec context |
+| todo-cli | subagent-start for Explore | PASS | no context |
+| todo-cli | session-start injects current phase | PASS | Phase: specify — complete |
+| todo-cli | review-package builds a package | PASS | lists export.sh |
+| todo-cli | evidence-check fails with no evidence.md | PASS | no evidence.md |
+| todo-cli | evidence-check passes on working copy | PASS | exit 0 |
+| todo-cli | evidence-check --ref HEAD ignores uncommitted PASS | PASS | exit 1 |
+| todo-cli | merge gate ignores features below 030 | PASS | 001 exempt |
+| billing | new numbers past existing branches | PASS | docs/specs/034-invoices |
+| billing | new refuses an existing slug | PASS | exit 1 |
+| billing | failed evidence routes back to execute | PASS | Next: sdd-execute |
+| billing | merge gate denies chained merge with FAIL evidence | PASS | deny |
+| billing | evidence-check --ref HEAD after commit | PASS | exit 0 |
+| billing | finished feature has no next step | PASS | Next: none |
+| billing | merge gate allows merge with PASS evidence | PASS | no output |
+| billing | stop reminds session-wrap after writes | PASS | systemMessage |
+| billing | stop silent with no writes | PASS | no output |
+| billing | memory hook flags missing name | PASS | reports issue |
+| billing | lint memory flags missing name | PASS | exit 1 |
+| billing | integration offer after sdd-specify | PASS | jira-ticket |
+| plain-repo | status outside SDD project | PASS | exit 0 |
+| plain-repo | every hook is a no-op outside SDD | PASS | 5 hooks checked |
+
+## Live results
+
+### L1: new feature request
+
+**Prompt:** "Add a --json flag to the export command in export.sh so it prints the todos as a JSON array."
+
+| Feature | Result | Evidence |
+|---|---|---|
+| Plugin loads from the checkout | PASS | init lists `sdd-superpowers@<checkout>` |
+| `sdd-workflow` is invoked first | PASS | first Skill call |
+| `` !`sdd status` `` is injected | PASS | skill body shows `Current state: Spec: none …` |
+| Classification is stated with an override invite (AC-11.2) | PASS | "This is a bounded change … Tell me if you want a different path." |
+| Routes to `sdd-specify` without asking the user to name a skill | PASS | second Skill call |
+| Bare `sdd` is on PATH (plugin `bin/`) | PASS | `sdd steering`, `sdd new` and `sdd progress add` ran |
+| `sdd new` creates the branch and spec directory | PASS | branch `001-export-json-flag`, `docs/specs/001-export-json-flag/` |
+| Progress line is written through `sdd progress add` | PASS | `Phase: specify — started` |
+| Mini-spec has the `**Type:** bounded` header | PASS | written spec header |
+| Stops for spec approval before any code (gate) | PASS | `export.sh` untouched, spec still Draft |
+| Never tells the user to run `sdd` (AC-11.1) | PASS | final reply |
+| Approval asked as a chat question with options (AC-11.6) | NOT VERIFIED | headless mode cannot ask; the reply states the next step and the two assumptions instead |
+
+### L2: resume a planned feature
+
+**Prompt:** "Hi, where are we? Please continue."
+
+The starting state is a progress log at `plan — complete` with a Handoff line.
+
+| Feature | Result | Evidence |
+|---|---|---|
+| `sdd status` is injected with the right phase and handoff | PASS | `Spec: docs/specs/001-json-export`, `Phase: plan — complete` |
+| Resume is one plain sentence naming the feature, phase and next step (AC-11.5) | PASS | "Feature 001 (JSON export) has its spec and plan done … the next step is Wave 0, task T1." |
+| Raw status lines are not pasted to the user | PASS | no `Spec:` or `Next:` lines in replies |
+| Goes on to `sdd-execute` without asking (AC-11.3) | PASS | Skill call |
+| Execution mode is chosen and recorded as a Ruling, with no mode question | PASS | `Ruling: Native mode …` appended |
+| Test is written before the implementation (TDD) | PASS | `test_export.sh` written before `export.sh` |
+| RED/GREEN run | NOT VERIFIED | the dogfood allowlist denied running scripts |
+| No completion claim without verification | PASS | it left out the `Task T1` and `execute — complete` lines because the tests could not run |
+| Ends with "Rulings I made" | PASS | final reply |
+| Final reply is plain language | PARTIAL | it names internal skills (`sdd-superpowers:verification-before-completion`) and progress-line prefixes to the user |
+
+**Cost:** L1 took 13 turns and $0.14. L2 took 16 turns and $0.16.
+
+## Findings
+
+- The live sessions leak internal skill names and progress-log jargon into user-facing summaries. Skills say "report in plain language", but they do not say "don't name skills". This is deferred as a Minor.
+- Reading plugin reference files with `cat` from a project needs permission. The agent fell back to Read and was not blocked. This is noted, not a defect.
+- Approval questions and RED/GREEN runs cannot be observed headless with a narrow allowlist. A live interactive session is the remaining check.

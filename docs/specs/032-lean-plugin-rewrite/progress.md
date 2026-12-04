@@ -41,3 +41,30 @@ Finding: implementers in worktrees could not see the untracked .sdd briefs until
 Wave 2: complete — run_all 21/21 files green
 Wave 3: complete — run_all 21/21; jq ok on 3 configs; sdd lint skills clean; 13 skills, 3121 SKILL.md words; progress lint clean; status and session-start show the phase; shellcheck not installed
 Phase: execute — complete — 2026-12-05
+Phase: review — started — 2026-12-05
+Finding: final review (code-reviewer opus, package 0e172a9): 0 Critical; 6 Important (I1 finish line before choice and evidence; I2 workflow templates omit spec-dir; I3 brief stops at H4 and fences; I4 evidence reason on stdout; I5 evidence.md never committed before --ref check; I6 stale scripts/hooks/lib in .claude/rules); 11 Minor; uncovered branches listed — noted
+Ruling: one fix pass for I1–I6, Minor 3 restated rules (AC-1.7) and tests for the uncovered branches, as ONE implementer in place — single fix pass rule; Minor 3 breaks an AC — cost if wrong: larger fix diff verified by TDD and suite
+Fix: I1 — finishing asks the choice first; finish line and evidence-check only for merge or PR — RED→GREEN (c544a73)
+Fix: I2 — progress templates use sdd progress add <spec-dir> plus the line; test asserts the prefix — RED→GREEN (2868e84)
+Fix: I3 — brief task section ends only at ## or ### outside a code fence — RED→GREEN (97b256c)
+Fix: I4 — evidence-check reason on stderr, stdout empty — RED→GREEN (4607806)
+Fix: I5 — sdd-review commits evidence.md with the review progress lines — RED→GREEN (eb528d4, f7126bf)
+Fix: I6 — .claude/rules point shared logic at scripts/lib/ — RED→GREEN (6bb6dd6)
+Fix: M3 — restated rules replaced with pointers to their owner skills (AC-1.7) — RED→GREEN (9d56559)
+Fix: branches — tests for uncovered branches in new, status, steering, progress_add, lint skills and memory, memory hook — tests added, no code bug found (4a2aec4)
+Finding: spec_next_number counts any leading digits, so a 2026-hotfix branch yields 2027 — deferred
+Finding: evidence-check with a relative spec dir and --ref fails from a subdirectory — deferred
+Finding: sdd-specify create.md says sdd-execute commits the spec docs but no step does — deferred
+Finding: implementer step 1 says ask before starting instead of report NEEDS_CONTEXT — deferred
+Finding: finishing step 4 sends the user to sdd-review instead of invoking it — deferred
+Finding: sdd-review no-spec step contradicts review-package requiring a spec-dir — deferred
+Finding: lint_skills does not check References and lint_plan only finds column-0 fences — deferred
+Finding: sdd-init offers feat/NNN-slug branches that strict active-spec matching cannot resolve — deferred
+Finding: memory hook now reports a missing name field where v5 exited silently — deferred
+Finding: the 032 plan itself fails sdd lint plan because T0 has no Test cases field — deferred
+Ruling: leave uncovered brief main_root failure outside a repo, evidence absolute spec dir outside the repo, and sdd new adopting a branch number that differs from the computed one — rare paths with exit-1 guards and no user reach in the chat flow — cost if wrong: a confusing error message
+Ruling: AC-2.5, AC-11.2, AC-11.3, AC-11.5 and AC-11.6 are agent behaviour verified by reading the skills, not by an automated test — no eval suite in scope — cost if wrong: a chat-flow gap shows up in the first live session
+Finding: dogfood run (dogfood.md): scripted 39/39 pass on 3 throwaway projects; live headless L1 new feature and L2 resume behave as designed; approval question and RED/GREEN not observable headless — noted
+Finding: live sessions name internal skills and progress-line prefixes in user-facing summaries; skills say plain language but do not forbid skill names — deferred
+Ruling: user approved the Rulings and Deferred Minors lists after the dogfood run; evidence.md set to PASS — explicit approval in chat — cost if wrong: none
+Phase: review — complete — 2026-12-05 — evidence PASS
