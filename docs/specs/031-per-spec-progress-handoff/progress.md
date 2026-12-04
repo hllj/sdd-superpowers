@@ -35,5 +35,13 @@ Wave 2: complete — run_all 15/15 files green; 016 17/17; jq ok on 3 configs; s
 Finding: manual resume check on this repo shows Phase: execute and the tail in SessionStart, phase and handoff in SubagentStart — noted
 Phase: execute — complete — 2026-12-04
 Phase: review — started — 2026-12-04
-Finding: final review (code-reviewer opus, package e76cad7) — 0 Critical, 4 Important (I1 resume unreachable from sdd-workflow SKILL.md; I2 execute re-entry can skip started; I3 execute complete before final verification; I4 session-wrap does not mine progress lines for memory/lessons), 8 Minor, 5 uncovered branches, AC-6.3/6.4 untested — noted
+Finding: final review (code-reviewer opus, package e76cad7): 0 Critical; 4 Important (I1 resume unreachable from sdd-workflow SKILL.md; I2 execute re-entry can skip started; I3 execute complete before final verification; I4 session-wrap does not mine progress lines for memory/lessons); 8 Minor; 5 uncovered branches; AC-6.3/6.4 untested — noted
 Ruling: one fix pass for I1–I4 plus tests for the 5 uncovered branches and AC-6.3/6.4, dispatched as ONE implementer in place (single-task wave) — single fix pass rule; branch tests are cheap and avoid branch rulings — cost if wrong: larger fix diff verified only by TDD + suite
+Fix: I1 — sdd-workflow SKILL.md routes to Resume from progress before classifying — RED→GREEN (4a9e0a8)
+Fix: I2 — execute started rule uses the last Phase: line; routing re-entry covers any non-started last line — RED→GREEN (b29ee0e)
+Fix: I3 — Phase: execute complete written only after verification-before-completion — RED→GREEN (e5c9fe5)
+Fix: I4 — session-wrap mines Ruling/BLOCKED/Fix/Finding lines for memory and lesson candidates — RED→GREEN (5a8294a)
+Fix: branches — tests for 5 uncovered lib branches plus AC-6.3/6.4 and the vacuous decision-01 assertion — tests added, no lib bug found (ca49c77)
+Ruling: correct the off-grammar review Finding line (extra separators) in place — a permanently failing dogfood check is worse than one in-place edit of a controller line — cost if wrong: append-only violated a second time; recorded here
+Finding: hand-written progress lines broke the grammar twice in this feature; a writer-side validator (or a PostToolUse check on progress.md) would catch it at write time — noted
+Phase: review — complete — 2026-12-04 — evidence FAIL
