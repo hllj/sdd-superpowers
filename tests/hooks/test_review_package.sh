@@ -85,6 +85,15 @@ mkdir -p "$TMP_OUT/spec"; echo "# Outside Spec" > "$TMP_OUT/spec/spec.md"
 C=$(cd "$TMP" && cat "$(bash "$SCRIPT" "$TMP_OUT/spec" "$BASE" "$HEAD_SHA" 2>/dev/null)" 2>/dev/null)
 assert_contains "$C" "Outside Spec" "spec dir outside repo: package still built"
 
+# Branch #73: Review Focus extraction stops at the next "## " heading of plan.md
+SPEC_RF="$TMP/docs/specs/033-rf-stop"; mkdir -p "$SPEC_RF"
+printf '# Plan\n\n## Review Focus\n\n1. RF-MARKER-IN\n\n## Wave 0\n\n- WAVE-MARKER-OUT\n' > "$SPEC_RF/plan.md"
+C=$(cd "$TMP" && cat "$(bash "$SCRIPT" "$SPEC_RF" "$BASE" "$HEAD_SHA" 2>/dev/null)" 2>/dev/null)
+# the embedded ## Plan also contains a Review Focus heading, so keep only the last one (the package's own)
+RF_SECTION=$(echo "$C" | awk '/^## Review Focus/ {buf=""} /^## Rulings/ {exit} {buf=buf $0 "\n"} END {printf "%s", buf}')
+assert_contains "$RF_SECTION" "RF-MARKER-IN" "review focus: section includes plan's Review Focus content"
+assert_empty "$(echo "$RF_SECTION" | grep 'WAVE-MARKER-OUT')" "review focus: extraction stops at next ## heading"
+
 # AC-6.3: non-descendant head
 g checkout -q -b side "$BASE"; g commit -q --allow-empty -m side
 SIDE=$(g rev-parse HEAD)
