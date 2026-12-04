@@ -1,12 +1,12 @@
 ---
 name: project-sdd-roadmap-next
-description: Roadmap after 031 — 032 is the lean rewrite of the plugin (v6.0.0), 033 is sdd-retro (Self-Improvement loop), built on the slimmed skills
+description: Roadmap after 031 — 031 and 032 ship together as 5.0.0 (PR hllj/sdd-superpowers#66), 033 is sdd-retro (Self-Improvement loop), built on the slimmed skills
 metadata:
   type: project
 ---
 
-- **031 (done, PR hllj/sdd-superpowers#64, v5.0.0):** per-spec append-only `docs/specs/NNN/progress.md`, 8 typed prefixes, hooks inject it, `sdd-workflow` resumes from it, `session-wrap` drafts handoffs.
-- **032 (next): lean rewrite, MAJOR 6.0.0.** Decided 2026-12-04 after a full plugin review (inspired by poteto's pstack, keeping SDD's core pipeline and gates):
+- **031 (done; PR hllj/sdd-superpowers#64 closed, its commits ship in #66 as part of 5.0.0):** per-spec append-only `docs/specs/NNN/progress.md`, 8 typed prefixes, hooks inject it, `sdd-workflow` resumes from it, `session-wrap` drafts handoffs.
+- **032 (done, PR hllj/sdd-superpowers#66, released together with 031 as 5.0.0 because 5.0.0 never shipped and upstream is at 4.0.0; spec docs still say v6.0.0):** lean rewrite. Decided 2026-12-04 after a full plugin review (inspired by poteto's pstack, keeping SDD's core pipeline and gates):
   - Skills: "Lean core", about 10–11 skills. Merge `subagent-driven-development` into `sdd-execute` and `receiving-code-review` into `sdd-review`. Move dev-only material (`writing-skills`, the `test-pressure-*` files) out of the shipped set. SKILL.md is about 150–250 words with small on-demand reference files and no blanket "REQUIRED READING". Drop the mandatory `<examples>`/Error Handling skeleton from lint 016.
   - CLI: a `bin/sdd` on PATH. Subcommands: `status`, `progress add` (validates the grammar when the line is written), `brief <plan> <task>`, `review-package`, `next-number`, `evidence-check`. Skills may inject `` !`sdd status` ``.
   - Agents: keep the 3 named agents, each with a `tools` restriction. Rewrite `code-reviewer` around the review package. Every dispatch sends a one-line context, a brief path, and a report path, and gets back a reply under 15 lines. SubagentStart gets a matcher so it fires only for the 3 SDD agents.
