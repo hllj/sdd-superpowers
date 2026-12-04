@@ -38,7 +38,7 @@ When `coverage-command` is missing from steering, coverage is FAIL: ask the user
 
 ## Step 3: Single Fix Pass
 
-1. For each Critical or Important finding, write a test that fails first, then fix, then confirm it passes. Progress line: `Fix: <finding-id> — <what> — <test result>`.
+1. For each Critical or Important finding, write a test that fails first, then fix, then confirm it passes. Progress line: `Fix: <finding-id> — <what> — <test result>`, where the test result is RED→GREEN.
 2. Run the full suite; it must be green after the pass.
 3. Each Minor finding: `Finding: <summary> — deferred`. Minors never enter the fix pass.
 4. A Critical or Important finding you decide not to fix: `Ruling: <finding> — <reason>`.
