@@ -45,5 +45,17 @@ assert_empty "$RESULT" "detect_active_spec: returns empty when no spec dirs"
 RESULT=$(CWD="$TMP_NOSDD" detect_active_spec "$TMP_NOSDD")
 assert_empty "$RESULT" "detect_active_spec: returns empty when docs/specs dir missing"
 
+# T7: spec_dir_for_branch resolves branch names to spec dirs literally
+mkdir -p "$TMP/docs/specs/030-x"
+RESULT=$(spec_dir_for_branch "$TMP" "030-x")
+assert_eq "$RESULT" "$TMP/docs/specs/030-x" "spec_dir_for_branch: plain branch resolves to spec dir"
+RESULT=$(spec_dir_for_branch "$TMP" "origin/030-x")
+assert_eq "$RESULT" "$TMP/docs/specs/030-x" "spec_dir_for_branch: remote-prefixed branch resolves to spec dir"
+RESULT=$(spec_dir_for_branch "$TMP" "chore")
+assert_empty "$RESULT" "spec_dir_for_branch: non-numeric branch returns empty"
+RESULT=$(spec_dir_for_branch "$TMP" "030-x;touch $TMP/pwned")
+[[ -e "$TMP/pwned" ]] && PWNED=executed || PWNED=safe
+assert_eq "$PWNED" "safe" "spec_dir_for_branch: metacharacters in branch never executed"
+
 rm -rf "$TMP" "$TMP_NOSDD" "$TMP_EMPTY"
 summarize

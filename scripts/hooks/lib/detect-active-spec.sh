@@ -4,6 +4,10 @@
 #   detect_sdd_project <cwd>  — exits 0 if docs/specs/ exists, non-zero otherwise
 #   detect_active_spec <cwd>  — prints active spec dir path to stdout (empty if none found);
 #                               always exits 0 regardless of match result
+#   spec_dir_for_branch <cwd> <branch>
+#                             — prints docs/specs/<digits>-* dir for a branch name of the form
+#                               [<remote>/]<digits>-<rest> (empty if none); always exits 0;
+#                               the branch string is treated as data and never evaluated
 
 detect_sdd_project() {
   local cwd="${1:-${CWD:-$PWD}}"
@@ -45,4 +49,24 @@ detect_active_spec() {
     fi
   done < <(find "$specs_dir" -maxdepth 1 -mindepth 1 -type d -name '[0-9]*' -print0 2>/dev/null)
   echo "$recent"
+}
+
+spec_dir_for_branch() {
+  local cwd="${1:-${CWD:-$PWD}}"
+  local branch="${2:-}"
+  local specs_dir="${cwd}/docs/specs"
+  local name="${branch##*/}"
+  local num_re='^([0-9]+)-'
+  local d
+
+  [[ -d "${specs_dir}" ]] || return 0
+  [[ "${name}" =~ ${num_re} ]] || return 0
+
+  for d in "${specs_dir}/${BASH_REMATCH[1]}-"*/; do
+    if [[ -d "${d}" ]]; then
+      echo "${d%/}"
+      return 0
+    fi
+  done
+  return 0
 }
