@@ -7,12 +7,41 @@ CWD="${CWD:-$PWD}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "${SCRIPT_DIR}/lib/detect-active-spec.sh"
+source "${SCRIPT_DIR}/lib/progress.sh"
 
 detect_sdd_project "$CWD" || exit 0
 
 ACTIVE_SPEC_DIR=$(detect_active_spec "$CWD")
 [[ -n "$ACTIVE_SPEC_DIR" ]] || exit 0
-[[ -f "${ACTIVE_SPEC_DIR}/spec.md" ]] || exit 0
+
+PROGRESS_FILE=$(progress_file "${ACTIVE_SPEC_DIR}" || true)
+PHASE_LINE=""
+HANDOFF_LINE=""
+if [[ -n "${PROGRESS_FILE}" ]]; then
+  PHASE_LINE=$(progress_last_phase "${PROGRESS_FILE}" || true)
+  HANDOFF_LINE=$(progress_last_handoff "${PROGRESS_FILE}" || true)
+fi
+PROGRESS_LINES="${PHASE_LINE:-Phase: none}
+${HANDOFF_LINE:-Handoff: none}"
+
+emit_context() {
+  jq -n --arg ctx "$1" '{
+    hookSpecificOutput: {
+      hookEventName: "SubagentStart",
+      additionalContext: $ctx
+    }
+  }'
+}
+
+if [[ ! -f "${ACTIVE_SPEC_DIR}/spec.md" ]]; then
+  if [[ -n "${PHASE_LINE}" || -n "${HANDOFF_LINE}" ]]; then
+    emit_context "=== Active SDD Spec ===
+Path: ${ACTIVE_SPEC_DIR}
+
+${PROGRESS_LINES}"
+  fi
+  exit 0
+fi
 
 SPEC_TITLE=$(grep '^# ' "${ACTIVE_SPEC_DIR}/spec.md" | head -1 | sed 's/^# //')
 
@@ -25,11 +54,8 @@ CONTEXT="=== Active SDD Spec ===
 Title: ${SPEC_TITLE}
 Path: ${ACTIVE_SPEC_DIR}/spec.md
 
-${OBJECTIVE}"
+${OBJECTIVE}
 
-jq -n --arg ctx "$CONTEXT" '{
-  hookSpecificOutput: {
-    hookEventName: "SubagentStart",
-    additionalContext: $ctx
-  }
-}'
+${PROGRESS_LINES}"
+
+emit_context "$CONTEXT"
