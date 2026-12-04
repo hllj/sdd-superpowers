@@ -1,12 +1,14 @@
 # Evidence: Lean Plugin Rewrite (v6.0.0)
 
-**Status:** PASS
+**Status:** FAIL
 
-Evidence SHA: `4a2aec4` (feature commits plus the fix pass). Suite: `bash tests/hooks/run_all.sh` → `=== TOTAL: 21 files passed, 0 files failed ===`. `bin/sdd lint skills` clean. `jq .` passes on `hooks/hooks.json`, `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. shellcheck is not installed.
+Evidence SHA: `4944f91` (feature commits, the fix pass, and the second fix pass for the coverage-run findings). Earlier rows below were verified at `4a2aec4`. Suite: `bash tests/hooks/run_all.sh` → `=== TOTAL: 21 files passed, 0 files failed ===`. `bin/sdd lint skills` clean. `jq .` passes on `hooks/hooks.json`, `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. shellcheck is not installed.
 
 ## Dogfood
 
 [dogfood.md](dogfood.md) records 39/39 scripted checks on 3 throwaway projects, plus two live headless Claude Code sessions (a new feature and a resume). The chat-flow ACs AC-11.1, 11.2, 11.3 and 11.5 were observed live. End-to-end multi-turn runs E1 and E2 then built two features from request to kept branch and local merge. They confirmed AC-11.2, 11.3, 11.5 and 11.6 live, along with TDD RED→GREEN, the single review, the evidence gate and both integration paths.
+
+Skill coverage runs C1–C6 then ran all 13 skills and all 3 agents at least once (dogfood.md, Skill coverage results). Two Important findings were fixed in a second fix pass: the hand-counted coverage threshold, and the worktree-relative report path (spec 1.1.0).
 
 ## Acceptance Criteria
 
@@ -22,7 +24,7 @@ Full AC → test matrix: the final review report (code-reviewer, package `0e172a
 | AC-4.1–4.9 | C/test_sdd_new.sh; S brainstorm/specify call sdd new | run_all | PASS | `4a2aec4` |
 | AC-5.1–5.6 | C/test_sdd_progress.sh; S Progress lines templates (prefix asserted after I2) | run_all | PASS | `4a2aec4` |
 | AC-5.7 | `bin/sdd lint progress docs/specs/032-lean-plugin-rewrite/progress.md` | lint | exit 0 | `4a2aec4` |
-| AC-6.1–6.6 | C/test_sdd_brief.sh (H4 and fence cases after I3); S dispatch shape, agent pins, .gitignore | run_all | PASS | `4a2aec4` |
+| AC-6.1–6.6 | C/test_sdd_brief.sh (H4 and fence cases after I3; relative report path after C6-2); S dispatch shape, agent pins, .gitignore, report stays in worktree | run_all | PASS | `4944f91` |
 | AC-7.1–7.4, 7.6 | C/test_sdd_review_package.sh, test_sdd_evidence.sh (stderr after I4); test_pre_bash_merge_evidence_gate.sh; S agent pins | run_all | PASS | `4a2aec4` |
 | AC-7.5, 7.7 | S sdd-review commits evidence.md (I5); finishing order check (I1); read in review | run_all | PASS | `4a2aec4` |
 | AC-8.1–8.4 | C/test_sdd_steering.sh, test_sdd_lint.sh; test_post_write_memory_validate.sh | run_all | PASS | `4a2aec4` |
@@ -61,6 +63,8 @@ Full AC → test matrix: the final review report (code-reviewer, package `0e172a
 - `Ruling: one fix pass for I1–I6, Minor 3 restated rules (AC-1.7) and tests for the uncovered branches, as ONE implementer in place — single fix pass rule; Minor 3 breaks an AC — cost if wrong: larger fix diff verified by TDD and suite`
 - `Ruling: leave uncovered brief main_root failure outside a repo, evidence absolute spec dir outside the repo, and sdd new adopting a branch number that differs from the computed one — rare paths with exit-1 guards and no user reach in the chat flow — cost if wrong: a confusing error message`
 - `Ruling: AC-2.5, AC-11.2, AC-11.3, AC-11.5 and AC-11.6 are agent behaviour verified by reading the skills, not by an automated test — no eval suite in scope — cost if wrong: a chat-flow gap shows up in the first live session`
+- `Ruling: second fix pass after evidence PASS for coverage findings C6-1 and C6-2 — the user asked to fix both now, overriding the one-fix-pass rule — cost if wrong: changes in brief.sh and four prose files land without a second opus review, covered by new tests`
+- `Ruling: spec MINOR v1.1.0: report path relative to the implementer's working root — worktree-isolated agents cannot write the main checkout's .sdd/ — cost if wrong: controller reads reports from two roots (worktree vs in place)`
 
 ## Deferred Minors
 
@@ -76,9 +80,13 @@ Full AC → test matrix: the final review report (code-reviewer, package `0e172a
 - `Finding: the 032 plan itself fails sdd lint plan because T0 has no Test cases field — deferred`
 - `Finding: live sessions name internal skills and progress-line prefixes in user-facing summaries; skills say plain language but do not forbid skill names — deferred`
 - `Finding: session-wrap drafted no Handoff for an unfinished kept branch in the E1 run — deferred`
+- `Finding: a plain bug report does not reach systematic-debugging; fixes landed without a root-cause step — deferred`
+- `Finding: implementers follow RED then GREEN without loading test-driven-development — deferred`
+- `Finding: spec-challenger open questions are asked one at a time; 7 in the C2 run — deferred`
 
 ## User Approval
 
 - Approved by: the user, in chat
 - Date: 2026-12-05
 - Lists approved: Rulings (13), Deferred Minors (12; re-approved after the end-to-end runs)
+- Pending: re-approval of Rulings (15) and Deferred Minors (15) after the coverage runs and second fix pass

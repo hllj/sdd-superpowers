@@ -72,3 +72,10 @@ Finding: end-to-end live runs E1 (new bounded feature, kept) and E2 (resume plan
 Finding: session-wrap drafted no Handoff for an unfinished kept branch in the E1 run — deferred
 Finding: after sdd new created the branch, sdd-execute still tried git checkout -b for it (harmless error) — noted
 Ruling: user re-approved the Deferred Minors list (now 12) after the end-to-end runs; evidence stays PASS — explicit approval in chat — cost if wrong: none
+Ruling: second fix pass after evidence PASS for coverage findings C6-1 and C6-2 — the user asked to fix both now, overriding the one-fix-pass rule — cost if wrong: changes in brief.sh and four prose files land without a second opus review, covered by new tests
+Fix: C6-1 — review.md unsupported coverage must meet branch-threshold — RED structure test failed, GREEN 67/67 and suite 21/21
+Fix: C6-2 — brief prints worktree-relative report path; dispatch, implementer and parallel read it from the worktree, never commit it, never force-remove — RED brief and structure tests failed, GREEN suite 21/21
+Finding: a plain bug report does not reach systematic-debugging; fixes landed without a root-cause step — deferred
+Finding: implementers follow RED then GREEN without loading test-driven-development — deferred
+Finding: spec-challenger open questions are asked one at a time; 7 in the C2 run — deferred
+Ruling: spec MINOR v1.1.0: report path relative to the implementer's working root — worktree-isolated agents cannot write the main checkout's .sdd/ — cost if wrong: controller reads reports from two roots (worktree vs in place)
