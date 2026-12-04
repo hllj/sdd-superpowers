@@ -6,64 +6,79 @@
 
 ## Global Constraints
 
-<Project-wide rules from spec.md that bind every phase — version floors,
-naming/copy rules, dependency limits, exact values — one line each, copied
-verbatim from the spec. Every phase's requirements implicitly include this
-section.>
+<Project-wide rules from spec.md that bind every task — version floors,
+naming/copy rules, dependency limits, suite command — one line each, copied
+verbatim from the spec.>
 
----
+## Review Focus
 
-## Goal
+<At most 5 entries. Each names a risky edge case and the test case in the
+owning task that pins it.>
 
-<One sentence: what working software this plan produces.>
+1. **<Risk>.** <Why it matters.> Pinned in <task id>: test case "<name>".
 
----
+## Wave 0: Contracts and Stubs
 
-## Phase 0: Contracts and Tests First
+Wave 0 is the only place fenced code is allowed: real interface stubs and
+failing contract tests that every later wave builds against.
+
+**Implements:** <FRs>
+**Files:** `path/to/stub.ext`, `path/to/contract-test.ext`
+**Interfaces:**
+- Consumes: nothing.
+- Produces: <exact signatures later tasks rely on>.
+
+**Test cases:**
+- `<test name>` — Given <state>, when <action>, then <expected result>.
+
+```text
+<real interface stubs and failing contract tests go here>
+```
+
+Run the suite and confirm the contract tests FAIL. Commit: `test(<NNN>): add contract tests`.
+
+## Wave 1: <Theme>
+
+### Task T1: <Task name>
+
+**Files:**
+- Create: `path/to/new-file.ext`
+- Modify: `path/to/existing-file.ext`
+
+**Interfaces:**
+- Consumes: <exact signature committed in an earlier wave, or "nothing">.
+- Produces: <exact signature later tasks rely on>.
+
+**Test cases:**
+- `<test name>` — Given <state>, when <action>, then <expected result>.
+- `<test name>` — Given <edge state>, when <action>, then <expected result>.
 
 **Implements:** <FRs> | **Satisfies:** <ACs>
-**Files:** `path/to/contract-test.ts`, `path/to/integration-test.ts`
-**Interfaces:** Consumes: <what this phase uses from earlier phases — exact signatures, or "nothing" for Phase 0>. Produces: <what later phases rely on — exact function/type names, since an implementer subagent sees only its own phase text>.
+**Depends on:** Wave 0
+**Wave:** 1
 
-<1-3 sentence goal: what this phase locks down before any implementation exists.>
+### Task T2: <Task name>
 
-- [ ] Write contract test for <API endpoint/event>: verify request shape, response shape, error codes
-  <complete test code>
-- [ ] Run contract tests — confirm they FAIL (feature not implemented yet)
-- [ ] Commit: `test: add contract tests for <feature>`
+**Files:**
+- Create: `path/to/other-file.ext` (disjoint from every other task in this wave)
 
----
+**Interfaces:**
+- Consumes: <interface committed in an earlier wave>.
+- Produces: <exact signature>.
 
-## Phase 1: <First Component>
+**Test cases:**
+- `<test name>` — Given <state>, when <action>, then <expected result>.
 
-**Implements:** FR-1, FR-2 | **Satisfies:** AC-1.1, AC-1.2
-**Files:** `src/path/file.ts`, `tests/path/test.ts`
-**Interfaces:** Consumes: <what this phase uses from earlier phases — exact signatures, or "nothing" for Phase 0>. Produces: <what later phases rely on — exact function/type names, since an implementer subagent sees only its own phase text>.
+**Implements:** <FRs> | **Satisfies:** <ACs>
+**Depends on:** Wave 0
+**Wave:** 1
 
-<1-3 sentence goal: what this phase accomplishes and why it belongs here.>
-
-- [ ] Write unit test:
-  <complete test code>
-- [ ] Run: `<exact test command>` — expect: FAIL
-- [ ] Implement:
-  <complete implementation code>
-- [ ] Run: `<exact test command>` — expect: PASS
-- [ ] Commit: `feat: implement <unit>`
-
-> **Complexity note** (only if a Pre-Implementation Gate failed for this phase): Gate: <which gate>. Violation: <what complexity was added>. Justification: <specific spec requirement that forced it>.
-
----
-
-## Phase N: Integration Verification
+## Wave N: Integration Verification
 
 **Implements:** All FRs | **Satisfies:** All ACs
+**Depends on:** All earlier waves
+**Wave:** N
 
-- [ ] Run full test suite: `<exact command>`
-- [ ] Verify all acceptance criteria from spec manually
-- [ ] Commit: `feat: complete <feature name>`
-
----
-
-## Quickstart Validation
-
-<Concrete sequence of commands or UI steps that confirms the feature works end-to-end>
+- Run the full suite command from Global Constraints and confirm it passes.
+- Check every acceptance criterion from the spec against evidence.
+- Commit: `feat(<NNN>): complete <feature name>`.

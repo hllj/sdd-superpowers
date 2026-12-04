@@ -17,7 +17,7 @@ Before planning:
 2. One or more `docs/adr/<NNN>-*.md` files should exist if technical decisions were made during brainstorming
 3. No `[NEEDS CLARIFICATION]` markers should remain in the spec
 
-Once prerequisites are confirmed, call `EnterPlanMode`. Steps 1–4 below (reading inputs, checking gates, drafting supporting documents and the main plan) all happen inside Plan Mode — nothing is written to `docs/specs/.../plan.md` until the draft is approved (see Step 4).
+Once prerequisites are confirmed, call `EnterPlanMode`. Steps 1–4 below (reading inputs, checking gates, drafting the plan) all happen inside Plan Mode — nothing is written to `docs/specs/.../plan.md` until the draft is approved (see Step 4).
 
 If `EnterPlanMode`/`ExitPlanMode` are unavailable in the current environment: skip them, but do not skip approval. Present the completed draft as a normal message and get explicit user approval before writing anything to disk — the gate is "no unapproved write," not "must use Plan Mode."
 
@@ -32,7 +32,7 @@ Map each functional requirement to a technical component. If a requirement has n
 
 ## Step 2: Pre-Implementation Gates
 
-Validate these gates. Document any failures as a Complexity Tracking note under the specific phase where the violation occurs.
+Validate these gates. Document any failures as a Complexity Tracking note under the specific task where the violation occurs.
 
 **Simplicity Gate:**
 - [ ] Can this be implemented with ≤3 major components/modules?
@@ -47,89 +47,73 @@ Validate these gates. Document any failures as a Complexity Tracking note under 
 - [ ] Are API contracts defined before implementation starts?
 - [ ] Are contract tests written before implementation code?
 
-If a gate fails and the complexity is genuinely justified, document why in that phase's Complexity Tracking note.
+If a gate fails and the complexity is genuinely justified, document why in that task's Complexity note.
 
-## Step 3: Write Supporting Documents
+## Step 3: Place Design Content in the Spec
 
-Write these BEFORE the main plan, since the plan references them.
-
-### `data-model.md` (if applicable)
-
-See [data-model-template.md](data-model-template.md) for the canonical data-model.md structure.
-
-### `contracts/api.md` (if applicable)
-
-See [contracts-api-template.md](contracts-api-template.md) for the canonical contracts/api.md structure.
+Data-model and API contract content lives in the spec's Design and Contracts section. Do not create separate plan artifacts for it; reference the spec instead.
 
 ## Step 4: Write the Main Plan
 
-Draft `docs/specs/<NNN>-<feature-slug>/plan.md`:
+Draft `docs/specs/<NNN>-<feature-slug>/plan.md`. See [template.md](template.md) for the canonical structure. Fill in every task.
 
-See [template.md](template.md) for the canonical plan.md structure. Fill in every phase.
+Wave rule: tasks share a wave only if their file sets are disjoint and they consume only interfaces committed in an earlier wave. Wave 0 is the only place fenced code is allowed: real interface stubs and failing contract tests. Every later task carries Files, Interfaces, Test cases, Implements, Depends on, and Wave, with no implementation or test code.
 
-Once the draft is complete and has passed Step 5 (Self-Review) and Step 6 (Verification Gate) below, call `ExitPlanMode` to request the user's approval. Only after approval, write `plan.md` to disk at `docs/specs/<NNN>-<feature-slug>/plan.md` (and any supporting documents from Step 3).
+Once the draft has passed Step 5 (Self-Review) and Step 6 (Verification Gate), call `ExitPlanMode` to request approval. Only after approval, write `plan.md` to disk.
 
 ## Step 5: Self-Review
 
-After writing all documents, check the plan against the spec:
+Check the plan against the spec:
 
-**Structural compliance:** Does the generated `plan.md` contain all required sections from `template.md` in order (Global Constraints → Goal → Phase 0 → implementation phases → Integration Verification → Quickstart Validation)? Every phase header carries `Implements`/`Satisfies`/`Files`/`Interfaces`. There are no standalone Architecture, Tech Stack, or File Structure sections — that content lives inside each phase's goal line and `Files:` entry instead. Fix any missing or reordered sections before continuing.
+**Structural compliance:** Does `plan.md` follow `template.md` in order (header → Global Constraints → Review Focus → Wave 0 → task waves → integration verification)? Does every task carry Files, Interfaces, Test cases, Implements, Depends on, and Wave? Fix missing or reordered sections.
 
-**Optional document compliance (conditional):** If `data-model.md` was created, does it contain all required sections from `data-model-template.md` in order (Entities heading → EntityName subheadings with field tables → Indexes, Relationships, Spec requirement per entity)? If `contracts/api.md` was created, does it contain all required sections from `contracts-api-template.md` in order (endpoint heading with Purpose/Spec requirement → Request → Response → Error Responses)?
+**Spec coverage:** Every FR and acceptance criterion (`AC-N.M`) maps to a task. List unmapped ones as gaps and cover them before the plan is complete.
 
-**Spec coverage:** For each FR in the spec, can you point to a specific phase that implements it? For each acceptance criterion (`AC-N.M`) in the spec, can you point to a phase that satisfies it? List any unmapped FRs or ACs as gaps — they must be covered before planning is complete.
+**Traceability check:** Every technical decision has a spec requirement driving it. Flag decisions without spec backing.
 
-**Traceability check:** Does every technical decision have a spec requirement driving it? Flag decisions without spec backing.
+**Placeholder scan:** These are plan failures:
+- Missing signatures in Interfaces
+- Missing test cases for a task
+- "Handle edge cases" without named cases
+- References to interfaces not defined in Wave 0 or an earlier task
+- "TBD", "TODO", "implement later"
 
-**No-placeholder scan:** Find and eliminate any "TBD", "implement as needed", "handle errors", "similar to above" in the plan.
+Missing implementation code is NOT a failure. Implementation code and test code outside Wave 0 are forbidden.
 
-**Code completeness:** Every step that creates or modifies code must show actual code, not pseudocode or descriptions.
+**Interface consistency:** Consumes and Produces signatures match across tasks.
 
-**Test-first verification:** Does every implementation step have a prior failing test step?
+**Review Focus:** At most 5 entries, each pinned by a named test case in the owning task.
 
-Fix issues inline before presenting to user.
+Fix issues inline before presenting to the user.
 
 ## Step 6: Verification Gate
 
 Before claiming the plan is ready, confirm:
-- [ ] Every FR in spec has a corresponding plan phase
-- [ ] Every phase header lists the FR/story it implements
-- [ ] `plan.md` has a Global Constraints section, and every phase has an Interfaces line
+- [ ] Every FR in spec has a corresponding task
+- [ ] Every task lists the FR/story it implements
+- [ ] `plan.md` has Global Constraints and at most 5 Review Focus entries
+- [ ] Every task has Interfaces with exact signatures and named Test cases
 - [ ] Zero placeholders remain
+- [ ] No fenced code outside Wave 0
 - [ ] Pre-implementation gates documented
-- [ ] All code in steps is complete, not pseudocode
 
 **Do not say "plan complete" without passing this gate.**
 
 ## Step 7: Handoff
 
-> "Implementation plan complete. Artifacts:
-> - `docs/specs/NNN-feature/plan.md` — main plan
-> - `docs/specs/NNN-feature/data-model.md` (if created)
-> - `docs/specs/NNN-feature/contracts/` (if created)
->
-> **Next steps:**
-> 1. Run `sdd-superpowers:sdd-review` (spec mode) to validate plan-spec alignment before execution
-> 2. Run `sdd-superpowers:sdd-execute` to implement — TDD-only per unit, one spec-alignment review at the end"
+Save `plan.md`, then offer two execution modes and recommend one with a one-sentence reason drawn from the plan:
+
+- **Parallel** — implementer subagents per task, one worktree per task in multi-task waves.
+- **Native** — this session implements the plan itself, then one final review.
+
+> "Plan complete: `docs/specs/NNN-feature/plan.md`. Recommend **<mode>** because <reason from the plan>. Run `sdd-superpowers:sdd-execute` to begin."
 
 ## Plan Quality Rules
 
-**AC traceability in phase headers:**
-Every phase header must include a `| **Satisfies:** AC-N.M, AC-P.Q` clause listing the spec acceptance criteria it delivers. Use the same `AC-N.M` IDs from `spec.md`. Example:
-`**Implements:** FR-1, FR-2 | **Satisfies:** AC-1.1, AC-2.3`
+**AC traceability in task blocks:** Every task includes `**Implements:** FR-1, FR-2 | **Satisfies:** AC-1.1, AC-2.3`, using the `AC-N.M` IDs from `spec.md`.
 
-**Every step is one action (2-5 min):**
-- "Write the failing test" — one step
-- "Run it to confirm it fails" — one step
-- "Write minimal implementation" — one step
-- "Run tests to confirm pass" — one step
-- "Commit" — one step
+**Test cases are named and concrete:** Each is a name plus Given/When/Then and an expected result, not "write tests for the above".
 
-**Complete code in every step:** Show the entire function/test, not just changed lines.
+**Exact signatures:** Interfaces list exact function and type names with parameter and return types, since an implementer subagent sees only its own task text.
 
-**Exact commands with expected output:**
-- `pytest tests/feature/test_auth.py::test_login -v`
-- Expected: `PASSED` (not "tests should pass")
-
-**Requirements trace in every phase header:**
-- `**Implements:** FR-1, FR-2, Story 3`
+**Exact commands with expected output:** The suite command in Global Constraints names the command and its expected result.

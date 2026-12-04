@@ -72,6 +72,16 @@ for skill_dir in "$SKILLS_DIR"/*/; do
 
 done
 
+# Plan template: fenced code is allowed only under the "## Wave 0" section.
+plan_template="skills/sdd-plan/template.md"
+if [ -f "$plan_template" ]; then
+  outside_wave0=$(awk '/^## /{inw=($0 ~ /^## Wave 0/)} /^```/{ if(!inw) n++ } END{print n+0}' "$plan_template")
+  if [ "$outside_wave0" -gt 0 ]; then
+    echo "FAIL [sdd-plan/template.md]: $outside_wave0 fenced code line(s) outside Wave 0"
+    ERRORS=$((ERRORS + 1))
+  fi
+fi
+
 if [ "$ERRORS" -gt 0 ]; then
   echo ""
   echo "TOTAL: $ERRORS failure(s)"
