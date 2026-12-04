@@ -100,4 +100,12 @@ assert_has "${OUT}" "missing the 'name' field" "lint memory: a file missing name
 run_sdd lint memory "${MEM}/.claude/memory/nonexistent.md"
 assert_eq "$([[ "${CODE}" -ne 0 ]] && echo failed || echo passed)" "failed" "lint memory: missing file fails"
 
+# --- lint memory: an index entry links the filename (underscores) while name: uses dashes, as in this repo's MEMORY.md
+printf -- '---\nname: reference-linked-by-file\ndescription: d\nmetadata:\n  type: reference\n---\n# Body\n' > "${MEM}/.claude/memory/reference_linked_by_file.md"
+echo "- [Linked by file](reference_linked_by_file.md) — test" >> "${MEM}/.claude/memory/MEMORY.md"
+SDD_CWD="${MEM}" run_sdd lint memory "${MEM}/.claude/memory/reference_linked_by_file.md"
+assert_eq "${CODE}:${OUT}" "0:" "lint memory: indexed by its linked filename passes even when name: differs"
+SDD_CWD="${MEM}" run_sdd lint memory "${MEM}/.claude/memory/unindexed.md"
+assert_eq "${CODE}" "1" "lint memory: a file neither linked nor named in MEMORY.md still fails"
+
 summarize

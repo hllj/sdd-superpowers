@@ -82,3 +82,4 @@ Ruling: spec MINOR v1.1.0: report path relative to the implementer's working roo
 Ruling: user re-approved the Rulings (15) and Deferred Minors (15) lists after the coverage runs and second fix pass; evidence.md set to PASS — explicit approval in chat — cost if wrong: none
 Phase: review — complete — 2026-12-05 — evidence PASS
 Phase: finish — complete — 2026-12-05
+Fix: memory-index — lint_memory and the memory hook accept an index entry linking the filename (<fname>) as well as the name slug — RED lint and hook tests failed, GREEN suite 21/21 and all 13 memories lint clean

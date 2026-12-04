@@ -128,7 +128,8 @@ lint_memory() {
     if [[ -n "${slug}" ]]; then
       if [[ ! -f "${cwd}/.claude/memory/MEMORY.md" ]]; then
         out+=".claude/memory/MEMORY.md does not exist. Create it and add: '- [Title](${fname}) — description'"$'\n'
-      elif ! grep -q "${slug}" "${cwd}/.claude/memory/MEMORY.md"; then
+      # Indexed when MEMORY.md links the file as "(<fname>)" (its convention) or names the slug (v5 behaviour).
+      elif ! grep -qF -e "(${fname})" -e "${slug}" "${cwd}/.claude/memory/MEMORY.md"; then
         out+="Name slug '${slug}' not found in .claude/memory/MEMORY.md. Add: '- [Title](${fname}) — one-line description'"$'\n'
       fi
     fi
