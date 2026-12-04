@@ -51,7 +51,7 @@ State one classification and invite the user to override it: spike, bounded, or 
 | Spec exists, need an implementation plan | `sdd-superpowers:sdd-plan` |
 | Plan approved, ready to implement | `sdd-superpowers:sdd-execute` |
 | User describes a change or addition to an approved spec | `sdd-superpowers:sdd-spec-update` |
-| Checking spec completeness before planning | `sdd-superpowers:sdd-review` |
+| Checking spec completeness before planning | `sdd-superpowers:sdd-specify` self-review (and `spec-challenger` for architectural specs) |
 | Checking implementation matches spec after coding | `sdd-superpowers:sdd-review` |
 | A task fails or behavior is unexpected | `sdd-superpowers:systematic-debugging` |
 | About to claim a feature is complete | `sdd-superpowers:verification-before-completion` |
@@ -162,11 +162,11 @@ The following tables map exact user phrases and agent-action signals to bundled 
 
 
 **`sdd-superpowers:subagent-driven-development` is mandatory when:**
-- Executing tasks in the current session using subagents (not dispatching to parallel agents, but running sequentially or semi-sequentially in session)
+- Executing tasks in the current session using subagents (sequential in-session dispatch; Parallel-mode wave dispatch is owned by `sdd-superpowers:sdd-execute`)
 
 **`sdd-superpowers:test-driven-development` is mandatory when:**
 - An implementer subagent begins work on any task — invoked by the subagent, not the controller
-- This skill is NOT invoked by `sdd-execute` or `subagent-driven-development` directly; it is the responsibility of each implementer subagent
+- Not invoked by the `sdd-execute` controller in Parallel mode or by `subagent-driven-development` directly; each implementer subagent owns it. Exception: in Native mode the session itself follows it
 
 ---
 

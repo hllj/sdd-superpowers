@@ -51,6 +51,19 @@ has agents/implementer.md 'reset --hard' "I4: implementer step 0 resets to base 
 has agents/implementer.md 'BLOCKED.*(commits|refus)|(commits|refus).*BLOCKED' "I4: implementer reports BLOCKED when reset refused or branch has commits"
 has "$E" 'exact heading'               "I4: dispatch names plan path and exact heading"
 
+# I5 — routing.md consistency; I6 — receiving-code-review; I7 — missing coverage-command
+RT=skills/sdd-workflow/routing.md
+lacks "$RT" 'completeness before planning.*sdd-review' "I5: no Mode A route to sdd-review"
+has "$RT" 'spec-challenger'            "I5: pre-plan completeness routes to specify self-review / spec-challenger"
+lacks "$RT" 'not dispatching to parallel agents' "I5: no contradiction with Parallel mode"
+lacks "$RT" 'NOT invoked by `sdd-execute`' "I5: TDD ownership not contradicted"
+has "$RT" 'Native mode'                "I5: TDD Native-mode exception"
+RC=skills/receiving-code-review/reference.md
+lacks "$RC" '[Rr]e-dispatch the reviewer' "I6: no reviewer re-dispatch (AC-6.10)"
+lacks "$RC" 'Never skip the re-dispatch' "I6: re-dispatch rule removed"
+has skills/sdd-review/reference.md 'coverage-command.*(missing|absent|undeclared)|(missing|absent|undeclared).*coverage-command' "I7: missing coverage-command handled separately"
+lacks skills/sdd-review/reference.md 'or no coverage command exists' "I7: missing is not the unsupported path"
+
 # I1 — bounded path reaches sdd-execute (Native mode, mini-spec ACs as tasks)
 has "$E" 'mini-spec'                   "I1: execute handles bounded mini-spec without plan.md"
 has "$E" '# SDD ledger — spec:'       "I1: bounded ledger first line names spec.md"

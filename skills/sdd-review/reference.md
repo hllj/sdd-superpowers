@@ -32,7 +32,9 @@ Its report contains:
 
 Behaviour the spec does not mention is graded by what a reasonable user would expect. Spec silence alone does not make a crash Minor.
 
-When `coverage-format` is `unsupported` (or no coverage command exists), the reviewer enumerates every changed branch by hand and maps each to a test or a Ruling.
+When `coverage-format` is `unsupported`, the reviewer enumerates every changed branch by hand and maps each to a test or a Ruling.
+
+When `coverage-command` is missing from steering, coverage is FAIL: ask the user to declare it. Evidence stays FAIL.
 
 ## Step 3: Single Fix Pass
 

@@ -19,7 +19,7 @@ BEFORE implementing:
   5. Prove each fix with a test that fails first; the review is not re-run
 ```
 
-**Never skip the re-dispatch.** Fixes must be verified by the reviewer, not self-assessed.
+**Prove each fix with a test, not a re-review.** Show it RED then GREEN, run the full suite, and stop: no second review, no second fix pass.
 
 ### From your human partner
 - **Trusted** - implement after understanding
@@ -73,8 +73,8 @@ FOR multi-item feedback:
      - Complex fixes (refactoring, logic)
   3. Test each fix individually
   4. Verify no regressions
-  5. (SDD) Re-dispatch the reviewer subagent to confirm all issues resolved
-     — do NOT proceed to the next stage until reviewer approves
+  5. (SDD) Prove each fix RED→GREEN, then run the full suite
+     — no re-review and no second fix pass; proceed once the suite is green
 ```
 
 ## When To Push Back
