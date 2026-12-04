@@ -4,6 +4,10 @@ set -euo pipefail
 INPUT=$(cat)
 CWD=$(echo "$INPUT" | jq -r '.cwd // empty')
 CWD="${CWD:-$PWD}"
+AGENT_TYPE=$(echo "$INPUT" | jq -r '.agent_type // empty')
+# Only SDD agents get the spec context; an absent agent_type behaves as before.
+agent_re='^(sdd-superpowers:)?(implementer|spec-challenger|code-reviewer)$'
+[[ -z "${AGENT_TYPE}" || "${AGENT_TYPE}" =~ ${agent_re} ]] || exit 0
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "${SCRIPT_DIR}/../lib/detect-active-spec.sh"
