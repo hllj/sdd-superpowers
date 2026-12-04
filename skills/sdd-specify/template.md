@@ -60,6 +60,18 @@
 
 ...
 
+## Design and Contracts
+
+<Data model and interface/API contracts live here — no separate data-model.md, contracts/api.md, or quickstart.md.>
+
+### Data Model
+
+- <Entities, fields, relationships, invariants>
+
+### Interface Contracts
+
+- <Inputs, outputs, error responses, versioning of each interface>
+
 ## Non-Functional Requirements
 
 ### Performance

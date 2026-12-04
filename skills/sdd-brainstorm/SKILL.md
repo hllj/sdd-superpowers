@@ -45,8 +45,8 @@ Brainstorm outputs two kinds of artifacts:
 
 | Step | Action |
 |------|--------|
-| 1 | Explore project context; check `docs/specs/` and `docs/adr/` for related work |
-| 2 | Ask clarifying questions (one at a time) — purpose, constraints, success criteria, technical requirements |
+| 1 | Dispatch an `Explore` agent to read the codebase before the first question; check `docs/specs/` and `docs/adr/` |
+| 2 | First question is about intent when purpose is unknown; write back what the user said vs. what you assumed; ask one at a time — purpose, constraints, success criteria, technical requirements |
 | 3 | Propose 2-3 approaches with trade-offs + recommendation |
 | 4 | Identify which decisions warrant an ADR (hard to reverse, genuinely competing options) |
 | 5 | Investigate ADR-worthy decisions; build a decision matrix per decision |
@@ -55,6 +55,8 @@ Brainstorm outputs two kinds of artifacts:
 | 8 | Spec review loop on `prd.md` + linked ADRs together (max 3 iterations) |
 | 9 | User reviews written PRD and ADRs; on approval, flip ADR status to `Accepted` |
 | 10 | Invoke `sdd-superpowers:sdd-specify` with the `prd.md` path |
+
+Approval applies only to the artifact presented — an approved idea or design does not approve the spec or plan.
 
 Key principles: one question per message, YAGNI ruthlessly, always 2-3 approaches before settling, decompose multi-subsystem ideas before brainstorming any single piece, only write an ADR for decisions that are hard to reverse or have genuine trade-offs.
 

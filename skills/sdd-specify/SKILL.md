@@ -1,6 +1,7 @@
 ---
 name: sdd-specify
 description: Use when a user describes a new feature, idea, or problem without an existing spec — before any planning, research, or code
+model: opus
 ---
 
 # SDD: Specify
@@ -35,11 +36,20 @@ Do NOT write any implementation code, scaffold any project, or make any architec
 - NOT when spec already exists — go to `sdd-superpowers:sdd-plan`
 - NOT when the idea is still fuzzy — run `sdd-superpowers:sdd-brainstorm` first
 
+## Intent First
+
+1. Dispatch an `Explore` agent to read the codebase before asking the first question.
+2. If the purpose is unknown, the first question is about intent: what the user intends to use this for.
+3. Write back your understanding, separating what the user said from what you assumed.
+4. Approval applies only to the artifact presented — an approved idea or design does not approve the spec or plan.
+
 ## Quick Reference
 
 Spec output: `docs/specs/NNN-<slug>/spec.md`
 
-Spec sections: Problem Statement → Goals → Non-Goals → Users and Context → User Stories (with acceptance criteria) → Functional Requirements → Non-Functional Requirements → Error Scenarios → Open Questions → Out of Scope
+Spec sections: Problem Statement → Goals → Non-Goals → Users and Context → User Stories (with acceptance criteria) → Functional Requirements → Design and Contracts → Non-Functional Requirements → Error Scenarios → Open Questions → Out of Scope
+
+Bounded changes use the one-page mini-spec; architectural specs are stress-tested by the `spec-challenger` agent (see reference.md).
 
 **Fast-path:** if `prd.md` exists from `sdd-superpowers:sdd-brainstorm`, Steps 2–3 are skipped — the PRD is formalized directly.
 
@@ -53,7 +63,7 @@ Spec sections: Problem Statement → Goals → Non-Goals → Users and Context �
 
 ## Self-Review
 
-After writing the spec, check inline — no subagent needed:
+After writing the spec, check inline (architectural specs also get the `spec-challenger` pass in reference.md):
 
 1. **Testability** — every acceptance criterion can become a passing/failing test
 2. **No placeholders** — no vague text; `[NEEDS CLARIFICATION]` used where needed

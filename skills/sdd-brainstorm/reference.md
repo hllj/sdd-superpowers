@@ -14,9 +14,9 @@ Rescan on every invocation — custom files added after init are discovered auto
 
 Complete these in order:
 
-1. **Explore project context** — check `docs/specs/`, `docs/adr/`, docs, recent commits
+1. **Explore project context** — dispatch an `Explore` agent to read the codebase before the first question; check `docs/specs/`, `docs/adr/`, docs, recent commits
 2. **Offer visual companion** (if topic involves UI/layout questions) — its own message, not combined with a question
-3. **Ask clarifying questions** — one at a time; cover purpose/constraints/success criteria AND technical requirements (performance, security, integrations, NFRs)
+3. **Ask clarifying questions** — one at a time; when the purpose is unknown the first question is about intent (what the user intends to use this for); write back your understanding, separating what the user said from what you assumed; cover purpose/constraints/success criteria AND technical requirements (performance, security, integrations, NFRs)
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Identify ADR-worthy decisions** — see "Which Decisions Get an ADR" below
 6. **Investigate each ADR-worthy decision** — see "Investigating a Decision" below
@@ -79,6 +79,9 @@ digraph sdd_brainstorm {
 ## The Process
 
 ### Understanding the idea
+
+- Dispatch an `Explore` agent to read the codebase before the first question. If the purpose is unknown, ask about intent first, then write back what the user said versus what you assumed.
+- Approval applies only to the artifact presented: an approved idea or design does not approve the spec or plan.
 
 - Check `docs/specs/` and `docs/adr/` first — are there existing features or decisions this relates to or overlaps with?
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with auth, billing, and notifications"), flag this immediately and help decompose before brainstorming any single piece.
