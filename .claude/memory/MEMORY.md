@@ -10,3 +10,5 @@
 - [PR via fork remote](reference_pr_fork_remote.md) — push feature branches to `fork`, PR into hllj/sdd-superpowers master; app can't bind these PRs, read CI with `gh --repo`
 - [Agent worktree base is master](feedback_agent_worktree_base_master.md) — `isolation: "worktree"` starts from the default branch; implementer must `git reset --hard <base-sha>` first; integrate by cherry-pick
 - [Plugin cache and new agents](project_plugin_cache_new_agents.md) — new agents aren't dispatchable until the plugin cache is reinstalled; use general-purpose + "adopt agents/X.md" meanwhile
+- [Batch challenger defaults](feedback_batch_challenger_defaults.md) — when spec-challenger returns many questions with clear defaults, offer accept-all / one-by-one / exceptions in one question
+- [032 sdd-retro next](project_032_sdd_retro_next.md) — Self-Improvement loop: 031 (progress.md, PR #64) done; 032 sdd-retro mines progress.md across specs, depends on 031 grammar
