@@ -48,7 +48,7 @@ plan="${spec_dir}/plan.md"
 excludes=()
 top=$(git rev-parse --show-toplevel)
 if rel=$(realpath -m --relative-to="${top}" "${spec_dir}/ledger.md") && [[ "${rel}" != ../* ]]; then
-  excludes=(-- . ":(exclude)${rel}")
+  excludes=(-- ":(top)" ":(top,exclude)${rel}")
 fi
 {
   echo "# Review Package"

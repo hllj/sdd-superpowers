@@ -8,7 +8,7 @@ SCRIPT="$PLUGIN_ROOT/scripts/review-package.sh"
 
 echo "--- test_review_package.sh ---"
 
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+TMP=$(mktemp -d); TMP_OUT=$(mktemp -d); trap 'rm -rf "$TMP" "$TMP_OUT"' EXIT
 g() { git -C "$TMP" -c user.email=t@t -c user.name=t "$@"; }
 g init -q -b master; g commit -q --allow-empty -m base
 BASE=$(g rev-parse HEAD)
@@ -45,6 +45,45 @@ rm -f "$(g rev-parse --absolute-git-dir)"/sdd-review-package-*
 (cd "$TMP" && bash "$SCRIPT" "$SPEC" "$HEAD_SHA" "$HEAD_SHA" >/dev/null 2>&1); CODE=$?
 assert_exit_nonzero "$CODE" "AC-6.2: empty range rejected"
 assert_empty "$(find "$TMP/.git" -maxdepth 1 -name 'sdd-review-package-*')" "AC-6.2: no package written"
+
+# I9: run from a subdirectory; diff must cover the whole repo, not just cwd
+mkdir -p "$TMP/sub/deep" "$TMP/other"
+echo one > "$TMP/sub/deep/in-sub.txt"; echo two > "$TMP/other/outside-cwd.txt"
+g add -A; g commit -q -m "two dirs"
+SUB_HEAD=$(g rev-parse HEAD)
+C=$(cd "$TMP/sub/deep" && cat "$(bash "$SCRIPT" "$SPEC" "$HEAD_SHA" "$SUB_HEAD" 2>/dev/null)" 2>/dev/null)
+assert_contains "$C" "in-sub.txt"      "I9: subdirectory run includes files under cwd"
+assert_contains "$C" "outside-cwd.txt" "I9: subdirectory run includes files outside cwd"
+assert_eq "$(echo "$C" | grep -c 'outside-cwd.txt')" "3" "I9: outside-cwd file in both --stat and ## Diff (stat, diff --git a/, diff --git b/)"
+
+# I10: argument and ref validation
+(cd "$TMP" && bash "$SCRIPT" "$SPEC" "$BASE" >/dev/null 2>&1); CODE=$?
+assert_eq "$CODE" "2" "usage: wrong arg count exits 2"
+(cd "$TMP" && bash "$SCRIPT" "$SPEC" no-such-base "$HEAD_SHA" >/dev/null 2>&1); CODE=$?
+assert_eq "$CODE" "2" "base unresolvable exits 2"
+(cd "$TMP" && bash "$SCRIPT" "$SPEC" "$BASE" no-such-head >/dev/null 2>&1); CODE=$?
+assert_eq "$CODE" "2" "head unresolvable exits 2"
+
+# I10: missing spec.md / ledger.md / Ruling lines
+SPEC_B="$TMP/docs/specs/031-bare"; mkdir -p "$SPEC_B"
+C=$(cd "$TMP" && cat "$(bash "$SCRIPT" "$SPEC_B" "$BASE" "$HEAD_SHA" 2>/dev/null)" 2>/dev/null)
+assert_contains "$C" "not provided" "spec.md absent: package says not provided"
+assert_empty "$(echo "$C" | sed -n '/^## Rulings/,/^## Coverage/p' | grep 'Ruling:')" "ledger absent: no rulings emitted"
+SPEC_N="$TMP/docs/specs/032-noruling"; mkdir -p "$SPEC_N"
+printf '# SDD ledger — plan: plan.md\nTask 1: complete\n' > "$SPEC_N/ledger.md"
+C=$(cd "$TMP" && cat "$(bash "$SCRIPT" "$SPEC_N" "$BASE" "$HEAD_SHA" 2>/dev/null)" 2>/dev/null)
+assert_empty "$(echo "$C" | sed -n '/^## Rulings/,/^## Coverage/p' | grep 'Ruling:')" "ledger without Ruling lines: rulings section empty"
+
+# I10: ledger exclusion removes the ledger hunk from ## Diff but keeps Rulings
+C=$(cd "$TMP" && cat "$(bash "$SCRIPT" "$SPEC" "$BASE" "$HEAD_SHA" 2>/dev/null)" 2>/dev/null)
+assert_empty "$(echo "$C" | sed -n '/^## Diff/,$p' | grep 'ledger.md')" "ledger exclusion: ledger hunk absent from ## Diff"
+assert_empty "$(echo "$C" | sed -n '/^## Range/,/^## Spec/p' | grep 'ledger.md')" "ledger exclusion: ledger absent from --stat"
+assert_contains "$(echo "$C" | sed -n '/^## Rulings/,/^## Coverage/p')" "Ruling: chose A" "ledger exclusion: ruling still in ## Rulings"
+
+# I10: spec dir outside the repo -> no exclusion pathspec, still succeeds
+mkdir -p "$TMP_OUT/spec"; echo "# Outside Spec" > "$TMP_OUT/spec/spec.md"
+C=$(cd "$TMP" && cat "$(bash "$SCRIPT" "$TMP_OUT/spec" "$BASE" "$HEAD_SHA" 2>/dev/null)" 2>/dev/null)
+assert_contains "$C" "Outside Spec" "spec dir outside repo: package still built"
 
 # AC-6.3: non-descendant head
 g checkout -q -b side "$BASE"; g commit -q --allow-empty -m side
