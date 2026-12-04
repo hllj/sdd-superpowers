@@ -37,7 +37,7 @@ On every BLOCKED or NEEDS_CONTEXT, append a `BLOCKED:` line.
    - plan defect: fix `plan.md`, record a `Ruling:`, continue;
    - spec ambiguity: rule on it, with the spec as the authority;
    - spec change needed: stop the task and take it through `sdd-superpowers:sdd-specify`, which classifies it; only MAJOR stops for the user;
-   - 3 or more different fixes failed: stop, run `sdd-superpowers:systematic-debugging`, and discuss with the user.
+   - repeated fixes failed: run `sdd-superpowers:systematic-debugging`, which owns when to stop.
 
 ## Progress
 

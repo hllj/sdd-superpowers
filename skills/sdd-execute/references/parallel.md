@@ -37,7 +37,7 @@ History stays linear, with no merge commits and each task's commits individual. 
 
 Append each with `sdd progress add <spec-dir> "<line>"`. The controller alone writes them.
 
-- `Phase: execute — started — <date>`: on entry; skip when the last phase line already says execute started.
+- `Phase: execute — started — <date>`: on entry; duplicates follow `sdd-superpowers:sdd-workflow` progress rules.
 - `Wave <n>: check — files disjoint: <yes|no>; deps earlier-wave: <yes|no>`
 - `Wave <n>: complete — <detail>`
 - `Task <task-id>: complete — commits <sha>..<sha> — tests: <result>`: copy the result from a run in this session.

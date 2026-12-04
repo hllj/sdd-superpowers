@@ -5,7 +5,7 @@
 | Path | Meaning | Flow |
 |------|---------|------|
 | spike | A question to answer | Answer or recommendation only; no committed changes. Code worth keeping upgrades the path |
-| bounded | Small, clear, contained | Mini-spec, then Native execution, review, evidence, merge gate. No spec-challenger, no `plan.md` |
+| bounded | Small, clear, contained | Mini-spec, then Native execution, review, evidence, merge gate. No `plan.md`; `sdd-superpowers:sdd-specify` owns the challenger |
 | architectural | Cross-cutting or hard to reverse | Brainstorm or specify, plan, execute, review, merge gate |
 
 ## Routing table

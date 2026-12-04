@@ -21,4 +21,4 @@ Only when isolation is needed and the harness is not already providing it.
 3. Otherwise use `.worktrees/` at the project root, and confirm it is gitignored before creating anything. If it is not, add it to `.gitignore` and commit that first.
 4. Create it with `git worktree add .worktrees/<name> -b <branch>`, run project setup, and run the suite as the baseline.
 5. If the sandbox denies creation, continue in place and write a `Ruling:`.
-6. Removal is never forced; cleanup after the merge belongs to `sdd-superpowers:finishing-a-development-branch`.
+6. Cleanup after the merge belongs to `sdd-superpowers:finishing-a-development-branch`.

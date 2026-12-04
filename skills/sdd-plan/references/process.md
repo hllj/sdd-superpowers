@@ -44,6 +44,6 @@ Post at most 10 lines: the number of waves and tasks, one line per wave naming i
 
 Append each with `sdd progress add <spec-dir> "<line>"`.
 
-- `Phase: plan — started — <date>`: on entry; skip when the last phase line already says plan started.
+- `Phase: plan — started — <date>`: on entry; duplicates follow `sdd-superpowers:sdd-workflow` progress rules.
 - `Ruling: Execution mode <Parallel|Native> — <reason from the plan> — <cost if wrong>`: after the lint passes.
 - `Phase: plan — complete — <date>`: after the summary is posted.
