@@ -47,7 +47,7 @@ Each `### Task <N>` block is one work unit. Wave 0 is task T0 (`### Task T0`): i
 Create `docs/specs/NNN-slug/progress.md` (committed) if absent, on the plan path and the bounded path alike. First line, always: `# SDD progress — spec: docs/specs/NNN-slug/`. Append, never rewrite. Only the controller writes this file; implementer agents never do. Line templates:
 
 - `Phase: execute — started — <date>`: write it on entry. Append no second started line only when the LAST `Phase:` line is already `Phase: execute — started — <date>` (resumed run). Otherwise, including re-entry after a later phase or after a MAJOR spec update re-ran specify/plan, append it.
-- `Phase: execute — complete — <date>`: write it after the last task and wave are recorded.
+- `Phase: execute — complete — <date>`: written in Step 5, only after verification passes; never earlier.
 - `Wave <n>: <check|complete> — <detail>`: check detail is `files disjoint: yes/no; deps earlier-wave: yes/no`.
 - `Task <task-id>: complete — commits <sha>..<sha> — tests: <result>`: result copied from a test run in this session.
 - `Ruling: <decision> — <why> — <cost if wrong>`: written before the ruled action takes effect.
@@ -114,9 +114,10 @@ The session implements each task itself, in plan order, under `sdd-superpowers:t
 
 1. Run the full suite and read the complete output. Failures: `sdd-superpowers:systematic-debugging` first.
 2. Invoke `sdd-superpowers:verification-before-completion` (hard gate).
-3. Invoke `sdd-superpowers:sdd-review` once. It is the only review: no per-task, per-wave, or follow-up review rounds.
-4. Use `sdd-superpowers:finishing-a-development-branch`. Do not merge, push, or delete branches directly.
-5. Final message: list every progress-log `Ruling:` line, in log order, none omitted, under the heading "Rulings I made".
+3. Only after verification passes, write `Phase: execute — complete — <date>`.
+4. Invoke `sdd-superpowers:sdd-review` once. It is the only review: no per-task, per-wave, or follow-up review rounds.
+5. Use `sdd-superpowers:finishing-a-development-branch`. Do not merge, push, or delete branches directly.
+6. Final message: list every progress-log `Ruling:` line, in log order, none omitted, under the heading "Rulings I made".
 
 ## When a Task Fails Repeatedly
 

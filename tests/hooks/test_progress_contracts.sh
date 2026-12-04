@@ -355,4 +355,15 @@ RT_RULES=$(awk '/^## Progress log rules/{f=1;next} /^## /{f=0} f' "${ROOT}/skill
 text_has "$RT_RULES" 'last `Phase:` line is not `<same phase> — started`|last `Phase:` line is not `<phase> — started`' "I2: routing.md re-entry covers any last Phase line that is not <same> started"
 if printf '%s\n' "$RT_RULES" | grep -qE 'after its `complete` line|after its complete'; then assert_eq "old wording" none "I2: routing.md lacks 'after its complete line' wording"; else assert_eq yes yes "I2: routing.md lacks 'after its complete line' wording"; fi
 
+# I3: execute complete is written only after verification-before-completion passes
+EX_REF="${ROOT}/skills/sdd-execute/reference.md"
+EX_STEP5=$(awk '/^## Step 5/{f=1;next} /^## /{f=0} f' "$EX_REF")
+EX_VBC=$(grep -n 'verification-before-completion' "$EX_REF" | head -1 | cut -d: -f1)
+EX_DONE=$(grep -n 'Phase: execute — complete' "$EX_REF" | tail -1 | cut -d: -f1)
+assert_eq "$([[ -n "$EX_VBC" && -n "$EX_DONE" && "$EX_DONE" -gt "$EX_VBC" ]] && echo ok || echo "vbc=${EX_VBC:-none} done=${EX_DONE:-none}")" "ok" \
+  "I3: execute complete instruction appears after the verification-before-completion step"
+text_has "$(printf '%s\n' "$EX_STEP5" | grep 'Phase: execute — complete')" '[Oo]nly after .*verification' "I3: Step 5 says execute complete is written only after verification passes"
+EARLY=$(grep -n 'Phase: execute — complete' "$EX_REF" | head -1)
+text_has "$EARLY" 'Step 5|only after verification|never earlier' "I3: any earlier mention of execute complete defers to Step 5"
+
 summarize
