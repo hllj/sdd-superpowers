@@ -186,6 +186,10 @@ assert_eq "$(printf '%s\n' "${FIN_STEPS}" | grep -F 'Phase: finish' | grep -qiE 
 assert_eq "$(grep -ciE 'before option|before the (choice|question)' "${ROOT}/skills/finishing-a-development-branch/references/options.md")" "0" \
   "finishing: options.md does not order the finish line before the choice"
 
+# Review: evidence.md is committed with the review progress lines so finishing's --ref HEAD sees it.
+assert_eq "$(section "$(skill_md sdd-review)" '## Steps' | grep -F 'evidence.md' | grep -qi 'commit' && echo commits || echo "no commit of evidence.md")" \
+  "commits" "sdd-review steps commit evidence.md"
+
 # RF5: each hard gate is stated once, in its owner's `## Gates`.
 for s in "${GATE_OWNERS[@]}"; do
   G=$(gates_of "${s}"); K="${GATE_KEYWORD[${s}]}"

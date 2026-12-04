@@ -13,7 +13,7 @@ description: Use when implementation claims to be complete and needs a final rev
 4. Triage findings and run the single fix pass: read [fix-pass.md](references/fix-pass.md).
 5. Re-run the test and coverage commands. Copy [evidence.md](templates/evidence.md) to the spec directory and fill it from fresh output.
 6. Ask the user one chat question to sign off the Rulings and Deferred Minors, with options approve or change.
-7. After approval set `**Status:** PASS`, append the progress lines from [review.md](references/review.md), and hand off to `sdd-superpowers:finishing-a-development-branch`.
+7. After approval set `**Status:** PASS`, append the progress lines from [review.md](references/review.md), commit `evidence.md` together with `progress.md` (name the files, never `git add -A`) so finishing's `--ref HEAD` sees it, and hand off to `sdd-superpowers:finishing-a-development-branch`.
 
 ## Gates
 
