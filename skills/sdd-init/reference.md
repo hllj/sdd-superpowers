@@ -442,6 +442,28 @@ loaded-by: sdd-plan, sdd-execute, sdd-review
 ## Coverage Expectations
 [e.g., ≥80% line coverage on business logic; 100% on critical paths]
 
+- `coverage-command`: [command that emits branch coverage, or `none`]
+- `coverage-format`: [lcov | cobertura | gcovr-json | unsupported]
+- `branch-threshold`: [percent of changed branches that must be covered; default 90]
+
+### Coverage Suggestions by Stack
+
+sdd-init proposes `coverage-command` and `coverage-format` values for the detected stack; the user confirms or edits them before the file is written.
+
+| Stack | `coverage-command` | `coverage-format` |
+|-------|--------------------|-------------------|
+| C/C++ | `gcovr --branches --json-summary coverage.json` | `gcovr-json` |
+| Python | `pytest --cov --cov-branch --cov-report=xml` | `cobertura` |
+| JS/TS | `c8 --reporter=lcov <test cmd>` | `lcov` |
+| Go | `none` | `unsupported` |
+| Bash | `none` | `unsupported` |
+
+When `coverage-format` is `unsupported`, the final reviewer enumerates changed branches by hand.
+
+### Existing-Project / Re-run Coverage Check
+
+On the existing-project / re-run path, read `.claude/memory/steering/test-strategy.md` and check for the three coverage fields. If any of `coverage-command`, `coverage-format`, `branch-threshold` is absent, report "missing coverage fields" followed by the list of absent fields, and propose values for the detected stack for the user to confirm.
+
 ## Mocking Policy
 [e.g., Real databases in integration tests; mock only external HTTP calls]
 

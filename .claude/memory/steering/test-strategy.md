@@ -16,5 +16,11 @@ Bash test suite: `tests/hooks/run_all.sh` — custom helpers in `tests/hooks/hel
 ## Coverage Expectations
 Every hook file in `scripts/hooks/` must have a corresponding test file. Gate hooks (deny-path) must have at least one negative-path test.
 
+- `coverage-command`: none
+- `coverage-format`: unsupported
+- `branch-threshold`: 90
+
+`coverage-format` is one of `lcov | cobertura | gcovr-json | unsupported`. This repo is Bash with no branch coverage tool, so the final reviewer enumerates changed branches by hand. `branch-threshold` defaults to 90 when absent.
+
 ## Mocking Policy
 Hook scripts are tested by piping JSON directly to script stdin via `make_input()` helper functions that use `jq -n`. The `tests/hooks/fixtures/` directory holds reference payloads but is not loaded by tests. No external mocking libraries.
