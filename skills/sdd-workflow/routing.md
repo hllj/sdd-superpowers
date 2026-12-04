@@ -112,7 +112,7 @@ When the idea contains a concrete user action, clear outcome, and no competing a
 Writers append to `docs/specs/NNN-slug/progress.md`. Grammar: spec 031 Design and Contracts.
 
 1. **No duplicate `started`:** if the last `Phase:` line is already `<phase> — started`, do not append another.
-2. **Re-entry:** when a phase is re-entered after its `complete` line (for example a reopened spec or a failed review), append a fresh `Phase: <phase> — started — <date>`.
+2. **Re-entry:** when a phase is entered and the last `Phase:` line is not `<same phase> — started` (for example a later phase, a reopened spec, a failed review, or a MAJOR spec update), append a fresh `Phase: <phase> — started — <date>`.
 3. Appended lines are never rewritten.
 
 ## Resume from progress

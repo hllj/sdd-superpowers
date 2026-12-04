@@ -346,4 +346,13 @@ text_has "$WF_RESUME_LINE" 'instead of classifying|before classif' "I1: resume l
 WF_W=$(wc -w < "${ROOT}/skills/sdd-workflow/SKILL.md" | tr -d ' ')
 assert_eq "$([[ "$WF_W" -le 500 ]] && echo ok || echo "words=${WF_W}")" "ok" "I1: sdd-workflow SKILL.md at most 500 words"
 
+# I2: execute re-entry uses the spec rule (last Phase line), in both files
+EX_PL=$(progress_lines_section skills/sdd-execute/reference.md)
+text_has "$EX_PL" 'LAST `Phase:` line is already `Phase: execute — started' "I2: execute reference states the last-Phase-line rule"
+text_has "$EX_PL" 're-entry|otherwise' "I2: execute reference appends started on re-entry/otherwise"
+lacks skills/sdd-execute/reference.md 'no later execute complete' "I2: execute reference lacks old 'no later execute complete' wording"
+RT_RULES=$(awk '/^## Progress log rules/{f=1;next} /^## /{f=0} f' "${ROOT}/skills/sdd-workflow/routing.md")
+text_has "$RT_RULES" 'last `Phase:` line is not `<same phase> — started`|last `Phase:` line is not `<phase> — started`' "I2: routing.md re-entry covers any last Phase line that is not <same> started"
+if printf '%s\n' "$RT_RULES" | grep -qE 'after its `complete` line|after its complete'; then assert_eq "old wording" none "I2: routing.md lacks 'after its complete line' wording"; else assert_eq yes yes "I2: routing.md lacks 'after its complete line' wording"; fi
+
 summarize

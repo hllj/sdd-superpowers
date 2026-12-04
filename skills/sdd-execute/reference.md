@@ -46,7 +46,7 @@ Each `### Task <N>` block is one work unit. Wave 0 is task T0 (`### Task T0`): i
 
 Create `docs/specs/NNN-slug/progress.md` (committed) if absent, on the plan path and the bounded path alike. First line, always: `# SDD progress — spec: docs/specs/NNN-slug/`. Append, never rewrite. Only the controller writes this file; implementer agents never do. Line templates:
 
-- `Phase: execute — started — <date>`: write it on entry unless the log already has an execute started line with no later execute complete line (already started, resumed run): then do not write a second one.
+- `Phase: execute — started — <date>`: write it on entry. Append no second started line only when the LAST `Phase:` line is already `Phase: execute — started — <date>` (resumed run). Otherwise, including re-entry after a later phase or after a MAJOR spec update re-ran specify/plan, append it.
 - `Phase: execute — complete — <date>`: write it after the last task and wave are recorded.
 - `Wave <n>: <check|complete> — <detail>`: check detail is `files disjoint: yes/no; deps earlier-wave: yes/no`.
 - `Task <task-id>: complete — commits <sha>..<sha> — tests: <result>`: result copied from a test run in this session.
