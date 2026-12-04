@@ -36,14 +36,14 @@ Users never invoke this skill directly; `sdd-execute` calls it.
 3. Record the base SHA (`git rev-parse HEAD`).
 4. Dispatch `implementer`, passing task heading, plan and spec paths, branch, and base SHA; it reads only its task section.
 5. Handle the reported status (below).
-6. Integrate and mark the task complete; write the ledger line per `sdd-superpowers:sdd-execute` reference.
+6. Integrate and mark the task complete; write the progress.md line (controller only) per `sdd-superpowers:sdd-execute` reference.
 7. Repeat for the next task. When all tasks are done, return control to `sdd-execute` for the single review.
 
 For waves of 2+ tasks, each dispatch also carries `isolation: "worktree"`, all agents of the wave go in one message, and integration follows `sdd-superpowers:sdd-execute` reference.
 
 ## Pre-Dispatch Conflict Scan
 
-Before the first dispatch, scan `plan.md` once for contradicting tasks and tasks sharing a file or interface, and record it in TodoWrite. On a conflict, rule on it and record `Ruling:` in the ledger before Task 1. Detail in [reference.md](reference.md).
+Before the first dispatch, scan `plan.md` once for contradicting tasks and tasks sharing a file or interface, and record it in TodoWrite. On a conflict, rule on it and record `Ruling:` in progress.md before Task 1. Detail in [reference.md](reference.md).
 
 ## Model Selection
 

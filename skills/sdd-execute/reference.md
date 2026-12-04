@@ -1,6 +1,6 @@
 # SDD Execute: Full Process Reference
 
-> Complete wave, Native, ledger, and failure-escalation procedure. See [SKILL.md](SKILL.md) for the summary.
+> Complete wave, Native, progress log, and failure-escalation procedure. See [SKILL.md](SKILL.md) for the summary.
 
 ## Step 0: Load Steering Context
 
@@ -27,12 +27,12 @@ If output is `main` or `master`: **STOP**. Ask user to confirm the correct featu
 ```
 If tests fail: stop, report failures, do not proceed.
 
-## Step 2: Derive Tasks, Waves, and the Ledger
+## Step 2: Derive Tasks, Waves, and the Progress Log
 
 ### 2a. Read source files
 
 Read `docs/specs/<NNN>-<slug>/plan.md` and `spec.md` in full.
-- Missing plan, but `spec.md` is an approved bounded mini-spec (Problem / Acceptance Criteria / Contracts / Out of Scope, `Status: Approved`): run Native mode (Step 4) with each acceptance criterion as one task. Ledger first line: `# SDD ledger — spec: <path to spec.md> (bounded)`.
+- Missing plan, but `spec.md` is an approved bounded mini-spec (Problem / Acceptance Criteria / Contracts / Out of Scope, `Status: Approved`): run Native mode (Step 4) with each acceptance criterion as one task. Progress log first line: `# SDD progress — spec: docs/specs/NNN-slug/` (see 2c).
 - Missing plan and no approved mini-spec: "No plan.md or approved mini-spec found at docs/specs/NNN-feature/. Run sdd-specify or sdd-plan first." Halt.
 - Plan with no tasks: "plan.md has no sections to derive work units from." Halt.
 
@@ -40,15 +40,19 @@ Read `docs/specs/<NNN>-<slug>/plan.md` and `spec.md` in full.
 
 Each `### Task <N>` block is one work unit. Wave 0 is task T0 (`### Task T0`): it runs first, sequentially, in place, before any later wave. Group units by their `**Wave:**` field. Record them in TodoWrite. Restart detection: run `git log --oneline`; a task whose heading appears in a commit message is complete — skip it.
 
-### 2c. Ledger
+### 2c. Progress log
 
-Create `docs/specs/NNN-slug/ledger.md` (committed) if absent. First line: `# SDD ledger — plan: <path to plan.md>`. Append, never rewrite:
+### Progress lines
 
-| Event | Line |
-|-------|------|
-| Wave check | `Wave <k>: check — files disjoint: yes/no; deps earlier-wave: yes/no` |
-| Task done | `Task <N>: complete (commits <base7>..<head7>, tests: <command> → <result>)` — result copied from a test run in this session |
-| Ruling | `Ruling: <decision> — <why> — <cost if wrong>` — written before the ruled action takes effect |
+Create `docs/specs/NNN-slug/progress.md` (committed) if absent, on the plan path and the bounded path alike. First line, always: `# SDD progress — spec: docs/specs/NNN-slug/`. Append, never rewrite. Only the controller writes this file; implementer agents never do. Line templates:
+
+- `Phase: execute — started — <date>`: write it on entry unless the log already has an execute started line with no later execute complete line (already started, resumed run): then do not write a second one.
+- `Phase: execute — complete — <date>`: write it after the last task and wave are recorded.
+- `Wave <n>: <check|complete> — <detail>`: check detail is `files disjoint: yes/no; deps earlier-wave: yes/no`.
+- `Task <task-id>: complete — commits <sha>..<sha> — tests: <result>`: result copied from a test run in this session.
+- `Ruling: <decision> — <why> — <cost if wrong>`: written before the ruled action takes effect.
+- `BLOCKED: <task-id> — <cause> — <action taken>`: write it whenever an implementer reports BLOCKED or NEEDS_CONTEXT, and on any stop condition.
+- `Finding: <summary> — <deferred|noted>`: for an out-of-scope issue seen during execution.
 
 A ruling covers any ambiguity, conflict, or plan defect that is not one of the four stop conditions.
 
@@ -104,7 +108,7 @@ Never retry unchanged. A rebase conflict or non-green integration: rebase-retry 
 
 ## Step 4: Native Mode
 
-The session implements each task itself, in plan order, under `sdd-superpowers:test-driven-development`. No implementer agents, no worktrees. Commit each task with its heading in the message (`sdd-superpowers:using-git`), then write the same `Task <N>: complete` ledger line. Same ledger, same rulings, same single final review.
+The session implements each task itself, in plan order, under `sdd-superpowers:test-driven-development`. No implementer agents, no worktrees. Commit each task with its heading in the message (`sdd-superpowers:using-git`), then write the same `Task <N>: complete` progress line. Same progress log, same rulings, same single final review.
 
 ## Step 5: Final Verification and Review
 
@@ -112,7 +116,7 @@ The session implements each task itself, in plan order, under `sdd-superpowers:t
 2. Invoke `sdd-superpowers:verification-before-completion` (hard gate).
 3. Invoke `sdd-superpowers:sdd-review` once. It is the only review: no per-task, per-wave, or follow-up review rounds.
 4. Use `sdd-superpowers:finishing-a-development-branch`. Do not merge, push, or delete branches directly.
-5. Final message: list every ledger `Ruling:` line, in ledger order, none omitted, under the heading "Rulings I made".
+5. Final message: list every progress-log `Ruling:` line, in log order, none omitted, under the heading "Rulings I made".
 
 ## When a Task Fails Repeatedly
 
@@ -125,7 +129,7 @@ If a task is still BLOCKED after context and the `model: opus` override:
 
 1. STOP the current task.
 2. Invoke `sdd-superpowers:sdd-spec-update` to classify PATCH / MINOR / MAJOR and version the spec.
-3. Propagate to `plan.md` as directed, then resume from the updated `plan.md` task blocks (completed ones stay recorded in the ledger). MAJOR: re-derive all waves.
+3. Propagate to `plan.md` as directed, then resume from the updated `plan.md` task blocks (completed ones stay recorded in the progress log). MAJOR: re-derive all waves.
 
 ## Integration
 

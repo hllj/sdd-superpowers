@@ -40,6 +40,7 @@ If the requirements, approach, dependencies, or acceptance criteria are unclear,
 
 - Never spawn subagents. If you need a second opinion or hit something beyond the task, report NEEDS_CONTEXT or BLOCKED.
 - Never merge, push, or switch branches. Commit only on the branch you were given. The Step 0 reset is the only history rewrite allowed.
+- Never write docs/specs/*/progress.md. The controller owns the progress log; report status instead.
 - Do not split or restructure files beyond the task. If a file grows past the task's intent, finish and report DONE_WITH_CONCERNS.
 
 ## When You Are Over Your Head

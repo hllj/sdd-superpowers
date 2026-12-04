@@ -7,7 +7,7 @@ Before the first dispatch, scan `plan.md` once and record it in TodoWrite:
 - Tasks that contradict each other or the plan's Global Constraints.
 - One entry per pair of tasks sharing a file or interface.
 
-If the scan is clean, proceed. If it finds a conflict, rule on it (spec binding, plan is its argument) and record `Ruling:` in the ledger before Task 1.
+If the scan is clean, proceed. If it finds a conflict, rule on it (spec binding, plan is its argument) and record `Ruling:` in progress.md before Task 1.
 
 ## Model Selection
 
