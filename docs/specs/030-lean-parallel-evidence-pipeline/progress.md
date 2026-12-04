@@ -54,3 +54,4 @@ Evidence: evidence.md written at fa38393 — Status FAIL (AC-1.7 not met; 11/86 
 Final: fixed branch #73 — test_review_package "extraction stops at next ## heading" RED→GREEN (d466e2e)
 Ruling: AC-1.7 resolved by spec PATCH v1.0.1 (≤50% of original plan; measured 47%) — user-chosen — cost if wrong: plans shrink less than hoped.
 User approval (2026-12-04): Rulings list incl. 10 branch rulings and Deferred Minors M1–M13 approved. evidence.md → Status PASS at d466e2e+1.
+Phase: finish — complete — 2026-12-04

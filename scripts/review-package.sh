@@ -44,13 +44,13 @@ trap 'rm -rf "${TMP}"' EXIT
 
 plan="${spec_dir}/plan.md"
 
-# Exclude the ledger from the diff: its Ruling lines are already in ## Rulings.
+# Exclude the progress log from the diff: its Ruling lines are already in ## Rulings.
 excludes=()
 top=$(git rev-parse --show-toplevel)
 # git resolves the repo-relative path itself: BSD realpath (macOS) lacks -m.
 if spec_top=$(git -C "${spec_dir}" rev-parse --show-toplevel 2>/dev/null) && [[ "${spec_top}" == "${top}" ]]; then
   prefix=$(git -C "${spec_dir}" rev-parse --show-prefix)
-  excludes=(-- ":(top)" ":(top,exclude)${prefix}ledger.md")
+  excludes=(-- ":(top)" ":(top,exclude)${prefix}progress.md")
 fi
 {
   echo "# Review Package"
@@ -82,8 +82,8 @@ fi
   echo
   echo "## Rulings"
   echo
-  if [[ -f "${spec_dir}/ledger.md" ]]; then
-    grep -F 'Ruling:' "${spec_dir}/ledger.md" || true
+  if [[ -f "${spec_dir}/progress.md" ]]; then
+    grep -F 'Ruling:' "${spec_dir}/progress.md" || true
   fi
   echo
   echo "## Coverage"
