@@ -11,3 +11,5 @@ Phase: execute — started — 2026-12-04
 Ruling: write all execution events to this progress.md in the 031 grammar, never a ledger.md — FR-7 bootstrap; current sdd-execute still names ledger.md — cost if wrong: none, file already in 031 format
 Ruling: leave the pre-existing uncommitted MEMORY.md edit and deleted project_plugin_cache_new_agents.md out of every 031 commit — unrelated user work — cost if wrong: user must commit them separately
 Ruling: run single-task Wave 0 as an implementer dispatch in place (no worktree) — Parallel-mode gate forbids controller implementation — cost if wrong: none
+Task T0: complete — commits 4476df3..d03ce81 — tests: run_all 8/15 files green; all red cases are new contracts owned by T1–T10; 016 17/17
+Wave 1: check — files disjoint yes (T1 lib/progress.sh; T2 review-package.sh + 030 log; T3 execute/sdd/implementer; T4 review/receiving/finishing; T5 brainstorm/specify/plan/spec-update/workflow; T6 session-wrap); deps earlier-wave yes (Wave 0 only)
