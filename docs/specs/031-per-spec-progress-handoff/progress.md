@@ -26,3 +26,11 @@ Ruling: add the brainstorm SKILL.md HARD-GATE one-line fix (allow progress.md as
 Wave 1: complete — every Wave 1-owned test green; remaining red owned by T7 T8 T9 T10 (session_start 10, subagent_start 6, stop 2, contracts 5)
 Wave 2: check — files disjoint yes (T7 session-start.sh; T8 subagent-start.sh; T9 stop.sh; T10 README docs/contributing CLAUDE.md CHANGELOG manifests sdd-brainstorm/SKILL.md); deps earlier-wave yes (T1 lib integrated)
 Finding: controller wrote 6 Task lines off-grammar (cherry-pick notes instead of <sha>..<sha>); the AC-1.4 dogfood check caught them; corrected in the same unpushed commit by amend — noted
+Task T7: complete — commits 8af14b1..c9d5c0a — tests: test_session_start 22/22
+Task T8: complete — commits c9d5c0a..37c7bc3 — tests: test_subagent_start 13/13
+Task T9: complete — commits 37c7bc3..c035708 — tests: test_stop 19/19
+Ruling: accept T10 updating the stale 030 AC-12.5 version assertion 4.0.0→5.0.0 in test_pipeline_contracts.sh — outside its file list but the 5.0.0 bump superseded it and no other task owns it — cost if wrong: none
+Task T10: complete — commits c035708..87e7fda — tests: run_all 15/15 files; contracts 91/91; jq ok
+Wave 2: complete — run_all 15/15 files green; 016 17/17; jq ok on 3 configs; shellcheck not installed
+Finding: manual resume check on this repo shows Phase: execute and the tail in SessionStart, phase and handoff in SubagentStart — noted
+Phase: execute — complete — 2026-12-04
