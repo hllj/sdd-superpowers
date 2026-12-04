@@ -62,7 +62,7 @@ After writing the spec, check testability, no placeholders, Goals vs Non-Goals p
 
 ## Execution Handoff
 
-After explicit user approval, set `Status: Draft` → `Status: Approved` in `spec.md`, then offer: "Spec complete and approved. Next: run `sdd-superpowers:sdd-plan` to create the implementation plan."
+After explicit user approval, set `Status: Draft` → `Status: Approved` in `spec.md`, then hand off: architectural → `sdd-superpowers:sdd-plan`; bounded mini-spec → `sdd-superpowers:sdd-execute` (Native).
 
 ## Constraints
 

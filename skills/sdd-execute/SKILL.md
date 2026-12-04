@@ -23,7 +23,7 @@ effort: high
 </example>
 </examples>
 
-Execute an approved `plan.md` in the mode chosen at handoff. Both modes write `docs/specs/NNN-slug/ledger.md` and end in one `sdd-superpowers:sdd-review`.
+Execute an approved `plan.md` (or bounded mini-spec) in the chosen mode. Both modes write `docs/specs/NNN-slug/ledger.md` and end in one `sdd-superpowers:sdd-review`.
 
 ## Modes
 
@@ -31,7 +31,7 @@ Execute an approved `plan.md` in the mode chosen at handoff. Both modes write `d
 - **Native:** this session implements each task under `sdd-superpowers:test-driven-development`. No agents, no worktrees. Same ledger, same single final review.
 
 <HARD-GATE>
-Do NOT start implementation on main/master. 
+Do NOT start implementation on main/master.
 </HARD-GATE>
 
 <HARD-GATE>
@@ -72,7 +72,8 @@ Everything else gets a ruling (spec binding, plan its argument). Write `Ruling: 
 
 ## Error Handling
 
-- **plan.md missing or empty**: "No plan.md found at docs/specs/NNN-feature/plan.md. Run sdd-plan first." Halt.
+- **plan.md missing**: approved bounded mini-spec → Native, each AC a task; else halt.
+- **plan.md empty**: halt.
 - **Current branch is main/master**: Stop; ask for the feature branch.
 - **Worktree creation denied**: run that wave sequentially in place; record a Ruling.
 - **Implementer BLOCKED or NEEDS_CONTEXT**: add context, re-dispatch, or escalate.

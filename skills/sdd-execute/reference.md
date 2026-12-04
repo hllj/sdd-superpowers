@@ -32,7 +32,8 @@ If tests fail: stop, report failures, do not proceed.
 ### 2a. Read source files
 
 Read `docs/specs/<NNN>-<slug>/plan.md` and `spec.md` in full.
-- Missing plan: "No plan.md found at docs/specs/NNN-feature/plan.md. Run sdd-plan first." Halt.
+- Missing plan, but `spec.md` is an approved bounded mini-spec (Problem / Acceptance Criteria / Contracts / Out of Scope, `Status: Approved`): run Native mode (Step 4) with each acceptance criterion as one task. Ledger first line: `# SDD ledger — spec: <path to spec.md> (bounded)`.
+- Missing plan and no approved mini-spec: "No plan.md or approved mini-spec found at docs/specs/NNN-feature/. Run sdd-specify or sdd-plan first." Halt.
 - Plan with no tasks: "plan.md has no sections to derive work units from." Halt.
 
 ### 2b. Tasks and waves

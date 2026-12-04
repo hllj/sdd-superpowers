@@ -42,6 +42,12 @@ has "$E" 'ledger\.md'                  "AC-5.1: ledger file"
 has "$E" 'Rulings I made'              "AC-5.4: final rulings list"
 has "$E" 'Task <N>: complete'          "AC-5.2: completion line format"
 
+# I1 — bounded path reaches sdd-execute (Native mode, mini-spec ACs as tasks)
+has "$E" 'mini-spec'                   "I1: execute handles bounded mini-spec without plan.md"
+has "$E" '# SDD ledger — spec:'       "I1: bounded ledger first line names spec.md"
+has skills/sdd-execute/SKILL.md 'mini-spec' "I1: execute SKILL names mini-spec path"
+has skills/sdd-specify/SKILL.md 'bounded.*sdd-execute|sdd-execute.*bounded' "I1: specify handoff routes bounded to sdd-execute"
+
 # Story 3 — models per role
 assert_eq "$(fm_model agents/implementer.md)"    "sonnet" "AC-3.1: implementer on sonnet"
 assert_eq "$(fm_model agents/code-reviewer.md)"  "opus"   "AC-3.1: code-reviewer on opus"
