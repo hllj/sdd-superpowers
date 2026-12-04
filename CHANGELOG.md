@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - 2026-12-04
+
+### BREAKING
+
+- **Removed** the `sdd-tasks`, `dispatching-parallel-agents`, and `requesting-code-review` skills, `sdd-review` Mode A, and the `sdd-plan` data-model and contracts templates. `sdd-execute` now goes straight from plan to implementation.
+
+### Added
+
+- **Contract-level plans with waves** and a Review Focus section in `sdd-plan`.
+- **Parallel worktree waves** executed by the sonnet `implementer` agent, plus a **Native mode** where the controller implements directly.
+- **Execution ledger and Rulings** (`ledger.md`) recording controller decisions.
+- **Single opus final review plus one fix pass**, producing `evidence.md` with a diff branch coverage PASS rule.
+- **Coverage fields** in the `test-strategy` steering file.
+- **Pre-bash merge evidence gate hook** (`pre-bash-merge-evidence-gate.sh`) blocking merges without `**Status:** PASS`.
+- **`scripts/review-package.sh`** to assemble the review package for a diff.
+- **`spec-challenger` agent** (opus) that attacks specs before approval.
+- **Spike / bounded / architectural classification** in `sdd-workflow`.
+
+### Changed
+
+- `code-reviewer` is pinned to opus; `sdd-brainstorm` and `sdd-specify` are pinned to opus; `sdd-execute` is unpinned.
+
+---
+
 ## [3.1.0] - 2026-08-15
 
 ### Added

@@ -21,11 +21,10 @@ Key principles:
 | `sdd-workflow` | Start of any conversation — establishes mandatory skill invocation |
 | `sdd-brainstorm` | Idea is fuzzy/exploratory, or a technical decision needs investigating → dialogue + 2-3 approaches + prd.md + docs/adr/ |
 | `sdd-specify` | Idea is clear, or prd.md exists → structured specification (spec.md) |
-| `sdd-plan` | Spec exists → architecture, contracts, data models, test-first plan |
-| `sdd-tasks` | Plan exists → flat executable task list with parallelization hints |
-| `sdd-execute` | Tasks exist → subagent dispatch with spec-compliance + code-quality review |
+| `sdd-plan` | Spec exists → contract-level plan organised in waves, with Review Focus |
+| `sdd-execute` | Plan approved → parallel worktree waves of sonnet implementer agents, or Native mode |
 | `sdd-spec-update` | Change or addition to an approved spec → classify impact (PATCH/MINOR/MAJOR), version spec, propagate downstream |
-| `sdd-review` | Spec completeness check (pre-plan) or implementation alignment (post-execute) |
+| `sdd-review` | Spec completeness check (pre-plan) or single opus implementation review writing evidence.md |
 
 ## Workflow
 
@@ -51,22 +50,18 @@ sdd-specify ──────────────────► docs/specs
  │
  ▼
 sdd-plan ─────────────────────► docs/specs/NNN-feature/plan.md
-                                 docs/specs/NNN-feature/data-model.md
-                                 docs/specs/NNN-feature/contracts/
+                                 (contract-level, waves)
  │
  ▼
-sdd-tasks ────────────────────► docs/specs/NNN-feature/tasks.md
- │
- ▼
-sdd-execute ──────────────────► Implementation with per-task subagents
- │    ▲                          Spec-compliance review after each task
- │    │ (mid-flight change)      Code-quality review after each task
+sdd-execute ──────────────────► Parallel waves of sonnet implementers
+ │    ▲                          in worktrees (or Native mode)
+ │    │ (mid-flight change)      ledger.md records rulings
  │  sdd-spec-update ────────────────► classify PATCH/MINOR/MAJOR
  │    │                          version spec, propagate downstream
  │    └── resume execution
  │
  ▼
-sdd-review (impl mode) ───────► Coverage matrix + test verification
+sdd-review (impl mode) ───────► Single opus review → evidence.md
  │
  ▼
 finishing-a-development-branch ──► merge / PR / keep / discard
@@ -81,9 +76,7 @@ finishing-a-development-branch ──► merge / PR / keep / discard
 | All tasks done, tests passing | `finishing-a-development-branch` |
 | Any git operation in an SDD project (branches, commits, convention) | `using-git` |
 | Any implementation task (every task) | `test-driven-development` |
-| At a phase boundary during execution | `requesting-code-review` |
 | Implementing fixes after review feedback | `receiving-code-review` |
-| Dispatching 2+ independent tasks concurrently | `dispatching-parallel-agents` |
 | Executing tasks in current session with subagents | `subagent-driven-development` |
 
 ## Directory Structure
@@ -102,16 +95,17 @@ docs/
       prd.md           # Pre-spec product framing + links to ADRs (optional, from sdd-brainstorm)
       spec.md          # Specification — the source of truth
       plan.md          # Implementation plan
-      data-model.md    # Entity definitions (optional)
-      contracts/       # API/event contracts (optional)
-      tasks.md         # Executable task list
-      quickstart.md    # Smoke test scenarios
+      ledger.md        # Execution ledger and rulings
+      evidence.md      # Review evidence (Status: PASS gates merge)
+agents/
+  implementer.md       # sonnet
+  spec-challenger.md   # opus
+  code-reviewer.md     # opus
 skills/
   sdd-workflow/
   sdd-brainstorm/
   sdd-specify/
   sdd-plan/
-  sdd-tasks/
   sdd-execute/
   sdd-spec-update/
   sdd-review/
@@ -132,7 +126,6 @@ skills/
 1. "Use sdd-specify to create a spec for: [your idea]"
 2. Answer clarifying questions, approve the spec
 3. "Use sdd-plan to plan this feature"
-4. "Use sdd-tasks to generate the task list"
-5. "Use sdd-execute to implement it"
-6. "Use sdd-review to validate the implementation"
+4. "Use sdd-execute to implement it"
+5. "Use sdd-review to validate the implementation"
 ```

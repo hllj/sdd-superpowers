@@ -37,15 +37,25 @@ NO COMPLETION CLAIM without fresh verification evidence
 
 | Skill | When to Use |
 |-------|-------------|
-| `sdd-workflow` | Start of any conversation — establishes mandatory skill invocation |
+| `sdd-workflow` | Start of any conversation — establishes mandatory skill invocation and classifies work as spike / bounded / architectural |
 | `sdd-init` | New project with no CLAUDE.md or docs/specs/ → mission charter ceremony + steering scaffold |
-| `sdd-brainstorm` | Idea is fuzzy/exploratory, or a technical decision needs investigating → dialogue + 2-3 approaches + prd.md + docs/adr/ |
-| `sdd-specify` | Idea is clear, or prd.md exists → structured specification (spec.md) |
-| `sdd-plan` | Spec exists → architecture, contracts, data models, test-first plan |
-| `sdd-execute` | Plan approved → invokes `subagent-driven-development` to orchestrate per-task subagents with spec-compliance + code-quality review |
+| `sdd-brainstorm` | (opus) Idea is fuzzy/exploratory, or a technical decision needs investigating → dialogue + 2-3 approaches + prd.md + docs/adr/ |
+| `sdd-specify` | (opus) Idea is clear, or prd.md exists → structured specification (spec.md), challenged by the `spec-challenger` agent |
+| `sdd-plan` | Spec exists → contract-level plan organised in waves, with a Review Focus section |
+| `sdd-execute` | Plan approved → Parallel mode (waves of sonnet `implementer` agents in worktrees, tracked in `ledger.md`) or Native mode (controller implements directly) |
 | `sdd-spec-update` | Change or addition to an approved spec → classify impact (PATCH/MINOR/MAJOR), version spec, propagate downstream |
-| `sdd-review` | Spec completeness check (pre-plan) or implementation alignment (post-execute) |
+| `sdd-review` | Single opus review of the branch against spec and plan → `evidence.md` (diff branch coverage PASS rule) |
 | `session-wrap` | End of session → captures memory candidates and narrative lessons before context is lost |
+
+## 4.0.0 Pipeline
+
+The 4.0.0 release replaced the per-task review loop with a lean, evidence-based pipeline: `sdd-workflow` classifies work as spike, bounded, or architectural; plans are contract-level and grouped into waves; each wave runs as parallel `implementer` agents in worktrees (or Native mode); one opus review produces `evidence.md`; and a hook blocks merging until the evidence reads PASS.
+
+| Agent | Model | Role |
+|-------|-------|------|
+| `implementer` | sonnet | Implements one plan task test-first in its own worktree |
+| `spec-challenger` | opus | Attacks a draft spec before approval |
+| `code-reviewer` | opus | Single final review against spec and plan |
 
 ## Workflow
 
@@ -66,22 +76,22 @@ sdd-specify ──────────────────► docs/specs
  │
  ▼
 sdd-plan ─────────────────────► docs/specs/NNN-feature/plan.md
-                                 docs/specs/NNN-feature/data-model.md
-                                 docs/specs/NNN-feature/contracts/
+                                 (contract-level, waves + Review Focus)
  │
  ▼
-sdd-execute ──────────────────► Implementation with per-task subagents
- │    ▲                          Spec-compliance review after each task
- │    │ (mid-flight change)      Code-quality review after each task
+sdd-execute ──────────────────► Parallel waves of sonnet implementers
+ │    ▲                          in worktrees (or Native mode)
+ │    │ (mid-flight change)      ledger.md records rulings
  │  sdd-spec-update ────────────────► classify PATCH/MINOR/MAJOR
  │    │                          version spec, propagate downstream
  │    └── resume execution
  │
  ▼
-sdd-review ───────────────────► Coverage matrix + test verification
+sdd-review ───────────────────► Single opus review + one fix pass
+                                 docs/specs/NNN-feature/evidence.md
  │
  ▼
-finishing-a-development-branch ──► merge / PR / keep / discard
+finishing-a-development-branch ──► evidence gate, then merge / PR / keep / discard
 ```
 
 ## Hooks
@@ -102,6 +112,7 @@ Skills run only when Claude is asked to invoke them. Hooks run unconditionally, 
 | `PreToolUse` → Write on `plan.md` | `pre-write-plan-gate.sh` | Blocks writing `plan.md` unless a `spec.md` exists in the same folder **and** its status is `Approved` | Enforces the hard gate: **NO PLAN without an approved spec** |
 | `PreToolUse` → Write or Edit (any file) | `pre-write-edit-state.sh` | Records `had_writes: true` in a per-session temp file | Gives `stop.sh` a signal to emit end-of-session reminders only when files were actually changed — stays silent on read-only sessions |
 | `PostToolUse` → Write on `memory/*.md` | `post-write-memory-validate.sh` | Checks that a newly written memory file has valid YAML frontmatter (`name`, `description`, `metadata.type`) and is indexed in `memory/MEMORY.md` | Memory files missing frontmatter or index entries are invisible to future sessions; this catches structural errors immediately |
+| `PreToolUse` → Bash `git merge` | `pre-bash-merge-evidence-gate.sh` | Blocks merging a feature branch into main unless its spec's `evidence.md` has the exact line `**Status:** PASS` | Enforces the evidence gate: **NO MERGE without passing review evidence** |
 | `SubagentStart` | `subagent-start.sh` | Injects the active spec title, path, and objective section into every subagent's context | Subagents dispatched by `sdd-execute` start cold; without this they have no awareness of what feature they're implementing |
 | `Stop` | `stop.sh` | At session end, if any writes occurred this session, emits a checklist reminder: invoke `session-wrap` to capture learnings, run `verification-before-completion` | Prevents the common failure mode of ending a session without persisting decisions or running final verification |
 
@@ -116,9 +127,9 @@ Skills run only when Claude is asked to invoke them. Hooks run unconditionally, 
 # Clear idea path:
 # 1. Use sdd-specify to create a spec
 # 2. Use sdd-plan to plan the feature
-# 3. Use sdd-execute to implement it
+# 3. Use sdd-execute to implement it (parallel worktree waves or native)
 #    (if requirements change mid-flight: use sdd-spec-update first)
-# 4. Use sdd-review to validate the implementation
+# 4. Use sdd-review for the single opus review and evidence.md
 # 5. Use session-wrap at end of session to capture learnings
 ```
 
@@ -132,9 +143,7 @@ These skills are invoked at specific SDD workflow points:
 | About to claim anything is complete | `verification-before-completion` |
 | All tasks done, tests passing | `finishing-a-development-branch` |
 | Any git operation — branches, commits, convention | `using-git` |
-| At a phase boundary during execution | `requesting-code-review` |
 | Implementing fixes after review feedback | `receiving-code-review` |
-| Dispatching 2+ independent tasks concurrently | `dispatching-parallel-agents` |
 | Executing tasks in current session with subagents | `subagent-driven-development` |
 | Each implementer subagent (dispatched from `subagent-driven-development`) | `test-driven-development` |
 | Ending a session and want to preserve learnings | `session-wrap` |
@@ -151,7 +160,7 @@ When `sdd-init` creates `CLAUDE.md` for a new project, it wires up a three-tier 
 | 1 — Steering | `memory/steering/*.md` | Scoped operational context (e.g. `tech-stack.md`, `test-strategy.md`) loaded silently by the skills that need them |
 | 2 — Episodic | `memory/MEMORY.md` + individual files | Persistent decisions, feedback, and project state indexed for future sessions |
 | — | `docs/git-convention.md` | Branch naming regex, commit format, allowed types |
-| — | `docs/specs/` | All feature specs, plans, and task lists |
+| — | `docs/specs/` | All feature specs, plans, ledgers, and evidence |
 
 This ensures Claude always starts with full project context rather than re-deriving conventions from scratch.
 

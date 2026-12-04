@@ -12,7 +12,6 @@ PHASE1_SKILLS=(
   "sdd-specify"
   "sdd-execute"
   "sdd-brainstorm"
-  "requesting-code-review"
 )
 
 for skill_dir in "$SKILLS_DIR"/*/; do
