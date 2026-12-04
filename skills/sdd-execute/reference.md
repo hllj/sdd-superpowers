@@ -38,7 +38,7 @@ Read `docs/specs/<NNN>-<slug>/plan.md` and `spec.md` in full.
 
 ### 2b. Tasks and waves
 
-Each `### Task <N>` block is one work unit. Group units by their `**Wave:**` field. Record them in TodoWrite. Restart detection: run `git log --oneline`; a task whose heading appears in a commit message is complete — skip it.
+Each `### Task <N>` block is one work unit. Wave 0 is task T0 (`### Task T0`): it runs first, sequentially, in place, before any later wave. Group units by their `**Wave:**` field. Record them in TodoWrite. Restart detection: run `git log --oneline`; a task whose heading appears in a commit message is complete — skip it.
 
 ### 2c. Ledger
 
@@ -66,7 +66,7 @@ When disjointness or earlier wave interfaces cannot be confirmed, default to seq
 ### Dispatch contents
 
 Every dispatch names the `implementer` agent and carries:
-- the task heading and its plan path (the agent reads only that task section) and the spec path;
+- the plan path and the exact heading of the task section (the agent reads only that section), and the spec path;
 - the feature branch name and the **base SHA** (`git rev-parse HEAD`, recorded before dispatch).
 
 The harness creates `isolation: "worktree"` worktrees from the default branch, not the feature HEAD. So the implementer's step 1 is `git reset --hard <base-sha>` on its own empty task branch. If that is refused, it reports BLOCKED; the controller re-dispatches with context or runs the task in place with a `Ruling:`.

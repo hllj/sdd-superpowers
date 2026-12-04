@@ -1,5 +1,6 @@
 # Implementation Plan: <Feature Name>
 
+**Goal:** <One sentence: what this plan delivers.>
 **Spec:** docs/specs/<NNN>-<feature-slug>/spec.md
 **Decisions:** docs/adr/<NNN>-*.md (if applicable)
 **Created:** YYYY-MM-DD
@@ -22,6 +23,8 @@ owning task that pins it.>
 Wave 0 is the only place fenced code is allowed: real interface stubs and
 failing contract tests that every later wave builds against.
 
+### Task T0: Contracts and stubs
+
 **Implements:** <FRs>
 **Files:** `path/to/stub.ext`, `path/to/contract-test.ext`
 **Interfaces:**
@@ -30,6 +33,9 @@ failing contract tests that every later wave builds against.
 
 **Test cases:**
 - `<test name>` — Given <state>, when <action>, then <expected result>.
+
+**Depends on:** nothing
+**Wave:** 0
 
 ```text
 <real interface stubs and failing contract tests go here>

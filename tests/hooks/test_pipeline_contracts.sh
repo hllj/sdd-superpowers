@@ -16,6 +16,7 @@ fm_model() { sed -n '2,/^---$/p' "${ROOT}/$1" 2>/dev/null | sed -n 's/^model:[[:
 # Story 1 — contract-level plan template
 T=skills/sdd-plan/template.md
 has "$T" '^\*\*Spec:\*\*'             "AC-1.1: template header has Spec: path"
+has "$T" '^\*\*Goal:\*\*'             "AC-1.1: template has Goal"
 has "$T" '^## Global Constraints'      "AC-1.1: template has Global Constraints"
 has "$T" '^## Review Focus'            "AC-1.1: template has Review Focus"
 for f in Files Interfaces 'Test cases' Implements 'Depends on' Wave; do
@@ -41,6 +42,14 @@ has skills/sdd-execute/SKILL.md 'Native' "AC-4.1: Native mode documented"
 has "$E" 'ledger\.md'                  "AC-5.1: ledger file"
 has "$E" 'Rulings I made'              "AC-5.4: final rulings list"
 has "$E" 'Task <N>: complete'          "AC-5.2: completion line format"
+
+# I3 — Wave 0 is a schedulable task; I4 — implementer matches dispatch contract
+has "$T" '^### Task T0: Contracts and stubs' "I3: template Wave 0 carries a Task T0 heading"
+has "$E" 'Wave 0 is task T0'           "I3: execute runs Wave 0 as T0 first, sequentially"
+has agents/implementer.md 'base SHA'   "I4: implementer takes a base SHA"
+has agents/implementer.md 'reset --hard' "I4: implementer step 0 resets to base SHA"
+has agents/implementer.md 'BLOCKED.*(commits|refus)|(commits|refus).*BLOCKED' "I4: implementer reports BLOCKED when reset refused or branch has commits"
+has "$E" 'exact heading'               "I4: dispatch names plan path and exact heading"
 
 # I1 — bounded path reaches sdd-execute (Native mode, mini-spec ACs as tasks)
 has "$E" 'mini-spec'                   "I1: execute handles bounded mini-spec without plan.md"
