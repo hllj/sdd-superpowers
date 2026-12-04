@@ -90,6 +90,24 @@ allow_case "git merge --no-ff 030-pass -m 'Merge feature' && git push" "C2: PASS
 allow_case "git merge --abort" "empty source (git merge --abort) allowed"
 allow_case "" "empty command allowed"
 
+# tokenizer and option-parsing branches
+deny_case 'git merge 030-\missing' "tokenizer: backslash-escaped char joins the word"
+deny_case $'git status\ngit merge 030-missing' "tokenizer: newline ends a segment"
+deny_case $'git merge\t030-missing' "tokenizer: tab separates words"
+deny_case '(git merge 030-missing)' "tokenizer: subshell parentheses split segments"
+deny_case '`git merge 030-missing`' "tokenizer: backtick substitution splits segments"
+deny_case 'git merge "030-missing"' "tokenizer: double-quoted head unwrapped"
+deny_case "git merge 030-missing 2>/dev/null" "tokenizer: 2>file redirect drops the fd digit"
+deny_case "git -c core.editor=true merge 030-missing" "global -c <k=v> skipped"
+deny_case "git --no-pager merge 030-missing" "global flag option skipped"
+deny_case "git -C /nonexistent-dir-x -C $TMP merge 030-missing" "absolute -C path honored"
+deny_case "git merge -- 030-missing" "-- makes the rest positional"
+allow_case "git -C" "dangling -C allowed"
+allow_case "git merge --no-ff" "merge with options only (no heads) allowed"
+allow_case "git merge 'unterminated" "unterminated quote allowed (unresolvable head)"
+allow_case "echo merge done" "mentions merge but is not git merge"
+allow_case "git log merge" "git subcommand other than merge allowed"
+
 # cwd absent -> $PWD
 OUT=$(cd "$TMP" && jq -n '{"hook_event_name":"PreToolUse","session_id":"t1","tool_name":"Bash","tool_input":{"command":"git merge 030-missing"}}' \
   | CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" 2>/dev/null)
