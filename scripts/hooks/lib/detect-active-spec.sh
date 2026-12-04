@@ -4,10 +4,12 @@
 #   detect_sdd_project <cwd>  — exits 0 if docs/specs/ exists, non-zero otherwise
 #   detect_active_spec <cwd>  — prints active spec dir path to stdout (empty if none found);
 #                               always exits 0 regardless of match result
-#   spec_dir_for_branch <cwd> <branch>
-#                             — prints docs/specs/<digits>-* dir for a branch name of the form
-#                               [<remote>/]<digits>-<rest> (empty if none); always exits 0;
-#                               the branch string is treated as data and never evaluated
+#   spec_dir_for_source <cwd> <source-ref>
+#                             — prints the repo-relative docs/specs/<digits>-* dir found in the
+#                               SOURCE commit's tree (not the working tree) for a ref named
+#                               [<remote>/]<digits>-<rest>; empty if the ref is unresolvable,
+#                               starts with "-", or no such dir exists; always exits 0;
+#                               the ref string is treated as data and never evaluated
 
 detect_sdd_project() {
   local cwd="${1:-${CWD:-$PWD}}"
@@ -51,22 +53,25 @@ detect_active_spec() {
   echo "$recent"
 }
 
-spec_dir_for_branch() {
+spec_dir_for_source() {
   local cwd="${1:-${CWD:-$PWD}}"
-  local branch="${2:-}"
-  local specs_dir="${cwd}/docs/specs"
-  local name="${branch##*/}"
+  local source_ref="${2:-}"
+  local name="${source_ref##*/}"
   local num_re='^([0-9]+)-'
-  local d
+  local sha line
 
-  [[ -d "${specs_dir}" ]] || return 0
+  [[ -n "${source_ref}" && "${source_ref}" != -* ]] || return 0
   [[ "${name}" =~ ${num_re} ]] || return 0
+  local num="${BASH_REMATCH[1]}"
 
-  for d in "${specs_dir}/${BASH_REMATCH[1]}-"*/; do
-    if [[ -d "${d}" ]]; then
-      echo "${d%/}"
+  sha=$(git -C "${cwd}" rev-parse --verify --quiet "${source_ref}^{commit}" 2>/dev/null) || return 0
+  [[ -n "${sha}" ]] || return 0
+
+  while IFS= read -r line; do
+    if [[ "${line}" == "docs/specs/${num}-"* ]]; then
+      echo "${line}"
       return 0
     fi
-  done
+  done < <(git -C "${cwd}" ls-tree -d --name-only "${sha}" -- docs/specs/ 2>/dev/null || true)
   return 0
 }
