@@ -30,12 +30,17 @@ Scan the conversation for knowledge worth preserving. Present candidates for app
 **Lesson candidates:**
 - [lesson] <summary>
 
+**Handoff:**
+- [handoff] Handoff: <phase|none> — done: <…> — next: <…> — open: <…|none>
+
 Save these?
 1. **Save all** — write all to standard locations; report "N memories written, M lessons written"; suggest commit
 2. **Select** — name bullets to keep; write only those
 3. **Skip** — save nothing
 4. **Deep Mode** — hand off to Deep Mode below
 ```
+
+**Handoff group (both modes):** Draft from this session's `Ruling:`/`BLOCKED:`/`Fix:`/`Finding:` lines in `git diff HEAD -- <progress.md>` plus this session's commits. Suppress the group when the spec's last `Phase:` line is `finish — complete`. Save all, or Select naming the handoff, appends exactly that line; Skip, or Select without it, writes nothing. Close with `handoff written` or `handoff skipped`. Template: `reference.md` `### Progress lines`.
 
 **Select with no bullets named:** Treat as Skip — write nothing.
 **No candidates:** Report "Nothing worth saving found this session." Close without prompting.
@@ -44,41 +49,7 @@ Save these?
 
 ## Deep Mode (full review)
 
-**When invoked directly by the user, or when the user selects "Deep Mode" from Quick Mode.** Scan and review each candidate individually, starting from scratch.
-
-### Memory Phase
-
-Scan for facts that are non-obvious from code or git history. Group by type, omit empty groups:
-
-| Type | What to scan for |
-|------|-----------------|
-| `feedback` | Approach corrections or validations the user gave |
-| `project` | Status, goal, or deadline changes that occurred |
-| `user` | New preferences or expertise observed |
-| `reference` | External resources, tools, or docs encountered |
-
-For each candidate, present: type, slug, rationale, and body (Why + How to apply). Ask: Approve, Edit, or Skip? On approval, write `.claude/memory/<slug>.md` and add to `MEMORY.md`. Warn before overwriting an existing slug.
-
-**If no candidates found:** Report "No memory candidates found" and proceed to the lesson phase.
-
-### Lesson Phase
-
-Scan for narrative learnings worth referencing in future specs or plans:
-
-- Decisions that required non-obvious reasoning
-- Approaches that failed before the working solution was found
-- Surprises or constraints discovered during implementation
-- Insights that would change how future specs or plans are written
-
-Present each candidate using the lesson template (see `templates/lesson.md`).
-
-**On approval:** If `docs/lessons/` does not exist, create it. Write to `docs/lessons/YYYY-MM-DD-<slug>.md`.
-
-**If no candidates found:** Report "No lesson candidates found."
-
-### Closing Summary
-
-Report "N memories written, M lessons written." If files were written, suggest: `chore(memory): capture session learnings`.
+**When invoked directly by the user, or when the user selects "Deep Mode".** Review each candidate individually. Memory phase, lesson phase, and closing summary: see `reference.md`. Write only approved ones.
 
 ## Constraints
 
@@ -90,5 +61,5 @@ Report "N memories written, M lessons written." If files were written, suggest: 
 ## Error Handling
 
 - **Memory slug collision**: Warn before overwriting; ask whether to overwrite, rename, or skip.
-- **No candidates found in either phase**: Report "Nothing worth saving found this session" and close without prompting.
-- **User requests gate bypass**: The gate is "no memory or lesson write without explicit user approval." Explain that skipping approval risks writing candidates the user never reviewed. Offer Quick Mode's "Save all" as a faster path that still keeps them in control.
+- **No candidates**: Report "Nothing worth saving found this session" and close.
+- **User requests gate bypass**: No memory, lesson, or handoff write without explicit approval. Offer "Save all" as the faster path. More in `reference.md`.
