@@ -49,7 +49,7 @@ Read the current `spec.md` before classifying. The classification depends on wha
 **Downstream:**
 1. Update `spec.md` — add the new requirement in the correct section
 2. Update `plan.md` — add or extend phases that address the new FR
-3. Update `tasks.md` — append new tasks for the new behavior; mark them with `[NEW vX.Y.0]`
+3. Add new `### Task <N>` blocks to `plan.md` for the new behavior; mark them with `[NEW vX.Y.0]`
 4. Do NOT re-open completed tasks unless the new requirement changes their behavior
 
 ---
@@ -67,7 +67,7 @@ Read the current `spec.md` before classifying. The classification depends on wha
 **Downstream:**
 1. Update `spec.md` — update/remove affected requirements; strike through nothing, rewrite sections
 2. Review `plan.md` — identify phases that implement the changed requirement; flag or rewrite them
-3. Review `tasks.md` — mark completed tasks that are now invalid as `[INVALIDATED vX.0.0 — <reason>]`; rewrite or add tasks for the new behavior
+3. Review the `plan.md` task blocks — mark invalid ones `[INVALIDATED vX.0.0 — <reason>]` and note them in `ledger.md`; rewrite or add task blocks for the new behavior
 4. Flag in-progress code — list files that implement the invalidated requirement; surface to user before continuing
 
 ---
@@ -127,46 +127,19 @@ Add a `Version` field to the spec frontmatter:
 
 ---
 
-## Step 5: Update tasks.md (MINOR and MAJOR only)
+## Step 5: Update plan.md Task Blocks and the Ledger (MINOR and MAJOR only)
 
-### MINOR: Add new tasks
+Work units are the `### Task <N>` blocks in `plan.md`; progress is the `ledger.md` beside it (`Task <N>: complete` lines). There is no separate task file.
 
-Append a new task group at the bottom of `tasks.md`:
+### MINOR: Add new task blocks
 
-```markdown
-### [NEW v1.1.0] FR-5: <Requirement Name>
+Append a new `### Task <N>: [NEW v1.1.0] <name>` block at the end of the affected wave in `plan.md`, with the same fields as every other block (Files, Interfaces, Test cases, Implements, Depends on, Wave). Tasks that already have a `Task <N>: complete` ledger line stay complete.
 
-- [ ] Write failing test for `<function>` (see plan Phase 4)
-- [ ] Run `<command>` — expect: FAIL
-- [ ] Implement `<function>`
-- [ ] Run `<command>` — expect: PASS
-- [ ] Commit: `feat: <description>`
-```
+### MAJOR: Handle invalidated task blocks
 
-Mark any existing incomplete tasks that are prerequisites for new tasks with `[MUST COMPLETE BEFORE v1.1.0 TASKS]`.
-
-### MAJOR: Handle invalidated tasks
-
-For each completed task that is now invalid:
-
-```markdown
-- [x] ~~Implement `old_function` in `src/foo.py`~~ [INVALIDATED v2.0.0 — FR-2 rewritten; see Task Group 7]
-```
-
-For each incomplete task that is now invalid:
-
-```markdown
-- [ ] ~~Write test for `old_function`~~ [INVALIDATED v2.0.0 — skipped]
-```
-
-Add the replacement task group:
-
-```markdown
-### [REWRITE v2.0.0] FR-2: <New Requirement Name>
-
-- [ ] Write failing test for `<new_function>`
-...
-```
+1. For each task block whose requirement changed, mark its heading `[INVALIDATED v2.0.0 — <reason>]` in `plan.md`.
+2. Add replacement `### Task <N>: [REWRITE v2.0.0] <name>` blocks for the new behavior, then re-derive the waves.
+3. Append a `Ruling:` line to `ledger.md` naming each invalidated task and why (the old `Task <N>: complete` lines are never rewritten).
 
 ---
 
@@ -180,7 +153,7 @@ Before the user confirms the MAJOR bump, surface the files at risk:
 >
 > These will need to be rewritten. Proceed?"
 
-Do NOT delete or modify these files until the user confirms. After confirmation, mark them for rewrite in `tasks.md`.
+Do NOT delete or modify these files until the user confirms. After confirmation, mark their task blocks for rewrite in `plan.md`.
 
 ---
 

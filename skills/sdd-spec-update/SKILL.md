@@ -15,7 +15,7 @@ Safely integrate mid-flight changes into a running SDD workflow. Changes are cla
 <example>
 <context>User says "we decided to drop the CSV export requirement — let's just remove it."</context>
 <correct>Invoke sdd-spec-update. Assess downstream impact, assign a version bump, update spec.md, and propagate changes to plan and tasks before removing any code.</correct>
-<incorrect>Delete the CSV export code and remove the relevant tasks from tasks.md without versioning the spec — the spec and implementation are now out of sync with no audit trail.</incorrect>
+<incorrect>Delete the CSV export code and remove the relevant task blocks from plan.md without versioning the spec — the spec and implementation are now out of sync with no audit trail.</incorrect>
 </example>
 </examples>
 

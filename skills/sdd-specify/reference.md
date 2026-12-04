@@ -20,6 +20,17 @@ If `.claude/memory/steering/` does not exist, or no files contain `sdd-specify` 
 
 Rescan on every invocation — custom files added after init are discovered automatically.
 
+## Intent Discovery (before the first question)
+
+1. Dispatch an `Explore` agent to read the relevant codebase before asking anything.
+2. When the purpose is unknown, make the first question about intent — what the user intends to use this for.
+3. Write back your understanding in two lists: what the user said, and what you are assuming.
+4. Approval applies only to the artifact presented. An approved idea or design does not approve the spec or plan.
+
+## Bounded Mini-Spec
+
+For a bounded change (classified by `sdd-superpowers:sdd-workflow`), write a one-page mini-spec instead of the full template. Sections: Problem, Acceptance Criteria (Given/When/Then with AC IDs), Contracts, Out of Scope. It requires `Status: Approved` before execution. No spec-challenger pass and no `plan.md`; the next step is `sdd-superpowers:sdd-execute`.
+
 ## Step 1: Scan Existing Specs and Detect Fast-Path
 
 Before anything else:
@@ -90,7 +101,7 @@ AC IDs follow `AC-<story_number>.<criterion_sequence>` (e.g., Story 1 → `AC-1.
 
 After writing, review the spec yourself (do NOT delegate this):
 
-**Structural compliance:** Does the generated `spec.md` contain all required sections from `template.md` in order (Problem Statement → Goals → Non-Goals → Users and Context → User Stories → Functional Requirements → Non-Functional Requirements → Error Scenarios → Open Questions → Out of Scope)? Fix any missing or reordered sections before continuing.
+**Structural compliance:** Does the generated `spec.md` contain all required sections from `template.md` in order (Problem Statement → Goals → Non-Goals → Users and Context → User Stories → Functional Requirements → Design and Contracts → Non-Functional Requirements → Error Scenarios → Open Questions → Out of Scope)? Fix any missing or reordered sections before continuing.
 
 **Coverage check:** Does every user story have acceptance criteria? Does every functional requirement have clear must/must-not statements?
 
@@ -101,6 +112,8 @@ After writing, review the spec yourself (do NOT delegate this):
 **Testability check:** Can each acceptance criterion be verified with a concrete test? If not, rewrite it.
 
 **BDD completeness:** Does every acceptance criterion have all three clauses (Given, When, Then) and an `AC-N.M` ID? If not, rewrite before approval.
+
+**Spec-challenger (architectural specs only):** During self-review, dispatch the `spec-challenger` agent with the spec path. Ask its questions one per message until none would change the spec, recording each answer in the spec. Skip for mini-specs.
 
 Fix issues inline. Do not move on until the spec passes this review.
 
@@ -128,13 +141,7 @@ After branch creation:
 
 > "Specification complete and saved to `docs/specs/NNN-feature-slug/spec.md` on branch `NNN-feature-slug`.
 >
-> **Option A — Review the spec first:**
-> Use `sdd-superpowers:sdd-review` (spec mode) for an independent completeness check before planning.
->
-> **Option B — Plan directly:**
-> Use `sdd-superpowers:sdd-plan` to create the implementation plan from this spec.
->
-> Which would you like?"
+> Next step: `sdd-superpowers:sdd-plan` to create the implementation plan from this spec."
 
 ## Rules
 
@@ -162,3 +169,7 @@ These are spec failures — never appear in a finished spec:
 - "Standard validation" (without specifying the rules)
 - "Similar to existing feature" (name the feature and be explicit)
 - Requirements that cannot be converted to a passing/failing test
+
+## Announcement
+
+Announce at start: "I'm using the sdd-specify skill to create a feature specification."

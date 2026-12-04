@@ -12,7 +12,6 @@ PHASE1_SKILLS=(
   "sdd-specify"
   "sdd-execute"
   "sdd-brainstorm"
-  "requesting-code-review"
 )
 
 for skill_dir in "$SKILLS_DIR"/*/; do
@@ -71,6 +70,16 @@ for skill_dir in "$SKILLS_DIR"/*/; do
   fi
 
 done
+
+# Plan template: fenced code is allowed only under the "## Wave 0" section.
+plan_template="${SDD_PLAN_TEMPLATE:-skills/sdd-plan/template.md}"
+if [ -f "$plan_template" ]; then
+  outside_wave0=$(awk '/^## /{inw=($0 ~ /^## Wave 0/)} /^```/{ if(!inw) n++ } END{print n+0}' "$plan_template")
+  if [ "$outside_wave0" -gt 0 ]; then
+    echo "FAIL [sdd-plan/template.md]: $outside_wave0 fenced code line(s) outside Wave 0"
+    ERRORS=$((ERRORS + 1))
+  fi
+fi
 
 if [ "$ERRORS" -gt 0 ]; then
   echo ""

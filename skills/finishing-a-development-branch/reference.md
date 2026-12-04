@@ -2,6 +2,10 @@
 
 > Complete step-by-step procedure for each integration option. See [SKILL.md](SKILL.md) for the summary.
 
+## Step 0: Check Evidence (features 030+)
+
+Read `docs/specs/NNN-slug/evidence.md`. If it is missing or lacks `**Status:** PASS`, refuse options 1 and 2, name the missing evidence, and stop. The `pre-bash-merge-evidence-gate` hook enforces this for the local `git merge`; remote merges rely on this check.
+
 ## Step 1: Verify Tests
 
 **Before presenting options, verify tests pass:**
@@ -172,3 +176,19 @@ Carry out the choice, then remove the worktree.
 
 **Pairs with:**
 - `sdd-superpowers:using-git` — merge commit message (Step 2.5) and worktree cleanup (Step 5, when in use)
+
+## Common Mistakes
+
+| Mistake | Fix |
+|---------|-----|
+| Proceeding with failing tests | Always verify tests before offering options |
+| Open-ended question instead of the 3 options | Present exactly the 3 options above, verbatim |
+| Cleaning up worktree for Option 2 or 3 | Only clean up for Option 1 (and confirmed discards), and only if a worktree was used |
+| Offering to discard because the feature "seems done" | The menu is complete as written; discard happens only when your human partner asks for it in so many words |
+| Deleting work without confirmation | Require typed "discard" for the discard flow |
+| Force-pushing without explicit request | Never force push unless user explicitly asked |
+| `git worktree remove --force` on refusal | The refusal means untracked files exist only there — show your human partner and ask, never force |
+
+## Announcement
+
+Announce at start: "I'm using the finishing-a-development-branch skill to complete this work."

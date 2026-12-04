@@ -10,3 +10,5 @@ metadata:
 **Why:** `ExitWorktree` restores the session's working directory and can delete the branch/worktree (`action: "remove"`). Doing this automatically right after opening a PR removes the user's ability to keep working in that workspace, inspect it, or decide when they're actually done — even though the pushed branch on origin is safe either way. The tool's own safety guidance is more specific than the general-purpose skill step and should win.
 
 **How to apply:** When `finishing-a-development-branch` (or any skill) calls for worktree cleanup and the current worktree was created via `EnterWorktree`, skip the cleanup step and instead report that the worktree is preserved and can be exited on request. Only call `ExitWorktree` when the user explicitly asks to exit, leave, or clean up the worktree.
+
+**Feature 030 update:** this still holds for the session's own worktree. The per-task agent worktrees introduced by feature 030 are controller-managed, so the controller creates, integrates, and removes them as part of `sdd-execute`; that cleanup is not the proactive `ExitWorktree` call this rule forbids.

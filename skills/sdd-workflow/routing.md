@@ -22,6 +22,18 @@ Before evaluating any routing or skill invocation, check whether this project is
 
 ---
 
+## Classification (runs before the first question)
+
+State one classification and invite the user to override it: spike, bounded, or architectural.
+
+- **spike** — a question to answer. Deliver an answer or recommendation; make no committed changes. If the spike accumulates code the user wants to keep, upgrade the path; do not commit spike code as-is.
+- **bounded** — small, clear, contained. Approved one-page mini-spec (`sdd-superpowers:sdd-specify`) → Native execution (`sdd-superpowers:sdd-execute`) → final review (`sdd-superpowers:sdd-review`) → evidence → merge gate. No spec-challenger, no `plan.md`.
+- **architectural** — cross-cutting, hard to reverse, or multi-subsystem. Full pipeline: brainstorm/specify (with spec-challenger) → plan → execute → review → merge gate.
+- **Ambiguous** — take the heavier path.
+- **Upgrade, never downgrade** — announce any mid-task upgrade (spike → bounded → architectural); a path is never downgraded.
+
+---
+
 ## Instruction Priority
 
 1. **User's explicit instructions** (CLAUDE.md, direct requests) — highest priority
@@ -39,13 +51,12 @@ Before evaluating any routing or skill invocation, check whether this project is
 | Spec exists, need an implementation plan | `sdd-superpowers:sdd-plan` |
 | Plan approved, ready to implement | `sdd-superpowers:sdd-execute` |
 | User describes a change or addition to an approved spec | `sdd-superpowers:sdd-spec-update` |
-| Checking spec completeness before planning | `sdd-superpowers:sdd-review` |
+| Checking spec completeness before planning | `sdd-superpowers:sdd-specify` self-review (and `spec-challenger` for architectural specs) |
 | Checking implementation matches spec after coding | `sdd-superpowers:sdd-review` |
 | A task fails or behavior is unexpected | `sdd-superpowers:systematic-debugging` |
 | About to claim a feature is complete | `sdd-superpowers:verification-before-completion` |
 | Implementation complete, deciding how to merge | `sdd-superpowers:finishing-a-development-branch` |
 | Implementing fixes after a code review flagged issues | `sdd-superpowers:receiving-code-review` |
-| Dispatching 2+ independent tasks concurrently | `sdd-superpowers:dispatching-parallel-agents` |
 | Executing tasks in current session with subagents | `sdd-superpowers:subagent-driven-development` |
 | Each implementer subagent (dispatched from subagent-driven-development) | `sdd-superpowers:test-driven-development` |
 | Ending a session | `sdd-superpowers:session-wrap` |
@@ -104,7 +115,7 @@ The following tables map exact user phrases and agent-action signals to bundled 
 
 | If the user says… | Invoke |
 |-------------------|--------|
-| "review this", "can you review", "take a look", "LGTM?", "what do you think of this code" | `sdd-superpowers:requesting-code-review` |
+| "review this", "can you review", "take a look", "LGTM?", "what do you think of this code" | `sdd-superpowers:sdd-review` |
 | Pastes review feedback, "the reviewer said", "based on this feedback", "fixing review comments" | `sdd-superpowers:receiving-code-review` |
 | "it's not working", "getting an error", "this fails", "weird behavior", "why is X happening" | `sdd-superpowers:systematic-debugging` |
 
@@ -114,7 +125,6 @@ The following tables map exact user phrases and agent-action signals to bundled 
 |-------------------|--------|
 | Writes any implementation code (new function, class, fix, modification) | `sdd-superpowers:test-driven-development` |
 | Proposes or applies any fix for a failure or unexpected behavior | `sdd-superpowers:systematic-debugging` |
-| Completes a phase within `sdd-superpowers:sdd-execute` and is about to start the next | `sdd-superpowers:requesting-code-review` |
 | Implements any change from review feedback | `sdd-superpowers:receiving-code-review` |
 
 ---
@@ -144,24 +154,19 @@ The following tables map exact user phrases and agent-action signals to bundled 
 - Do NOT proceed with plan/tasks/code changes until `sdd-spec-update` has classified the bump and the user has confirmed scope
 
 **`sdd-superpowers:sdd-review` is mandatory when:**
-- Spec is about to be handed to planning (spec review mode)
-- All tasks in `tasks.md` are complete — REQUIRED before `finishing-a-development-branch` (implementation review mode)
-
-**`sdd-superpowers:requesting-code-review` is mandatory when:**
-- The user says "review this" / "can you review" — not called by `sdd-superpowers:sdd-execute`'s internal flow
+- Implementation is complete — REQUIRED before `finishing-a-development-branch`
+- The user says "review this" / "can you review" (ad hoc code-review request)
 
 **`sdd-superpowers:receiving-code-review` is mandatory when:**
-- `sdd-superpowers:sdd-review` (Mode B) returns issues during `sdd-superpowers:sdd-execute`'s follow-up loop, or `sdd-superpowers:requesting-code-review` returns issues in an ad hoc review
+- `sdd-superpowers:sdd-review` returns issues, or the user pastes review feedback
 
-**`sdd-superpowers:dispatching-parallel-agents` is mandatory when:**
-- Dispatching a parallel task group in `sdd-superpowers:sdd-execute` (2+ independent tasks concurrently)
 
 **`sdd-superpowers:subagent-driven-development` is mandatory when:**
-- Executing tasks in the current session using subagents (not dispatching to parallel agents, but running sequentially or semi-sequentially in session)
+- Executing tasks in the current session using subagents (sequential in-session dispatch; Parallel-mode wave dispatch is owned by `sdd-superpowers:sdd-execute`)
 
 **`sdd-superpowers:test-driven-development` is mandatory when:**
 - An implementer subagent begins work on any task — invoked by the subagent, not the controller
-- This skill is NOT invoked by `sdd-execute` or `subagent-driven-development` directly; it is the responsibility of each implementer subagent
+- Not invoked by the `sdd-execute` controller in Parallel mode or by `subagent-driven-development` directly; each implementer subagent owns it. Exception: in Native mode the session itself follows it
 
 ---
 

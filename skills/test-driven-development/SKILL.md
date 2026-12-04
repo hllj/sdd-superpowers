@@ -405,7 +405,7 @@ This skill is invoked by every **implementer subagent** dispatched from `sdd-sup
 - (Mandate injected by `sdd-superpowers:sdd-execute` into the subagent prompt via Step 3a)
 
 **What the work unit provides:**
-The subagent prompt includes `spec.md` and the work unit text (from `tasks.md` in task-driven mode, or from the relevant `plan.md` section in plan-driven mode). Use these as the source of truth for what behaviors to test. A test that passes but doesn't cover a spec requirement is a gap — not a success.
+The subagent prompt includes `spec.md` and the work unit text (from the relevant `plan.md` task block). Use these as the source of truth for what behaviors to test. A test that passes but doesn't cover a spec requirement is a gap — not a success.
 
 **Prose/skill file adaptation:**
 When the work unit is a prose or Markdown edit (skill files, config, documentation), TDD adapts to verification assertions: (1) grep/check confirms old text exists before editing (RED), (2) apply the edit, (3) grep/check confirms new text is present (GREEN). This is not an exemption — it is TDD applied to non-executable artifacts.
