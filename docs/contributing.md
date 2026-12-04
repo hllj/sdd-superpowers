@@ -16,68 +16,65 @@ Key principles:
 
 ## Skills
 
+13 skills, each with `## Steps` (numbered), `## Gates` (one line per rule) and `## References` (one line per file, saying when to read it). Limits: SKILL.md at most 250 words, the 3 discipline skills at most 300, each `references/*.md` at most 800; `templates/` is exempt. `sdd lint skills` enforces this.
+
 | Skill | When to Use |
 |-------|-------------|
-| `sdd-workflow` | Start of any conversation — establishes mandatory skill invocation |
-| `sdd-brainstorm` | Idea is fuzzy/exploratory, or a technical decision needs investigating → dialogue + 2-3 approaches + prd.md + docs/adr/ |
-| `sdd-specify` | Idea is clear, or prd.md exists → structured specification (spec.md) |
-| `sdd-plan` | Spec exists → contract-level plan organised in waves, with Review Focus |
-| `sdd-execute` | Plan approved → parallel worktree waves of sonnet implementer agents, or Native mode |
-| `sdd-spec-update` | Change or addition to an approved spec → classify impact (PATCH/MINOR/MAJOR), version spec, propagate downstream |
-| `sdd-review` | Spec completeness check (pre-plan) or single opus implementation review writing evidence.md |
+| `sdd-workflow` | Start of any conversation: classify work, resume from `progress.md` |
+| `sdd-init` | New project: mission charter and steering scaffold |
+| `sdd-integrations` | Wiring custom skills into SDD phases |
+| `sdd-brainstorm` | Fuzzy idea: dialogue, approaches, prd.md, ADRs |
+| `sdd-specify` | Clear idea: spec.md; also mid-flight spec changes |
+| `sdd-plan` | Approved spec: contract-level plan in waves |
+| `sdd-execute` | Plan exists: parallel implementers in worktrees, or native |
+| `sdd-review` | Single opus review writing evidence.md; handles review feedback |
+| `finishing-a-development-branch` | Evidence PASS: merge, PR, keep or discard |
+| `session-wrap` | End of session: memory, lessons, handoff |
+| `test-driven-development` | Every implementation task |
+| `systematic-debugging` | Bug or unexpected behavior |
+| `verification-before-completion` | Before any completion claim |
 
 ## Workflow
 
 ```
-Idea (fuzzy)                    Idea (clear)
- │                               │
- ▼                               │
-sdd-brainstorm ──────────────────┤
- │  dialogue + 2-3 approaches    │
- │  prd.md + docs/adr/*.md       │
- │  + spec-review                │
- │                               │
- └───────────────────────────────┘
-                                 │
-                                 ▼
-sdd-specify ──────────────────► docs/specs/NNN-feature/spec.md
- │  (fast-path if prd.md          + feature branch created
- │   already exists)
- │
- ├─(optional pre-plan check)───►
- │                              sdd-review (spec mode)
- │ ◄────────────────────────────┘
+Idea ──► sdd-brainstorm (if fuzzy) ──► sdd-specify ──► spec.md (user approves)
  │
  ▼
-sdd-plan ─────────────────────► docs/specs/NNN-feature/plan.md
-                                 (contract-level, waves)
+sdd-plan ──► plan.md (waves) ──► sdd-execute ──► implementers in worktrees
  │
  ▼
-sdd-execute ──────────────────► Parallel waves of sonnet implementers
- │    ▲                          in worktrees (or Native mode)
- │    │ (mid-flight change)      progress.md records rulings
- │  sdd-spec-update ────────────────► classify PATCH/MINOR/MAJOR
- │    │                          version spec, propagate downstream
- │    └── resume execution
- │
- ▼
-sdd-review (impl mode) ───────► Single opus review → evidence.md
- │
- ▼
-finishing-a-development-branch ──► merge / PR / keep / discard
+sdd-review ──► evidence.md (user signs off) ──► finishing-a-development-branch ──► merge or PR
 ```
 
-## Bundled Skills (cloned from Superpowers)
+## The `sdd` tool
 
-| Situation | Skill |
-|-----------|-------|
-| Task fails or behavior unexpected | `systematic-debugging` |
-| About to claim anything is complete | `verification-before-completion` |
-| All tasks done, tests passing | `finishing-a-development-branch` |
-| Any git operation in an SDD project (branches, commits, convention) | `using-git` |
-| Any implementation task (every task) | `test-driven-development` |
-| Implementing fixes after review feedback | `receiving-code-review` |
-| Executing tasks in current session with subagents | `subagent-driven-development` |
+`bin/sdd` is an agent-facing tool: skills call it as a step, and the agent reports results in plain language. Users never type it. Claude Code 2.1.91 or later puts a plugin's `bin/` on PATH. In this repository run it as `bin/sdd`, because the installed plugin cache may be an older version.
+
+Exit codes: 0 success or informational skip, 1 a check failed or a precondition is unmet, 2 usage error. Every failure prints a one-line reason to stderr. `sdd status` and `sdd steering` exit 0 in every non-usage case.
+
+| Subcommand | What it does |
+|------------|--------------|
+| `sdd status` | Reports the active spec, phase and next step from `progress.md` |
+| `sdd new` | Creates the next numbered spec directory and feature branch |
+| `sdd progress add` | Appends a validated line to `progress.md` |
+| `sdd brief` | Writes the implementer brief for a plan task under `.sdd/` |
+| `sdd review-package` | Builds the reviewer's diff package (replaces `scripts/review-package.sh`) |
+| `sdd evidence-check` | Checks `evidence.md` reads `**Status:** PASS`, optionally at a ref |
+| `sdd steering` | Prints the steering files whose `loaded-by` names the skill |
+| `sdd lint` | Lints skills, a plan, memory files or a progress log (`skills`, `plan`, `memory`, `progress`) |
+
+Shared logic lives in `scripts/lib/`; `bin/sdd` only sources it and dispatches. Per-task briefs and reports are working files under `.sdd/`, which is gitignored.
+
+## Tests
+
+```bash
+bash tests/hooks/run_all.sh   # tests/hooks/, tests/cli/ and tests/test_structure.sh
+bin/sdd lint skills
+```
+
+- `tests/hooks/` has one `test_<hook>.sh` per hook script, with fixtures in `tests/hooks/fixtures/`.
+- `tests/cli/` has one `test_sdd_<subcommand>.sh` per subcommand, with fixtures in `tests/cli/fixtures/`.
+- `tests/test_structure.sh` checks the skill set, shapes, manifests, changelog and docs.
 
 ## Directory Structure
 
@@ -101,31 +98,21 @@ agents/
   implementer.md       # sonnet
   spec-challenger.md   # opus
   code-reviewer.md     # opus
-skills/
-  sdd-workflow/
-  sdd-brainstorm/
-  sdd-specify/
-  sdd-plan/
-  sdd-execute/
-  sdd-spec-update/
-  sdd-review/
-  systematic-debugging/
-  verification-before-completion/
-  finishing-a-development-branch/
+skills/                # 13 skills, each SKILL.md plus references/ and templates/
+bin/
+  sdd                  # agent-facing CLI dispatcher
+scripts/
+  lib/                 # shared logic sourced by bin/sdd and the hooks
+  hooks/               # hook entry points
+tests/
+  hooks/  cli/         # hook tests and CLI behaviour tests
+  test_structure.sh
+.claude/skills/        # repo-local skills, not shipped
 ```
 
 ## Quick Start (for plugin contributors)
 
-```
-# Fuzzy idea path:
-1. "Use sdd-brainstorm to explore: [your idea]"
-2. Answer questions, pick from 2-3 approaches, approve the PRD and any ADRs
-3. sdd-brainstorm automatically invokes sdd-specify (fast-path)
-
-# Clear idea path:
-1. "Use sdd-specify to create a spec for: [your idea]"
-2. Answer clarifying questions, approve the spec
-3. "Use sdd-plan to plan this feature"
-4. "Use sdd-execute to implement it"
-5. "Use sdd-review to validate the implementation"
-```
+1. Describe the change in chat; `sdd-workflow` routes it.
+2. Answer questions and approve the spec.
+3. The agent plans, builds and reviews, then asks you to sign off on `evidence.md`.
+4. Choose merge or PR.

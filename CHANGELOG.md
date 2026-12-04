@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.0.0] - 2026-12-05
+
+### BREAKING
+
+- **Removed or merged five skills.** `subagent-driven-development` and the worktree and commit parts of `using-git` are now in `sdd-execute`; merge and cleanup are in `finishing-a-development-branch`; `receiving-code-review` is now in `sdd-review`; `sdd-spec-update` is now in `sdd-specify`; `writing-skills` moved to a repo-local skill under `.claude/skills/` and is no longer shipped.
+- **`scripts/review-package.sh` is replaced by `sdd review-package`**, a subcommand of the new `bin/sdd` tool. Shared hook logic moved from `scripts/hooks/lib/` to `scripts/lib/`.
+- **`sdd-init` no longer writes `.claude/settings.json`.**
+- **Removed the visual companion server.** `sdd-brainstorm` now shows mockups inline in chat.
+- **Plan approval and the execution-mode question are gone.** After spec approval the user stops only at evidence sign-off and the merge or PR choice (plus four stop conditions and a MAJOR spec change).
+- **`SubagentStart` fires only** for `implementer`, `spec-challenger` and `code-reviewer`.
+- **Requires Claude Code 2.1.91 or later**, which puts the plugin `bin/` directory on PATH.
+
+### Added
+
+- **`bin/sdd`** with 8 agent-facing subcommands: `status`, `new`, `progress add`, `brief`, `review-package`, `evidence-check`, `steering`, `lint`.
+- **`tests/cli/`** behaviour tests for each subcommand, and `tests/test_structure.sh` structure checks.
+
+### Changed
+
+- **Every skill** now follows the Steps / Gates / References shape with word limits, enforced by `sdd lint skills`.
+- Skills are 13 in total; the README usage section is a chat-flow walkthrough.
+
 ## [5.0.0] - 2026-12-04
 
 ### BREAKING
