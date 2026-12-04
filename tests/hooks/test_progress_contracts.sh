@@ -334,4 +334,16 @@ assert_eq "$([[ -n "$SW_WORDS" && "$SW_WORDS" -le 500 ]] && echo ok || echo "wor
   "session-wrap SKILL.md is at most 500 words"
 has skills/session-wrap/reference.md '.' "session-wrap reference.md exists and is not empty"
 
+# ===== Review fix pass =====
+# I1: resume reachable from SKILL.md before classification
+WF_RESUME=$(grep -n 'Resume from progress' "${ROOT}/skills/sdd-workflow/SKILL.md" 2>/dev/null | head -1 | cut -d: -f1)
+WF_CLASSIFY=$(grep -n '^## Classify First' "${ROOT}/skills/sdd-workflow/SKILL.md" 2>/dev/null | head -1 | cut -d: -f1)
+assert_eq "$([[ -n "$WF_RESUME" && -n "$WF_CLASSIFY" && "$WF_RESUME" -ge "$WF_CLASSIFY" ]] && echo ok || echo "resume=${WF_RESUME:-none} classify=${WF_CLASSIFY:-none}")" "ok" \
+  "I1: sdd-workflow SKILL.md names 'Resume from progress' at or after the Classify First heading"
+WF_RESUME_LINE=$(grep -n 'Resume from progress' "${ROOT}/skills/sdd-workflow/SKILL.md" 2>/dev/null | head -1)
+text_has "$WF_RESUME_LINE" 'routing\.md' "I1: resume line references routing.md"
+text_has "$WF_RESUME_LINE" 'instead of classifying|before classif' "I1: resume line overrides classification"
+WF_W=$(wc -w < "${ROOT}/skills/sdd-workflow/SKILL.md" | tr -d ' ')
+assert_eq "$([[ "$WF_W" -le 500 ]] && echo ok || echo "words=${WF_W}")" "ok" "I1: sdd-workflow SKILL.md at most 500 words"
+
 summarize

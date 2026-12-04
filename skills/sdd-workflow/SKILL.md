@@ -15,12 +15,12 @@ If there is even a 1% chance an SDD skill applies, you MUST invoke it BEFORE any
 
 ## Overview
 
-Entry point for SDD. Classify, then route. Details and resume-from-progress: [routing.md](routing.md).
+Entry point for SDD. Classify, then route. Details: [routing.md](routing.md).
 
 <examples>
 <example>
 <context>User opens a conversation in a repository that has no CLAUDE.md and no docs/specs/ directory.</context>
-<correct>Not an SDD project. Announce that sdd-workflow does not apply and proceed with default Claude Code behaviour.</correct>
+<correct>Not an SDD project. Announce sdd-workflow does not apply; proceed with default behaviour.</correct>
 <incorrect>Invoke sdd-workflow and route to SDD skills anyway.</incorrect>
 </example>
 <example>
@@ -36,7 +36,7 @@ Every SDD conversation, from the start.
 
 ## Classify First
 
-Before the first question, state one classification and invite override: spike, bounded, or architectural.
+If the active spec's `progress.md` last `Phase:` line is not `finish — complete`, follow "Resume from progress" in `routing.md` instead of classifying. Otherwise, before the first question, state one classification and invite override: spike, bounded, or architectural.
 
 | Path | Meaning | Flow |
 |------|---------|------|
@@ -73,10 +73,10 @@ If a completed skill's result carries `additionalContext` naming a registered cu
 ## Constraints
 
 - Does NOT apply to repositories without CLAUDE.md and docs/specs/
-- Does NOT replace the user's explicit instructions — the user decides what to build
+- Does NOT replace the user's explicit instructions
 
 ## Error Handling
 
-- **Non-SDD repository detected**: Announce this skill does not apply; proceed with default behaviour.
-- **Multiple skills seem applicable**: Invoke the highest-priority one per Quick Reference.
-- **User requests gate bypass**: Name the specific gate; redirect to the SDD skill for the correct path forward.
+- **Non-SDD repository**: Announce this skill does not apply; proceed by default.
+- **Several skills apply**: Invoke the highest-priority one per Quick Reference.
+- **User requests gate bypass**: Name the gate; redirect to the correct SDD skill.
