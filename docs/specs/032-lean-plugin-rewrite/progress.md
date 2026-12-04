@@ -79,3 +79,5 @@ Finding: a plain bug report does not reach systematic-debugging; fixes landed wi
 Finding: implementers follow RED then GREEN without loading test-driven-development — deferred
 Finding: spec-challenger open questions are asked one at a time; 7 in the C2 run — deferred
 Ruling: spec MINOR v1.1.0: report path relative to the implementer's working root — worktree-isolated agents cannot write the main checkout's .sdd/ — cost if wrong: controller reads reports from two roots (worktree vs in place)
+Ruling: user re-approved the Rulings (15) and Deferred Minors (15) lists after the coverage runs and second fix pass; evidence.md set to PASS — explicit approval in chat — cost if wrong: none
+Phase: review — complete — 2026-12-05 — evidence PASS

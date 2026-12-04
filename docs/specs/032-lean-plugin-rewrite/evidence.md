@@ -1,6 +1,6 @@
 # Evidence: Lean Plugin Rewrite (v6.0.0)
 
-**Status:** FAIL
+**Status:** PASS
 
 Evidence SHA: `4944f91` (feature commits, the fix pass, and the second fix pass for the coverage-run findings). Earlier rows below were verified at `4a2aec4`. Suite: `bash tests/hooks/run_all.sh` → `=== TOTAL: 21 files passed, 0 files failed ===`. `bin/sdd lint skills` clean. `jq .` passes on `hooks/hooks.json`, `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. shellcheck is not installed.
 
@@ -89,4 +89,4 @@ Full AC → test matrix: the final review report (code-reviewer, package `0e172a
 - Approved by: the user, in chat
 - Date: 2026-12-05
 - Lists approved: Rulings (13), Deferred Minors (12; re-approved after the end-to-end runs)
-- Pending: re-approval of Rulings (15) and Deferred Minors (15) after the coverage runs and second fix pass
+- Re-approved: Rulings (15) and Deferred Minors (15), after the coverage runs and second fix pass
