@@ -79,4 +79,17 @@ spec_dir_for_source() {
   return 0
 }
 
-active_spec_strict() { return 0; }
+active_spec_strict() {
+  local cwd="${1:-${CWD:-$PWD}}"
+  local branch spec_num d
+  branch=$(git -C "${cwd}" symbolic-ref -q --short HEAD 2>/dev/null || true)
+  spec_num="${branch%%[^0-9]*}"
+  [[ -n "${spec_num}" ]] || return 0
+  for d in "${cwd}/docs/specs/${spec_num}-"*/; do
+    if [[ -d "${d}" ]]; then
+      echo "${d%/}"
+      return 0
+    fi
+  done
+  return 0
+}
