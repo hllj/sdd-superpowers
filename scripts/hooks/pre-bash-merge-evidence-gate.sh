@@ -22,7 +22,7 @@ check_head() {
   spec_name="${spec_dir##*/}"
   n="${spec_name%%-*}"; n="${n#"${n%%[!0]*}"}"; n="${n:-0}"
   (( ${#n} > 2 || 10#${n} >= 30 )) || return 0
-  evidence_status "${repo}" "${spec_dir}" "${head}" >/dev/null && return 0
+  evidence_status "${repo}" "${spec_dir}" "${head}" >/dev/null 2>&1 && return 0
   deny "SDD Gate: docs/specs/${spec_name}/evidence.md on ${head} is missing or its Status is not PASS. Run sdd-review (which writes evidence.md) and get **Status:** PASS committed on the feature branch before merging; see finishing-a-development-branch."
 }
 check_segment() {

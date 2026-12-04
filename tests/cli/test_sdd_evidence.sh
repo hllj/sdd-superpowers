@@ -11,29 +11,35 @@ new_repo
 SDD_CWD="${REPO}"
 mkdir -p "${REPO}/${SPEC_REL}"
 EV="${REPO}/${SPEC_REL}/evidence.md"
-# reason: the reason may be printed on stdout or stderr
-reason() { printf '%s\n%s' "${OUT}" "${ERR}"; }
+# The failure reason goes to stderr; stdout stays empty (the merge-gate hook and callers read the exit code only).
+reason() { printf '%s' "${ERR}"; }
+assert_quiet_stdout() { assert_eq "${OUT}" "" "$1: stdout empty"; }
 
 # --- working copy
 printf '# Evidence\n\n**Status:** PASS\n' > "${EV}"
 run_sdd evidence-check "${SPEC_REL}"
 assert_eq "${CODE}" "0" "PASS exits 0"
+assert_quiet_stdout "PASS exits 0"
+assert_eq "${ERR}" "" "PASS exits 0: stderr empty"
 run_sdd evidence-check "${REPO}/${SPEC_REL}"
 assert_eq "${CODE}" "0" "PASS exits 0 for an absolute spec dir"
 
 rm -f "${EV}"
 run_sdd evidence-check "${SPEC_REL}"
 assert_eq "${CODE}" "1" "missing → no evidence.md: exit 1"
+assert_quiet_stdout "missing → no evidence.md: exit 1"
 assert_has "$(reason)" "no evidence.md" "missing → no evidence.md"
 
 printf '# Evidence\n\n**Status:** FAIL\n' > "${EV}"
 run_sdd evidence-check "${SPEC_REL}"
 assert_eq "${CODE}" "1" "FAIL → Status FAIL: exit 1"
+assert_quiet_stdout "FAIL → Status FAIL: exit 1"
 assert_has "$(reason)" "Status FAIL" "FAIL → Status FAIL"
 
 printf '# Evidence\n\nNo status here.\n' > "${EV}"
 run_sdd evidence-check "${SPEC_REL}"
 assert_eq "${CODE}" "1" "no status line → no Status line: exit 1"
+assert_quiet_stdout "no status line → no Status line: exit 1"
 assert_has "$(reason)" "no Status line" "no status line → no Status line"
 
 for body in 'status: pass' '**Status:** PASS (pending)' 'see **Status:** PASS later' '**Status:**  PASS'; do
@@ -61,6 +67,7 @@ assert_eq "${CODE}" "0" "--ref accepts an older commit"
 g rm -q -f "${SPEC_REL}/evidence.md"; g commit -q -m "drop evidence"
 run_sdd evidence-check "${SPEC_REL}" --ref HEAD
 assert_eq "${CODE}" "1" "--ref with no evidence.md in the tree: exit 1"
+assert_quiet_stdout "--ref with no evidence.md in the tree: exit 1"
 assert_has "$(reason)" "no evidence.md" "--ref with no evidence.md in the tree: no evidence.md"
 
 # --- usage errors exit 2
