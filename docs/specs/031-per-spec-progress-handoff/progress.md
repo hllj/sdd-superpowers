@@ -45,3 +45,5 @@ Fix: branches — tests for 5 uncovered lib branches plus AC-6.3/6.4 and the vac
 Ruling: correct the off-grammar review Finding line (extra separators) in place — a permanently failing dogfood check is worse than one in-place edit of a controller line — cost if wrong: append-only violated a second time; recorded here
 Finding: hand-written progress lines broke the grammar twice in this feature; a writer-side validator (or a PostToolUse check on progress.md) would catch it at write time — noted
 Phase: review — complete — 2026-12-04 — evidence FAIL
+Ruling: user approved the Rulings and Deferred Minors lists; evidence.md set to PASS — explicit approval in session — cost if wrong: none
+Phase: review — complete — 2026-12-04 — evidence PASS

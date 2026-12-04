@@ -1,6 +1,6 @@
 # Evidence: Per-Spec Progress Log and Session Handoff
 
-**Status:** FAIL
+**Status:** PASS
 
 Fresh run at `ca49c77` (controller, after the fix pass): `bash tests/hooks/run_all.sh` → `=== TOTAL: 15 files passed, 0 files failed ===`; `bash tests/016-verify-skill-structure.sh` → `All 17 skills pass structural validation.`; `jq .` on hooks.json, plugin.json, marketplace.json → OK.
 
@@ -94,6 +94,6 @@ Fresh run at `ca49c77` (controller, after the fix pass): `bash tests/hooks/run_a
 
 ## User Approval
 
-- Approved by: pending
-- Date: pending
-- Lists approved: pending
+- Approved by: user (hop-bui-renesas), in session
+- Date: 2026-12-04
+- Lists approved: Rulings, Deferred Minors
