@@ -1,12 +1,14 @@
 # Evidence: Lean Parallel Evidence Pipeline (030)
 
-**Status:** FAIL
+**Status:** PASS
 
-Reasons: AC-1.7 not met (2951 words vs target <2000); user approval of Rulings and Deferred Minors pending; 11 uncovered changed branches with only PROPOSED Rulings.
+PASS rule met (spec FR-7, `coverage-format: unsupported`): every enumerated changed branch resolved — 76 covered by tests, 10 by user-approved rulings; every AC met (AC-1.7 under spec v1.0.1); user approved the Rulings and Deferred Minors lists on 2026-12-04.
 
 ## Fresh Run
 
-HEAD: `fa383938f2786fc31350648acf1f311df2c736c2` (branch 030-lean-parallel-evidence-pipeline). Run in this review pass, after the fix pass (I1-I10, C1, C2).
+HEAD: `fa383938f2786fc31350648acf1f311df2c736c2` for the AC rows below (after the fix pass C1, C2, I1–I10).
+
+Refresh by the controller at HEAD `d466e2e` (after spec v1.0.1 and the branch #73 test): `bash tests/hooks/run_all.sh` → `=== TOTAL: 13 files passed, 0 files failed ===` (test_review_package.sh 27/27); `bash tests/016-verify-skill-structure.sh` → `All 17 skills pass structural validation.`
 
 | Command | Output excerpt |
 |---------|----------------|
@@ -32,7 +34,7 @@ Legend: PC = `bash tests/hooks/test_pipeline_contracts.sh`; GT = `bash tests/hoo
 | AC-1.4 | prose-only: `skills/sdd-plan/SKILL.md:58` | n/a (no test) | Review Focus entries each pinned by a named test case | `fa38393` |
 | AC-1.5 | `tests/hooks/test_pipeline_contracts.sh:27-28` | PC | `PASS: AC-1.5: handoff offers Parallel` / `Native` | `fa38393` |
 | AC-1.6 | `tests/hooks/test_pipeline_contracts.sh:30`, `tests/hooks/test_skill_structure_016.sh:13-14` | PC, S16 | `PASS: 016: fence outside Wave 0 fails the lint` | `fa38393` |
-| AC-1.7 | measurement in `ledger.md` (AC-1.7 line) | manual re-plan of spec 028 | 2951 words vs target <2000 (old 6273, -53%): **NOT MET** ✗ (escalated to user) | `fa38393` |
+| AC-1.7 | measurement in `ledger.md` (AC-1.7 line); spec v1.0.1 | manual re-plan of spec 028 → `wc -w` | 2951 words vs original 6273 = 47% ≤ 50% target: **MET** ✓ | `1074e18` |
 | AC-2.1 | `tests/hooks/test_pipeline_contracts.sh:35-36`; `skills/sdd-execute/reference.md:59` | PC | `PASS: AC-2.1: file-set disjointness check` / `earlier-wave interface check` | `fa38393` |
 | AC-2.2 | prose-only: `skills/sdd-execute/reference.md:60` | n/a (no test) | failing check runs tasks sequentially + Ruling line | `fa38393` |
 | AC-2.3 | `tests/hooks/test_pipeline_contracts.sh:34` | PC | `PASS: AC-2.3: worktree isolation per task` | `fa38393` |
@@ -110,7 +112,7 @@ Legend: PC = `bash tests/hooks/test_pipeline_contracts.sh`; GT = `bash tests/hoo
 - Coverage command: none; `coverage-format: unsupported` (steering `test-strategy.md`, Bash, no branch-coverage tool)
 - Threshold: not applicable; all enumerated branches must be resolved (test or Ruling)
 - Method: branches enumerated by hand over the diff `52d0801..HEAD` for every changed Bash file: the merge gate, the changed/added function in `detect-active-spec.sh` (`spec_dir_for_source`), `review-package.sh`, and the new check plus `SDD_PLAN_TEMPLATE` override in `tests/016-verify-skill-structure.sh`. Covering test = the case that drives the branch, verified by reading the test file.
-- Result: **86 branches, 75 covered, 11 uncovered**
+- Result: **86 branches, 76 covered by tests, 10 resolved by user-approved rulings, 0 unresolved**
 
 | # | Branch (file:line) | Description | Covering test (file:line) |
 |---|--------------------|-------------|---------------------------|
@@ -201,25 +203,25 @@ Legend: PC = `bash tests/hooks/test_pipeline_contracts.sh`; GT = `bash tests/hoo
 | 85 | `tests/016-verify-skill-structure.sh:77` | awk: fence outside Wave 0 counted | `tests/hooks/test_skill_structure_016.sh:13` |
 | 86 | `tests/016-verify-skill-structure.sh:77` | awk: fence inside Wave 0 not counted | `tests/hooks/test_skill_structure_016.sh:21` |
 
-Totals: gate 46 branches (43 covered, 3 uncovered); `spec_dir_for_source` 10 (6 covered, 4 uncovered); `review-package.sh` 23 (19 covered, 4 uncovered); `tests/016` check 7 (7 covered, 0 uncovered). Overall 86 / 75 / 11.
+Totals: gate 46 branches (43 covered, 3 uncovered); `spec_dir_for_source` 10 (6 covered, 4 uncovered); `review-package.sh` 23 (19 covered, 4 uncovered); `tests/016` check 7 (7 covered, 0 uncovered). Overall 86 branches / 76 covered / 10 ruled (branch #73 gained a test at `tests/hooks/test_review_package.sh:94-95`, commit `d466e2e`).
 
 ## Uncovered Branches
 
-All PROPOSED. The controller and user decide; none is a Ruling yet.
+Branch #73 is now covered by a test (`tests/hooks/test_review_package.sh:94-95`, RED with the awk stop broken, GREEN restored — commit `d466e2e`). The other 10 rulings were approved by the user on 2026-12-04 and are copied into ## Rulings.
 
 | Branch (file:line) | Test or Ruling |
 |--------------------|----------------|
-| #12 `scripts/hooks/pre-bash-merge-evidence-gate.sh:51` | PROPOSED `Ruling: the `<` operand shares the separator arm already tested for `;|&()`; no `<` case written — worst case an input-redirect token is not dropped, which cannot hide a merge head` |
-| #19 `scripts/hooks/pre-bash-merge-evidence-gate.sh:73` | PROPOSED `Ruling: a `000-*` spec number is below 30 and would be allowed anyway; no `000-` fixture — a bad default could mis-gate spec 000 only` |
-| #29 `scripts/hooks/pre-bash-merge-evidence-gate.sh:98` | PROPOSED `Ruling: relative `-C` joins to CWD, untested — a wrong join makes spec lookup fail and the merge is allowed (fail-open on an odd form)` |
-| #47 `scripts/hooks/lib/detect-active-spec.sh:57` | PROPOSED `Ruling: cwd default is a convenience never used by the gate (always passes cwd) — none if wrong today` |
-| #48 `scripts/hooks/lib/detect-active-spec.sh:63` | PROPOSED `Ruling: gate only calls it with non-empty heads (AC at gate :123) — an empty ref would return empty (allow)` |
-| #52 `scripts/hooks/lib/detect-active-spec.sh:68` | PROPOSED `Ruling: unreachable defensive check after a successful `rev-parse --verify` — none` |
-| #56 `scripts/hooks/lib/detect-active-spec.sh:75` | PROPOSED `Ruling: defensive `|| true`; non-git dirs exit earlier at rev-parse — none` |
-| #58 `scripts/review-package.sh:14` | PROPOSED `Ruling: more than 4 args is the same usage exit as fewer than 3 — wrong arg count produces a usage error either way` |
-| #66 `scripts/review-package.sh:50` | PROPOSED `Ruling: `realpath -m` does not fail on missing paths — if it did, the ledger would appear in the diff (noise only)` |
-| #73 `scripts/review-package.sh:76` | PROPOSED `Ruling: real plans end with task waves after Review Focus, so the awk stop is exercised in practice but not in a test — if wrong, the Review Focus section would include the entire rest of the plan (reviewer noise, not a gate failure)` |
-| #79 `scripts/review-package.sh:89` | PROPOSED `Ruling: missing coverage file prints "not provided" via the same else arm as an absent arg — duplicates M3 deferred minor` |
+| #12 `scripts/hooks/pre-bash-merge-evidence-gate.sh:51` | APPROVED `Ruling: the `<` operand shares the separator arm already tested for `;|&()`; no `<` case written — worst case an input-redirect token is not dropped, which cannot hide a merge head` |
+| #19 `scripts/hooks/pre-bash-merge-evidence-gate.sh:73` | APPROVED `Ruling: a `000-*` spec number is below 30 and would be allowed anyway; no `000-` fixture — a bad default could mis-gate spec 000 only` |
+| #29 `scripts/hooks/pre-bash-merge-evidence-gate.sh:98` | APPROVED `Ruling: relative `-C` joins to CWD, untested — a wrong join makes spec lookup fail and the merge is allowed (fail-open on an odd form)` |
+| #47 `scripts/hooks/lib/detect-active-spec.sh:57` | APPROVED `Ruling: cwd default is a convenience never used by the gate (always passes cwd) — none if wrong today` |
+| #48 `scripts/hooks/lib/detect-active-spec.sh:63` | APPROVED `Ruling: gate only calls it with non-empty heads (AC at gate :123) — an empty ref would return empty (allow)` |
+| #52 `scripts/hooks/lib/detect-active-spec.sh:68` | APPROVED `Ruling: unreachable defensive check after a successful `rev-parse --verify` — none` |
+| #56 `scripts/hooks/lib/detect-active-spec.sh:75` | APPROVED `Ruling: defensive `|| true`; non-git dirs exit earlier at rev-parse — none` |
+| #58 `scripts/review-package.sh:14` | APPROVED `Ruling: more than 4 args is the same usage exit as fewer than 3 — wrong arg count produces a usage error either way` |
+| #66 `scripts/review-package.sh:50` | APPROVED `Ruling: `realpath -m` does not fail on missing paths — if it did, the ledger would appear in the diff (noise only)` |
+| #73 `scripts/review-package.sh:76` | COVERED — `tests/hooks/test_review_package.sh:94-95` ("review focus: extraction stops at next ## heading") |
+| #79 `scripts/review-package.sh:89` | APPROVED `Ruling: missing coverage file prints "not provided" via the same else arm as an absent arg — duplicates M3 deferred minor` |
 
 ## Rulings
 
@@ -232,6 +234,18 @@ All PROPOSED. The controller and user decide; none is a Ruling yet.
 - Ruling: add Task T9b (trim finishing-a-development-branch 693w, sdd-brainstorm 831w, sdd-specify 724w, subagent-driven-development 593w SKILL.md files to ≤500 words, moving detail to reference.md) in Wave 3 alongside T9 — Global Constraints require ≤500 words and 016 only checks lines — cost if wrong: trimming drops guidance; mitigated by moving, not deleting, content.
 - Ruling: T9b moved the "Announce at start" line of finishing/sdd-brainstorm/sdd-specify into reference.md — to fit 500 words — cost if wrong: skills stop announcing themselves; flagged to the final reviewer.
 - Ruling: one fix pass for C1, C2, I1–I10 dispatched as ONE implementer (sonnet) in place on the feature branch (single-task wave, no worktree) — superpowers/ADR-030-d single fix wave — cost if wrong: a large fix diff with only TDD + suite as verification.
+
+- Ruling: the `<` operand shares the separator arm already tested for `;|&()`; no `<` case written — worst case an input-redirect token is not dropped, which cannot hide a merge head (branch #12)
+- Ruling: a `000-*` spec number is below 30 and would be allowed anyway; no `000-` fixture — a bad default could mis-gate spec 000 only (branch #19)
+- Ruling: relative `-C` joins to CWD, untested — a wrong join makes spec lookup fail and the merge is allowed (fail-open on an odd form) (branch #29)
+- Ruling: cwd default is a convenience never used by the gate (always passes cwd) — none if wrong today (branch #47)
+- Ruling: gate only calls it with non-empty heads (AC at gate :123) — an empty ref would return empty (allow) (branch #48)
+- Ruling: unreachable defensive check after a successful `rev-parse --verify` — none (branch #52)
+- Ruling: defensive `|| true`; non-git dirs exit earlier at rev-parse — none (branch #56)
+- Ruling: more than 4 args is the same usage exit as fewer than 3 — wrong arg count produces a usage error either way (branch #58)
+- Ruling: `realpath -m` does not fail on missing paths — if it did, the ledger would appear in the diff (noise only) (branch #66)
+- Ruling: missing coverage file prints "not provided" via the same else arm as an absent arg — duplicates M3 deferred minor (branch #79)
+- Ruling: AC-1.7 target changed by spec PATCH v1.0.1 to ≤50% of the original plan — 028 has no spec.md so an absolute target was unreliable — cost if wrong: plans shrink less than hoped; measured 47%.
 
 ## Deferred Minors
 
@@ -251,4 +265,4 @@ All PROPOSED. The controller and user decide; none is a Ruling yet.
 
 ## User Approval
 
-Pending — the user has not approved the Rulings and Deferred Minors lists.
+Approved by the user on 2026-12-04: the Rulings list (ledger rulings plus the 10 branch rulings and the AC-1.7 PATCH) and the Deferred Minors list (M1–M13).

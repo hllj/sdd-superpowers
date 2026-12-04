@@ -51,3 +51,6 @@ Final: fixed I9 — test_review_package subdir case RED→GREEN (a585c9d)
 Final: fixed I10 — test_skill_structure_016.sh + gate/lib/package branch cases RED→GREEN (fa38393)
 Fix pass verification (controller, fresh): run_all 13/13 files green (contracts 97/97, gate 54/54, package 25/25, lib 14/14, 016-test 5/5); 016 all 17 skills; 0 merge commits.
 Evidence: evidence.md written at fa38393 — Status FAIL (AC-1.7 not met; 11/86 changed branches uncovered with PROPOSED rulings; user approval pending).
+Final: fixed branch #73 — test_review_package "extraction stops at next ## heading" RED→GREEN (d466e2e)
+Ruling: AC-1.7 resolved by spec PATCH v1.0.1 (≤50% of original plan; measured 47%) — user-chosen — cost if wrong: plans shrink less than hoped.
+User approval (2026-12-04): Rulings list incl. 10 branch rulings and Deferred Minors M1–M13 approved. evidence.md → Status PASS at d466e2e+1.
