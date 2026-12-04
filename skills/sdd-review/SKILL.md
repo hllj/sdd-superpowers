@@ -38,7 +38,7 @@ Behaviour the spec does not mention is graded by what a reasonable user would ex
 
 `coverage-format: unsupported` means the reviewer enumerates every changed branch by hand and maps each to a test or a Ruling.
 
-**REQUIRED READING:** [reference.md](reference.md) for ledger lines, report contents, and the evidence procedure.
+**REQUIRED READING:** [reference.md](reference.md) for progress lines, report contents, and the evidence procedure.
 
 ## Integration
 

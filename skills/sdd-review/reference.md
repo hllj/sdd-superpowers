@@ -38,9 +38,9 @@ When `coverage-command` is missing from steering, coverage is FAIL: ask the user
 
 ## Step 3: Single Fix Pass
 
-1. For each Critical or Important finding, write a test that fails first, then fix, then confirm it passes. Ledger line: `Final: fixed <finding> — <test> RED→GREEN`.
+1. For each Critical or Important finding, write a test that fails first, then fix, then confirm it passes. Progress line: `Fix: <finding-id> — <what> — <test result>`.
 2. Run the full suite; it must be green after the pass.
-3. Each Minor finding: `Final: minor (deferred): <summary>`. Minors never enter the fix pass.
+3. Each Minor finding: `Finding: <summary> — deferred`. Minors never enter the fix pass.
 4. A Critical or Important finding you decide not to fix: `Ruling: <finding> — <reason>`.
 5. No re-review and no second fix pass. The review ends here.
 
@@ -80,3 +80,12 @@ If FAIL: state which of the three conditions is unmet. Do not re-run the review.
 | "All ACs covered" | Test for each AC confirmed passing | Assuming coverage from test count |
 | "Coverage met" | Fresh coverage output vs threshold | A ruling or an old run |
 | "Review passed" | User approval recorded | Reviewer verdict alone |
+
+### Progress lines
+
+Append these to `docs/specs/<NNN>-<slug>/progress.md` (controller only):
+
+1. On entry, unless a `started` line for review is already the latest phase line: `Phase: review — started — <date>`
+2. For each Critical or Important finding fixed in the Single Fix Pass: `Fix: <finding-id> — <what> — <test result>`
+3. For each Minor finding deferred: `Finding: <summary> — deferred`
+4. After evidence.md is written, PASS or FAIL: `Phase: review — complete — <date> — evidence <PASS|FAIL>`

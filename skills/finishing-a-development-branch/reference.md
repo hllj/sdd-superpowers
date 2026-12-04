@@ -69,6 +69,8 @@ it as a fourth option.
 
 ### Option 1: Merge Locally
 
+First record the finish line (see Progress lines below), then:
+
 ```bash
 git checkout <base-branch>
 git pull
@@ -80,6 +82,8 @@ git branch -d <feature-branch>
 Then: Cleanup worktree (Step 5)
 
 ### Option 2: Push and Create PR
+
+First record the finish line (see Progress lines below), then:
 
 ```bash
 git push -u origin <feature-branch>
@@ -192,3 +196,7 @@ Carry out the choice, then remove the worktree.
 ## Announcement
 
 Announce at start: "I'm using the finishing-a-development-branch skill to complete this work."
+
+### Progress lines
+
+Before a local merge (option 1) or PR creation (option 2), append `Phase: finish — complete — <date>` to `docs/specs/<NNN>-<slug>/progress.md` and commit it on the feature branch, so the merge or PR carries it. On Keep (option 3) or Discard, append nothing.

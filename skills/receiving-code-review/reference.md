@@ -162,4 +162,11 @@ When replying to inline review comments on GitHub, reply in the comment thread (
 - `sdd-superpowers:sdd-review` — when the final review returns Critical or Important findings
 
 **After implementing fixes:**
-- Run the full suite and record the ledger lines; there is no re-review and no second fix pass
+- Run the full suite and record the `Fix:` and `Finding:` lines; there is no re-review and no second fix pass
+
+### Progress lines
+
+When fixes follow a review, append to the active spec's `progress.md`:
+
+1. Each fixed finding: `Fix: <finding-id> — <what> — <test result>`
+2. Each deferred or noted finding: `Finding: <summary> — deferred`

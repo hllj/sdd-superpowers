@@ -11,7 +11,7 @@ effort: high
 
 <examples>
 <example>
-<context>All tasks in plan.md are recorded complete in the ledger but the test suite has two failing tests.</context>
+<context>All tasks in plan.md are complete in the progress log but the test suite has two failing tests.</context>
 <correct>Halt. Fix the failing tests before presenting integration options — a branch with failing tests is not complete.</correct>
 <incorrect>Present the integration options anyway and let the user decide — failing tests are a blocker, not a trade-off.</incorrect>
 </example>
