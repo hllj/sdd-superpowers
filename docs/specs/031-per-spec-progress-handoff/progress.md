@@ -35,3 +35,5 @@ Wave 2: complete — run_all 15/15 files green; 016 17/17; jq ok on 3 configs; s
 Finding: manual resume check on this repo shows Phase: execute and the tail in SessionStart, phase and handoff in SubagentStart — noted
 Phase: execute — complete — 2026-12-04
 Phase: review — started — 2026-12-04
+Finding: final review (code-reviewer opus, package e76cad7) — 0 Critical, 4 Important (I1 resume unreachable from sdd-workflow SKILL.md; I2 execute re-entry can skip started; I3 execute complete before final verification; I4 session-wrap does not mine progress lines for memory/lessons), 8 Minor, 5 uncovered branches, AC-6.3/6.4 untested — noted
+Ruling: one fix pass for I1–I4 plus tests for the 5 uncovered branches and AC-6.3/6.4, dispatched as ONE implementer in place (single-task wave) — single fix pass rule; branch tests are cheap and avoid branch rulings — cost if wrong: larger fix diff verified only by TDD + suite
