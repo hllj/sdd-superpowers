@@ -7,3 +7,6 @@
 - [ExitWorktree not proactive](feedback_exit_worktree_not_proactive.md) — don't call ExitWorktree just because a skill's standard flow calls for cleanup; only when the user asks
 - [Superpowers consolidation pattern](feedback_superpowers_consolidation_pattern.md) — fold reintroduced superpowers capabilities into the existing consolidated skill and keep them opt-in, but always ask first
 - [sdd-execute worktree branch rename](feedback_sdd_execute_worktree_branch_rename.md) — sdd-execute's branch gate only rejects main/master; rename EnterWorktree's auto-generated branch to match branch_pattern before dispatching implementers
+- [PR via fork remote](reference_pr_fork_remote.md) — push feature branches to `fork`, PR into hllj/sdd-superpowers master; app can't bind these PRs, read CI with `gh --repo`
+- [Agent worktree base is master](feedback_agent_worktree_base_master.md) — `isolation: "worktree"` starts from the default branch; implementer must `git reset --hard <base-sha>` first; integrate by cherry-pick
+- [Plugin cache and new agents](project_plugin_cache_new_agents.md) — new agents aren't dispatchable until the plugin cache is reinstalled; use general-purpose + "adopt agents/X.md" meanwhile
