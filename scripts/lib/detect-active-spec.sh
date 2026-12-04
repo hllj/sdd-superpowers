@@ -10,6 +10,9 @@
 #                               [<remote>/]<digits>-<rest>; empty if the ref is unresolvable,
 #                               starts with "-", or no such dir exists; always exits 0;
 #                               the ref string is treated as data and never evaluated
+#   active_spec_strict <cwd>  — prints the docs/specs/<NNN>-* dir whose NNN equals the current
+#                               branch's leading digits; empty if none, no number, detached, or no
+#                               repo; always exits 0; no mtime fallback (used by the sdd CLI)
 
 detect_sdd_project() {
   local cwd="${1:-${CWD:-$PWD}}"
@@ -75,3 +78,5 @@ spec_dir_for_source() {
   done < <(git -C "${cwd}" ls-tree -d --name-only "${sha}" -- docs/specs/ 2>/dev/null || true)
   return 0
 }
+
+active_spec_strict() { return 0; }

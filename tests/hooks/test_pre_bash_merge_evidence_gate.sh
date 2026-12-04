@@ -108,6 +108,11 @@ allow_case "git merge 'unterminated" "unterminated quote allowed (unresolvable h
 allow_case "echo merge done" "mentions merge but is not git merge"
 allow_case "git log merge" "git subcommand other than merge allowed"
 
+# RF-2 (spec 032): a chained cd before git merge is still gated
+deny_case "cd $TMP && git merge 030-missing" "chained cd && git merge still denied"
+deny_case "cd /tmp; git merge --no-ff 030-fail" "chained cd; git merge still denied"
+allow_case "cd $TMP && git merge 030-pass" "chained cd && git merge of an evidenced branch allowed"
+
 # cwd absent -> $PWD
 OUT=$(cd "$TMP" && jq -n '{"hook_event_name":"PreToolUse","session_id":"t1","tool_name":"Bash","tool_input":{"command":"git merge 030-missing"}}' \
   | CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" 2>/dev/null)

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# tests/hooks/test_progress_lib.sh — unit tests for scripts/hooks/lib/progress.sh (spec 031)
+# tests/hooks/test_progress_lib.sh — unit tests for scripts/lib/progress.sh (spec 031)
 set -uo pipefail  # intentionally omits -e: tests call functions that return non-zero
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/helpers.sh"
 PLUGIN_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 FIX="$SCRIPT_DIR/fixtures"
-LIB="$PLUGIN_ROOT/scripts/hooks/lib/progress.sh"
+LIB="$PLUGIN_ROOT/scripts/lib/progress.sh"
 
 echo "--- test_progress_lib.sh ---"
 

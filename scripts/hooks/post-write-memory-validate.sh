@@ -7,7 +7,7 @@ CWD="${CWD:-$PWD}"
 FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "${SCRIPT_DIR}/lib/detect-active-spec.sh"
+source "${SCRIPT_DIR}/../lib/detect-active-spec.sh"
 
 detect_sdd_project "$CWD" || exit 0
 

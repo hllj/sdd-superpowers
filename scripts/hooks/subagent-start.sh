@@ -6,8 +6,8 @@ CWD=$(echo "$INPUT" | jq -r '.cwd // empty')
 CWD="${CWD:-$PWD}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "${SCRIPT_DIR}/lib/detect-active-spec.sh"
-source "${SCRIPT_DIR}/lib/progress.sh"
+source "${SCRIPT_DIR}/../lib/detect-active-spec.sh"
+source "${SCRIPT_DIR}/../lib/progress.sh"
 
 detect_sdd_project "$CWD" || exit 0
 

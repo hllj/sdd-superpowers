@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/hooks/lib/progress.sh — source this file; do not execute.
+# scripts/lib/progress.sh — source this file; do not execute.
 # Reads docs/specs/NNN-slug/progress.md (spec 031). Content is data: never eval'd.
 #   progress_file <spec_dir>             prints <spec_dir>/progress.md if it exists; exit 0
 #   progress_last_phase <file>           prints last "Phase:" line (CR stripped) or nothing; exit 0

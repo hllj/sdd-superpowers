@@ -100,5 +100,22 @@ mkdir -p "$TMP_NOSPEC_NONE/docs/specs/014-nothing"
 assert_empty "$(run_subagent_start "$TMP_NOSPEC_NONE" "014-nothing")" \
   "AC-5.3: no spec, no progress -> no output"
 
+# --- spec 032: agent_type filter (owned by T7). The hook emits only for implementer, spec-challenger, code-reviewer.
+cp "$FIX/progress_normal.md" "$SPEC_DIR/progress.md"
+# run_with_fixture <fixture-name>: runs the hook on tests/hooks/fixtures/subagent_start_<name>_input.json against $TMP.
+run_with_fixture() {
+  local inp
+  inp=$(sed "s#__CWD_PLACEHOLDER__#${TMP}#" "$FIX/subagent_start_$1_input.json")
+  (cd "$TMP" && git() { echo "011-plugin-hooks"; }; export -f git; \
+   CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" CWD="$TMP" bash "$SCRIPT" <<< "$inp")
+}
+BASELINE=$(run_subagent_start "$TMP" "011-plugin-hooks")
+assert_empty "$(run_with_fixture explore)" "agent_type Explore → no output"
+assert_empty "$(run_with_fixture my_code_reviewer)" "agent_type my-code-reviewer → no output"
+assert_eq "$(ctx_of "$(run_with_fixture implementer)")" "$(ctx_of "$BASELINE")" "agent_type implementer → same context as today"
+assert_eq "$(ctx_of "$(run_with_fixture plugin_implementer)")" "$(ctx_of "$BASELINE")" "agent_type sdd-superpowers:implementer → same context as today"
+assert_contains "$(ctx_of "$(run_with_fixture plugin_implementer)")" "Feature 011" "agent_type sdd-superpowers:implementer → context"
+assert_contains "$(ctx_of "$BASELINE")" "Feature 011" "no agent_type → unchanged (context emitted)"
+
 rm -rf "$TMP" "$TMP_EMPTY" "$TMP_NOSPEC" "$TMP_NOSPEC_ID" "$TMP_NOSPEC_NONE"
 summarize
