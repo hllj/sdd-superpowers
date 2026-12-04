@@ -42,3 +42,12 @@ Final: minor (deferred): M11 `30-foo` does not map to `030-*`
 Final: minor (deferred): M12 016 awk toggles on `## ` inside Wave 0 fences
 Final: minor (deferred): M13 sdd-workflow 480 words vs 200-word every-session rule (pre-existing)
 Ruling: one fix pass for C1, C2, I1–I10 dispatched as ONE implementer (sonnet) in place on the feature branch (single-task wave, no worktree) — superpowers/ADR-030-d single fix wave — cost if wrong: a large fix diff with only TDD + suite as verification.
+Final: fixed C1+C2 — test_pre_bash_merge_evidence_gate.sh (evidence committed on source branch; bypass forms) RED→GREEN (24bd0c4)
+Final: fixed I1 — contract "I1:" ×4 RED→GREEN (7fb71a8)
+Final: fixed I2+I3+I4 — contract AC-1.1 Goal, I3, I4 RED→GREEN (26aea52)
+Final: fixed I5+I6+I7 — contract I5/I6/I7 RED→GREEN (dc87c23)
+Final: fixed I8 — AC-12.4 grep extended to tasks.md / "NO TASKS without" RED→GREEN (9c433c9)
+Final: fixed I9 — test_review_package subdir case RED→GREEN (a585c9d)
+Final: fixed I10 — test_skill_structure_016.sh + gate/lib/package branch cases RED→GREEN (fa38393)
+Fix pass verification (controller, fresh): run_all 13/13 files green (contracts 97/97, gate 54/54, package 25/25, lib 14/14, 016-test 5/5); 016 all 17 skills; 0 merge commits.
+Evidence: evidence.md written at fa38393 — Status FAIL (AC-1.7 not met; 11/86 changed branches uncovered with PROPOSED rulings; user approval pending).
