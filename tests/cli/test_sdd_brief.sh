@@ -77,4 +77,18 @@ assert_eq "$([[ -e "${REPO}/pwned" || -e "${SDD_CWD}/pwned" ]] && echo executed 
 run_sdd brief "${PLAN_REL}"
 assert_eq "${CODE}" "2" "usage error: missing task id exits 2"
 
+# --- boundaries: H4+ headings and fenced `## ` lines stay inside the task; a plan without Global Constraints
+new_repo; mkdir -p "${REPO}/docs/specs/032-feat"; cp "${FIX}/plan_h4_fence.md" "${REPO}/${PLAN_REL}"
+g add -A; g commit -q -m plan; SDD_CWD="${REPO}"; ROOT_REAL=$(cd "${REPO}" && pwd -P)
+run_sdd brief "${PLAN_REL}" T1
+CONTENT=$(cat "${ROOT_REAL}/.sdd/032-feat/briefs/T1.md" 2>/dev/null)
+assert_has "${CONTENT}" "H4-SUBSECTION-MARKER" "task section keeps an #### subsection"
+assert_has "${CONTENT}" "FENCED-H2-MARKER" "task section keeps a fenced ## line"
+assert_has "${CONTENT}" "FENCED-H3-MARKER" "task section keeps a fenced ### line"
+assert_has "${CONTENT}" "AFTER-FENCE-MARKER" "task section continues after the fence"
+assert_lacks "${CONTENT}" "T2-ONLY-MARKER" "task section still ends at the next ### heading outside a fence"
+assert_lacks "${CONTENT}" "WAVE2-ONLY-MARKER" "task section still ends at the next ## heading outside a fence"
+assert_eq "$(printf '%s\n' "${CONTENT}" | head -n 1)" "### Task T1: Task with subsections" "no Global Constraints: brief starts at the task heading"
+assert_eq "$(printf '%s\n' "${CONTENT}" | grep -c 'Global Constraints')" "0" "no Global Constraints: brief has only the task section"
+
 summarize
