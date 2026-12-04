@@ -47,3 +47,4 @@ Finding: hand-written progress lines broke the grammar twice in this feature; a 
 Phase: review — complete — 2026-12-04 — evidence FAIL
 Ruling: user approved the Rulings and Deferred Minors lists; evidence.md set to PASS — explicit approval in session — cost if wrong: none
 Phase: review — complete — 2026-12-04 — evidence PASS
+Phase: finish — complete — 2026-12-04
