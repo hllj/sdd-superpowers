@@ -47,8 +47,10 @@ plan="${spec_dir}/plan.md"
 # Exclude the ledger from the diff: its Ruling lines are already in ## Rulings.
 excludes=()
 top=$(git rev-parse --show-toplevel)
-if rel=$(realpath -m --relative-to="${top}" "${spec_dir}/ledger.md") && [[ "${rel}" != ../* ]]; then
-  excludes=(-- ":(top)" ":(top,exclude)${rel}")
+# git resolves the repo-relative path itself: BSD realpath (macOS) lacks -m.
+if spec_top=$(git -C "${spec_dir}" rev-parse --show-toplevel 2>/dev/null) && [[ "${spec_top}" == "${top}" ]]; then
+  prefix=$(git -C "${spec_dir}" rev-parse --show-prefix)
+  excludes=(-- ":(top)" ":(top,exclude)${prefix}ledger.md")
 fi
 {
   echo "# Review Package"
