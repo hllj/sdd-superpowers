@@ -302,15 +302,15 @@ assert_eq "${MISSING}" "" "each of the 8 subcommands has a CLI test file"
 # ===== Release and docs (AC-1.7-adjacent, AC-6.6, AC-7.7-adjacent, AC-10.7 to AC-10.9) =====
 PV=$(jq -r .version "${ROOT}/.claude-plugin/plugin.json" 2>/dev/null)
 MV=$(jq -r '.plugins[0].version // .version' "${ROOT}/.claude-plugin/marketplace.json" 2>/dev/null)
-assert_eq "${PV} ${MV}" "6.0.0 6.0.0" "versions equal and 6.0.0"
+assert_eq "${PV} ${MV}" "5.0.0 5.0.0" "versions equal and 5.0.0"
 
-CL=$(awk '/^## \[6\.0\.0\]/{f=1;next} f&&/^## \[/{exit} f' "${ROOT}/CHANGELOG.md" 2>/dev/null)
+CL=$(awk '/^## \[5\.0\.0\]/{f=1;next} f&&/^## \[/{exit} f' "${ROOT}/CHANGELOG.md" 2>/dev/null)
 BRK=$(printf '%s\n' "${CL}" | awk '/^### BREAKING/{f=1;next} f&&/^### /{exit} f')
 OK=yes
 for k in subagent-driven-development receiving-code-review sdd-spec-update using-git writing-skills 'review-package' 'settings.json' 'visual companion'; do
   printf '%s\n' "${BRK}" | grep -qiF -- "${k}" || OK="BREAKING lacks '${k}'"
 done
-assert_eq "${OK}" "yes" "CHANGELOG 6.0.0 BREAKING items"
+assert_eq "${OK}" "yes" "CHANGELOG 5.0.0 BREAKING items"
 
 REQ=$(awk '/^## Requirements/{f=1;next} f&&/^## /{exit} f' "${ROOT}/README.md" 2>/dev/null)
 CMDS=$(grep -nE 'sdd (status|new|progress|brief|review-package|evidence-check|steering|lint)' "${ROOT}/README.md" 2>/dev/null | tr '\n' ' ')
