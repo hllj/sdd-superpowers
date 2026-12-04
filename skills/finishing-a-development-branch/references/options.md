@@ -16,7 +16,7 @@ Do not add explanation and do not offer discard.
 
 ### Progress lines
 
-Before option 1 or 2, append with `sdd progress add` and commit: `Phase: finish — complete — <date>`. Options 3 and discard append nothing.
+After the choice, for option 1 or 2 only, append `sdd progress add <spec-dir> "Phase: finish — complete — <date>"` and commit it on the feature branch before the evidence check. Option 3 and discard append nothing.
 
 ## Execute
 

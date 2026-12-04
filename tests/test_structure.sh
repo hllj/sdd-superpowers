@@ -171,6 +171,17 @@ for s in "${WRITER_SKILLS[@]}"; do
   assert_eq "${BAD}" "0" "every Progress lines template valid: ${s}"
 done
 
+# Finishing: the integration choice is asked first; the finish line and evidence check follow, for merge or PR only.
+FIN_STEPS=$(section "$(skill_md finishing-a-development-branch)" '## Steps')
+step_no() { printf '%s\n' "${FIN_STEPS}" | grep -nF -- "$1" | head -n 1 | cut -d: -f1; }
+N_ASK=$(step_no 'Ask one chat question'); N_LINE=$(step_no 'Phase: finish'); N_EVID=$(step_no 'evidence-check')
+assert_eq "$([[ -n "${N_ASK}" && -n "${N_LINE}" && -n "${N_EVID}" && "${N_ASK}" -lt "${N_LINE}" && "${N_LINE}" -lt "${N_EVID}" ]] && echo ordered || echo "ask=${N_ASK:-none} line=${N_LINE:-none} evidence=${N_EVID:-none}")" \
+  "ordered" "finishing: choice step precedes the finish-line step, which precedes evidence-check"
+assert_eq "$(printf '%s\n' "${FIN_STEPS}" | grep -F 'Phase: finish' | grep -qiE 'merge|option 1' && echo scoped || echo unscoped)" \
+  "scoped" "finishing: finish line is written for merge or PR only"
+assert_eq "$(grep -ciE 'before option|before the (choice|question)' "${ROOT}/skills/finishing-a-development-branch/references/options.md")" "0" \
+  "finishing: options.md does not order the finish line before the choice"
+
 # RF5: each hard gate is stated once, in its owner's `## Gates`.
 for s in "${GATE_OWNERS[@]}"; do
   G=$(gates_of "${s}"); K="${GATE_KEYWORD[${s}]}"
