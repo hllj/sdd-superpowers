@@ -125,8 +125,8 @@ absent skills/sdd-plan/data-model-template.md     "AC-12.2: data-model template 
 absent skills/sdd-plan/contracts-api-template.md  "AC-12.2: contracts template removed"
 stale=$(cd "${ROOT}" && grep -rlE 'tasks\.md|NO TASKS without|sdd-tasks|dispatching-parallel-agents|requesting-code-review|data-model-template|contracts-api-template' skills agents hooks scripts README.md CLAUDE.md .claude/CLAUDE.md 2>/dev/null | tr '\n' ' ')
 assert_empty "${stale}"                "AC-12.4: no stale references"
-assert_eq "$(jq -r .version "${ROOT}/.claude-plugin/plugin.json" 2>/dev/null)" "4.0.0" "AC-12.5: plugin.json 4.0.0"
-assert_eq "$(jq -r '.plugins[0].version // .version' "${ROOT}/.claude-plugin/marketplace.json" 2>/dev/null)" "4.0.0" "AC-12.5: marketplace.json 4.0.0"
+assert_eq "$(jq -r .version "${ROOT}/.claude-plugin/plugin.json" 2>/dev/null)" "5.0.0" "AC-12.5: plugin.json 5.0.0"
+assert_eq "$(jq -r '.plugins[0].version // .version' "${ROOT}/.claude-plugin/marketplace.json" 2>/dev/null)" "5.0.0" "AC-12.5: marketplace.json 5.0.0"
 for m in feedback_sdd_execute_subagent_dispatch feedback_superpowers_consolidation_pattern feedback_sdd_execute_worktree_branch_rename feedback_exit_worktree_not_proactive; do
   has ".claude/memory/${m}.md" '030' "AC-12.6: ${m} notes feature 030"
 done

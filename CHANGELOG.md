@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-12-04
+
+### BREAKING
+
+- **Renamed** `ledger.md` to `progress.md` in every spec directory, with no fallback: existing `ledger.md` files are no longer read. Rename them by hand.
+
+### Added
+
+- **Per-spec progress log** (`docs/specs/NNN/progress.md`), an append-only lifecycle log written by the phase skills.
+- **SessionStart injection** of the active spec's progress log and **SubagentStart injection** of its phase and handoff.
+- **`sdd-workflow` resume** from the progress log when a session starts mid-feature.
+- **`session-wrap` handoff** entry written to `progress.md` at session end.
+
+### Changed
+
+- The `Stop` hook reminder now prompts for a handoff in `progress.md`.
+- `sdd-brainstorm` may write `progress.md` bookkeeping alongside `prd.md` and ADRs.
+
 ## [4.0.0] - 2026-12-04
 
 ### BREAKING

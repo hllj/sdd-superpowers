@@ -42,7 +42,7 @@ NO COMPLETION CLAIM without fresh verification evidence
 | `sdd-brainstorm` | (opus) Idea is fuzzy/exploratory, or a technical decision needs investigating → dialogue + 2-3 approaches + prd.md + docs/adr/ |
 | `sdd-specify` | (opus) Idea is clear, or prd.md exists → structured specification (spec.md), challenged by the `spec-challenger` agent |
 | `sdd-plan` | Spec exists → contract-level plan organised in waves, with a Review Focus section |
-| `sdd-execute` | Plan approved → Parallel mode (waves of sonnet `implementer` agents in worktrees, tracked in `ledger.md`) or Native mode (controller implements directly) |
+| `sdd-execute` | Plan approved → Parallel mode (waves of sonnet `implementer` agents in worktrees, tracked in `progress.md`) or Native mode (controller implements directly) |
 | `sdd-spec-update` | Change or addition to an approved spec → classify impact (PATCH/MINOR/MAJOR), version spec, propagate downstream |
 | `sdd-review` | Single opus review of the branch against spec and plan → `evidence.md` (diff branch coverage PASS rule) |
 | `session-wrap` | End of session → captures memory candidates and narrative lessons before context is lost |
@@ -81,7 +81,7 @@ sdd-plan ─────────────────────► docs
  ▼
 sdd-execute ──────────────────► Parallel waves of sonnet implementers
  │    ▲                          in worktrees (or Native mode)
- │    │ (mid-flight change)      ledger.md records rulings
+ │    │ (mid-flight change)      progress.md records rulings
  │  sdd-spec-update ────────────────► classify PATCH/MINOR/MAJOR
  │    │                          version spec, propagate downstream
  │    └── resume execution

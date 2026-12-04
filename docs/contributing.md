@@ -55,7 +55,7 @@ sdd-plan ─────────────────────► docs
  ▼
 sdd-execute ──────────────────► Parallel waves of sonnet implementers
  │    ▲                          in worktrees (or Native mode)
- │    │ (mid-flight change)      ledger.md records rulings
+ │    │ (mid-flight change)      progress.md records rulings
  │  sdd-spec-update ────────────────► classify PATCH/MINOR/MAJOR
  │    │                          version spec, propagate downstream
  │    └── resume execution
@@ -95,7 +95,7 @@ docs/
       prd.md           # Pre-spec product framing + links to ADRs (optional, from sdd-brainstorm)
       spec.md          # Specification — the source of truth
       plan.md          # Implementation plan
-      ledger.md        # Execution ledger and rulings
+      progress.md      # Append-only lifecycle log, rulings, handoff
       evidence.md      # Review evidence (Status: PASS gates merge)
 agents/
   implementer.md       # sonnet

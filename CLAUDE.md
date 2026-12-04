@@ -32,12 +32,12 @@ Each `tests/hooks/test_*.sh` sources `tests/hooks/helpers.sh` for assertions and
 **Plugin anatomy:** `.claude-plugin/plugin.json` and `marketplace.json` declare the plugin; `skills/*/SKILL.md` are the loadable skill instructions (plus `agents/code-reviewer.md`); `hooks/hooks.json` registers lifecycle hooks that shell out to scripts in `scripts/hooks/`, with shared detection logic in `scripts/hooks/lib/detect-active-spec.sh`. All hook and skill paths use `${CLAUDE_PLUGIN_ROOT}` rather than hardcoded paths.
 
 **Hook lifecycle** (see `hooks/hooks.json` and `scripts/hooks/`): every hook first calls `detect_sdd_project` and no-ops outside a project with a `docs/specs/` tree.
-- `SessionStart` → `session-start.sh` injects `foundation.md`, `MEMORY.md`, and the active spec into context.
+- `SessionStart` → `session-start.sh` injects `foundation.md`, `MEMORY.md`, and the active spec into context. It also injects the active spec's `progress.md` (an append-only lifecycle log at `docs/specs/NNN/progress.md`: phase transitions, rulings, handoff) so a new session resumes where the last stopped.
 - `PreToolUse` on `Write` → `pre-write-plan-gate.sh` blocks writing `plan.md` unless a sibling `spec.md` has `Status: Approved`; `pre-write-edit-state.sh` (also on `Edit`) records that a write happened this session.
 - `PostToolUse` on `Write` → `post-write-memory-validate.sh` checks memory files have valid frontmatter and an index entry in `MEMORY.md`.
-- `SubagentStart` → `subagent-start.sh` injects the active spec into dispatched subagents, which otherwise start cold.
+- `SubagentStart` → `subagent-start.sh` injects the active spec into dispatched subagents, which otherwise start cold. It also injects the current phase and handoff from `progress.md`.
 - `PreToolUse` on `Bash` → `pre-bash-merge-evidence-gate.sh` blocks `git merge` of a feature branch into main unless its spec's `evidence.md` has the exact line `**Status:** PASS`.
-- `Stop` → `stop.sh` emits an end-of-session reminder (session-wrap, verification) only if files were written this session.
+- `Stop` → `stop.sh` emits an end-of-session reminder (session-wrap, verification) only if files were written this session. It also reminds the agent to write a handoff into `progress.md` via `session-wrap`.
 
 **SDD skill lifecycle:** `sdd-workflow` (entry point for every conversation) classifies the work as spike, bounded, or architectural and routes to `sdd-init` (bootstraps a new project's foundation/steering/rules) or the feature pipeline: `sdd-brainstorm`/`sdd-specify` (pinned to opus; the `spec-challenger` agent attacks the spec) → `sdd-plan` (contract-level plan, organised in waves) → `sdd-execute` (Parallel mode: waves of sonnet `implementer` agents in isolated worktrees, each invoking `test-driven-development`; or Native mode, controller implements directly) → `sdd-review` (single opus review via `code-reviewer`, writes `evidence.md`) → `finishing-a-development-branch` (evidence gate before merge). Mid-flight spec changes go through `sdd-spec-update`. Agents live in `agents/`: `implementer.md` (sonnet), `spec-challenger.md` (opus), `code-reviewer.md` (opus).
 

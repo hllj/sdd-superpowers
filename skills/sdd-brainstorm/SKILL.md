@@ -25,7 +25,7 @@ Turn fuzzy ideas into a validated PRD and ADRs through dialogue. Both feed `sdd-
 </examples>
 
 <HARD-GATE>
-Do NOT invoke sdd-specify, sdd-plan, or any implementation skill until the user has approved prd.md and every ADR it links to. Do NOT write code. This skill produces ONLY prd.md and ADR files.
+Do NOT invoke sdd-specify, sdd-plan, or any implementation skill until the user has approved prd.md and every ADR it links to. Do NOT write code. This skill produces ONLY prd.md and ADR files (plus progress.md bookkeeping).
 </HARD-GATE>
 
 ## When to Use
@@ -47,7 +47,7 @@ Approval applies only to the artifact presented — an approved idea or design d
 ## Constraints
 
 - Does NOT invoke sdd-specify, sdd-plan, or any implementation skill until the user has explicitly approved `prd.md` and every linked ADR
-- Does NOT write code — this skill produces only `prd.md` and ADR files
+- Does NOT write code — this skill produces only `prd.md` and ADR files (plus `progress.md` bookkeeping)
 - Does NOT produce a spec — `prd.md` and ADRs feed into sdd-specify; they are different artifacts
 - Does NOT write an ADR for a trivial or obvious decision — mention it inline in `prd.md` instead
 
