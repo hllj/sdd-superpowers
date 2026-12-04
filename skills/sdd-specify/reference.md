@@ -169,3 +169,7 @@ These are spec failures — never appear in a finished spec:
 - "Standard validation" (without specifying the rules)
 - "Similar to existing feature" (name the feature and be explicit)
 - Requirements that cannot be converted to a passing/failing test
+
+## Announcement
+
+Announce at start: "I'm using the sdd-specify skill to create a feature specification."

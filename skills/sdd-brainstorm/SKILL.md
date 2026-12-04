@@ -7,22 +7,20 @@ effort: high
 
 # SDD: Brainstorm
 
-**Announce at start:** "I'm using the sdd-brainstorm skill to explore this idea, investigate options, and decide on an approach before specifying."
-
 ## Overview
 
-Turn fuzzy ideas into a validated PRD and formal architecture decisions through collaborative dialogue. Produces `prd.md` (why/what, product-level) and, for each significant technical choice, an ADR at `docs/adr/<NNN>-<slug>.md`. Both feed directly into `sdd-superpowers:sdd-specify` as a fast-path input, skipping questions already answered here.
+Turn fuzzy ideas into a validated PRD and ADRs through dialogue. Both feed `sdd-superpowers:sdd-specify` as a fast-path input.
 
 <examples>
 <example>
 <context>User says "I'm thinking we might want some kind of notification system — not sure if push, email, or in-app."</context>
-<correct>Invoke sdd-brainstorm. The idea has competing approaches and an unresolved technology choice — explore and decide before specifying.</correct>
-<incorrect>Jump straight to sdd-specify with "notification system" as the feature — the competing approaches will surface as [NEEDS CLARIFICATION] items that block the spec.</incorrect>
+<correct>Invoke sdd-brainstorm: competing approaches and an open technology choice — decide before specifying.</correct>
+<incorrect>Jump to sdd-specify — the competing approaches become blocking [NEEDS CLARIFICATION] items.</incorrect>
 </example>
 <example>
 <context>User says "I want to add dark mode, it's clear: a CSS variable toggle. Can we just spec it?"</context>
-<correct>If the approach is genuinely settled and no technical option needs investigating, go directly to sdd-specify. Brainstorm is for fuzzy ideas or open technical decisions — not every idea needs it.</correct>
-<incorrect>Invoke sdd-brainstorm for every idea regardless of fuzziness — clear ideas waste brainstorm overhead and slow delivery.</incorrect>
+<correct>If the approach is settled and nothing needs investigating, go directly to sdd-specify.</correct>
+<incorrect>Brainstorm every idea regardless of fuzziness — wasted overhead.</incorrect>
 </example>
 </examples>
 
@@ -34,33 +32,17 @@ Do NOT invoke sdd-specify, sdd-plan, or any implementation skill until the user 
 
 - The idea is vague, exploratory, or has competing approaches ("I'm thinking about…", "what if we…")
 - A technical decision needs investigation before committing — library/framework choice, performance target, security requirement, external integration
-- NOT when the idea is already clear and no technical option needs investigating — go straight to `sdd-superpowers:sdd-specify`
-- NOT when another brainstorm has already produced `prd.md` — skip to `sdd-superpowers:sdd-specify`
+- NOT when the idea is clear, or `prd.md` already exists — go straight to `sdd-superpowers:sdd-specify`
 
 ## Quick Reference
 
-Brainstorm outputs two kinds of artifacts:
-- `docs/specs/NNN-<feature-slug>/prd.md` — one per feature: the WHY/WHAT
-- `docs/adr/<NNN>-<slug>.md` — one per significant technical decision: the HOW and why that option
+Outputs: `docs/specs/NNN-<feature-slug>/prd.md` (WHY/WHAT) and `docs/adr/<NNN>-<slug>.md` per significant technical decision (HOW, and why).
 
-| Step | Action |
-|------|--------|
-| 1 | Dispatch an `Explore` agent to read the codebase before the first question; check `docs/specs/` and `docs/adr/` |
-| 2 | First question is about intent when purpose is unknown; write back what the user said vs. what you assumed; ask one at a time — purpose, constraints, success criteria, technical requirements |
-| 3 | Propose 2-3 approaches with trade-offs + recommendation |
-| 4 | Identify which decisions warrant an ADR (hard to reverse, genuinely competing options) |
-| 5 | Investigate ADR-worthy decisions; build a decision matrix per decision |
-| 6 | Present design in sections, get approval per section |
-| 7 | Write ADR file(s) (`Status: Proposed`), then `prd.md` |
-| 8 | Spec review loop on `prd.md` + linked ADRs together (max 3 iterations) |
-| 9 | User reviews written PRD and ADRs; on approval, flip ADR status to `Accepted` |
-| 10 | Invoke `sdd-superpowers:sdd-specify` with the `prd.md` path |
+Steps: Explore agent reads codebase first → intent question first, one question at a time → 2-3 approaches with trade-offs → ADRs only for hard-to-reverse or genuinely competing decisions → section-by-section design approval → ADRs (`Status: Proposed`) then `prd.md` → spec review loop (max 3) → user approval, ADRs flip to `Accepted` → invoke `sdd-superpowers:sdd-specify` with the `prd.md` path.
 
 Approval applies only to the artifact presented — an approved idea or design does not approve the spec or plan.
 
-Key principles: one question per message, YAGNI ruthlessly, always 2-3 approaches before settling, decompose multi-subsystem ideas before brainstorming any single piece, only write an ADR for decisions that are hard to reverse or have genuine trade-offs.
-
-**REQUIRED READING before proceeding:** [reference.md](reference.md) — full checklist, process flow diagram, `prd.md` and ADR templates, investigation guides (library/performance/security/integration), spec review loop procedure, and visual companion guide.
+**REQUIRED READING before proceeding:** [reference.md](reference.md) — step table, checklist, flow diagram, templates, investigation guides, review loop, visual companion.
 
 ## Constraints
 
@@ -71,7 +53,7 @@ Key principles: one question per message, YAGNI ruthlessly, always 2-3 approache
 
 ## Error Handling
 
-- **`prd.md` already exists from a prior brainstorm session**: Skip directly to `sdd-superpowers:sdd-specify` fast-path — do not re-run brainstorm.
-- **User wants to jump straight to implementation**: Stop. Redirect through sdd-specify → sdd-plan → sdd-execute first; implementation without a spec has no source of truth.
-- **A new technical question surfaces after the spec is already written (e.g., during sdd-plan)**: Re-invoke sdd-brainstorm narrowly for that single decision — produce one more ADR, do not block planning entirely on a full re-run.
-- **User requests gate bypass**: The gate is "no sdd-specify or implementation before PRD and ADR approval." Explain that without approved decisions, the spec will reflect the first approach considered rather than the best one, and later features will have no record of why this choice was made. Offer to complete the review — it is a short approval step.
+- **`prd.md` already exists**: Skip to `sdd-superpowers:sdd-specify` — do not re-run brainstorm.
+- **User wants to jump straight to implementation**: Stop. Redirect through sdd-specify → sdd-plan → sdd-execute first.
+- **New technical question after the spec exists (e.g., during sdd-plan)**: Re-invoke narrowly for that one decision — one more ADR, no full re-run.
+- **User requests gate bypass**: Explain that unapproved decisions leave no record of why a choice was made; offer to complete the short approval step.

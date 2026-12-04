@@ -176,3 +176,19 @@ Carry out the choice, then remove the worktree.
 
 **Pairs with:**
 - `sdd-superpowers:using-git` — merge commit message (Step 2.5) and worktree cleanup (Step 5, when in use)
+
+## Common Mistakes
+
+| Mistake | Fix |
+|---------|-----|
+| Proceeding with failing tests | Always verify tests before offering options |
+| Open-ended question instead of the 3 options | Present exactly the 3 options above, verbatim |
+| Cleaning up worktree for Option 2 or 3 | Only clean up for Option 1 (and confirmed discards), and only if a worktree was used |
+| Offering to discard because the feature "seems done" | The menu is complete as written; discard happens only when your human partner asks for it in so many words |
+| Deleting work without confirmation | Require typed "discard" for the discard flow |
+| Force-pushing without explicit request | Never force push unless user explicitly asked |
+| `git worktree remove --force` on refusal | The refusal means untracked files exist only there — show your human partner and ask, never force |
+
+## Announcement
+
+Announce at start: "I'm using the finishing-a-development-branch skill to complete this work."
