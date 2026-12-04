@@ -26,6 +26,6 @@ session cannot rediscover from code or git history alone.
 ## Hard Gates (when following SDD)
 
 - NO PLAN without an approved spec
-- NO TASKS without a plan
+- NO EXECUTION without a plan
 - NO CODE without a prior failing test
 - NO COMPLETION CLAIM without fresh verification evidence

@@ -22,7 +22,7 @@ All SDD git operations run through this skill. It enforces the convention in `do
 ## When to Use
 
 - Creating a feature branch for a new spec
-- Making a doc-first commit after tasks.md is written
+- Making a doc-first commit after plan.md is written
 - Making a per-task commit during `sdd-superpowers:sdd-execute`
 - Generating a merge commit message for `sdd-superpowers:finishing-a-development-branch`
 - Showing or verifying the git convention

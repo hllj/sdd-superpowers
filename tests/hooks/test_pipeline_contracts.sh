@@ -123,7 +123,7 @@ for s in sdd-tasks dispatching-parallel-agents requesting-code-review; do
 done
 absent skills/sdd-plan/data-model-template.md     "AC-12.2: data-model template removed"
 absent skills/sdd-plan/contracts-api-template.md  "AC-12.2: contracts template removed"
-stale=$(cd "${ROOT}" && grep -rlE 'sdd-tasks|dispatching-parallel-agents|requesting-code-review|data-model-template|contracts-api-template' skills agents hooks scripts README.md CLAUDE.md .claude/CLAUDE.md 2>/dev/null | tr '\n' ' ')
+stale=$(cd "${ROOT}" && grep -rlE 'tasks\.md|NO TASKS without|sdd-tasks|dispatching-parallel-agents|requesting-code-review|data-model-template|contracts-api-template' skills agents hooks scripts README.md CLAUDE.md .claude/CLAUDE.md 2>/dev/null | tr '\n' ' ')
 assert_empty "${stale}"                "AC-12.4: no stale references"
 assert_eq "$(jq -r .version "${ROOT}/.claude-plugin/plugin.json" 2>/dev/null)" "4.0.0" "AC-12.5: plugin.json 4.0.0"
 assert_eq "$(jq -r '.plugins[0].version // .version' "${ROOT}/.claude-plugin/marketplace.json" 2>/dev/null)" "4.0.0" "AC-12.5: marketplace.json 4.0.0"

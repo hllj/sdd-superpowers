@@ -125,7 +125,7 @@ If a task is still BLOCKED after context and the `model: opus` override:
 
 1. STOP the current task.
 2. Invoke `sdd-superpowers:sdd-spec-update` to classify PATCH / MINOR / MAJOR and version the spec.
-3. Propagate to `plan.md` as directed, then resume from the updated tasks. MAJOR: re-derive all waves.
+3. Propagate to `plan.md` as directed, then resume from the updated `plan.md` task blocks (completed ones stay recorded in the ledger). MAJOR: re-derive all waves.
 
 ## Integration
 
