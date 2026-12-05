@@ -148,4 +148,23 @@ assert_eq "$([[ -e "$MARK_TMP/sdd-stop-reminded-plain" ]] && echo marked || echo
 assert_eq "$(find "$SDD_P" -type f | wc -l | tr -d ' ')" "0" "034 contract: nothing written under the project"
 rm -rf "$MARK_TMP"
 
+# 034 review: remaining branches of the marker step
+EDGE_TMP=$(mktemp -d)
+EDGE_P="$EDGE_TMP/p"
+mkdir -p "$EDGE_P/docs/specs" "$EDGE_P/.claude"
+printf '| Trigger Skill | Custom Skill | Purpose |\n|---|---|---|\n| session-wrap | my:notify | tell |\n' > "$EDGE_P/.claude/integrations.md"
+wrap_input() { # <session>
+  jq -n --arg cwd "$EDGE_P" --arg sid "$1" '{hook_event_name:"PostToolUse",session_id:$sid,cwd:$cwd,tool_name:"Skill",tool_input:{skill:"session-wrap"}}'
+}
+OUT=$(TMPDIR="$EDGE_TMP" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$(wrap_input both)")
+assert_contains "$OUT" "my:notify" "034 contract: session-wrap still gets its integration offer"
+assert_eq "$([[ -e "$EDGE_TMP/sdd-stop-reminded-both" ]] && echo marked || echo none)" "marked" "034 contract: and the marker is created"
+TMPDIR="$EDGE_TMP" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$(wrap_input "")" > /dev/null
+assert_eq "$([[ -e "$EDGE_TMP/sdd-stop-reminded-" ]] && echo marked || echo none)" "none" "034 AC-2.1: no session_id: Skill hook creates no marker"
+OUT=$(TMPDIR="$EDGE_TMP/missing" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$(wrap_input ro)" 2>/dev/null); CODE=$?
+assert_eq "$CODE" "0" "034 contract: unwritable TMPDIR: exit 0"
+assert_contains "$OUT" "my:notify" "034 contract: unwritable TMPDIR: offer still printed"
+assert_eq "$(unset TMPDIR; source "$PLUGIN_ROOT/scripts/lib/reminder.sh"; reminder_marker s1)" "/tmp/sdd-stop-reminded-s1" "034 contract: marker falls back to /tmp"
+rm -rf "$EDGE_TMP"
+
 summarize

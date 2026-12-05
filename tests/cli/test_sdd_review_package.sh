@@ -114,4 +114,11 @@ USAGE_OUT=$("$(cd "$(dirname "$0")/../.." && pwd)/bin/sdd" review-package 2>&1)
 assert_eq "$?" "2" "034 AC-1.2: too few arguments: exit 2"
 assert_contains "$USAGE_OUT" "review-package <spec-dir|->" "034 AC-1.2: usage names the dash form"
 
+for args in "a" "a b" "a b c d e"; do
+  # shellcheck disable=SC2086 -- word splitting intended
+  OUT=$("$SCRIPT" review-package $args 2>&1); CODE=$?
+  assert_eq "$CODE" "2" "034 AC-1.2: '$args': exit 2"
+  assert_contains "$OUT" "review-package <spec-dir|->" "034 AC-1.2: '$args': names the dash form"
+done
+
 summarize
