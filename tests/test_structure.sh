@@ -19,17 +19,20 @@ echo "--- test_structure.sh ---"
 # Wave 2 skill authors: write the rule once in the owner's Gates using the keyword; if a keyword proves a
 # poor fit, change it here (and only here) in the same commit as the skill.
 # ====================================================================================================
-declare -A GATE_KEYWORD=(
-  [sdd-brainstorm]='ADR'                            # no specify until prd.md and every linked ADR are approved
-  [sdd-specify]='Status: Approved'                  # set only after the user approves; others say "approved spec"
-  [sdd-plan]='NEEDS CLARIFICATION'                  # no plan with an unapproved spec or open clarifications
-  [sdd-execute]='main/master'                       # never execute on main/master; Parallel mode never in-session
-  [sdd-review]='one fix pass'                       # one review, one fix pass, RED then GREEN
-  [finishing-a-development-branch]='evidence-check' # evidence gate before merge or PR
-  [session-wrap]='lesson'                           # no memory or lesson write without approval
-  [test-driven-development]='failing test'          # Iron Law: no code without a failing test
-  [verification-before-completion]='fresh evidence' # no completion claim without fresh evidence
-)
+# gate_keyword <skill>: a case table, because macOS bash 3.2 has no associative arrays.
+gate_keyword() {
+  case "$1" in
+    sdd-brainstorm) echo 'ADR' ;; # no specify until prd.md and every linked ADR are approved
+    sdd-specify) echo 'Status: Approved' ;; # set only after the user approves; others say "approved spec"
+    sdd-plan) echo 'NEEDS CLARIFICATION' ;; # no plan with an unapproved spec or open clarifications
+    sdd-execute) echo 'main/master' ;; # never execute on main/master; Parallel mode never in-session
+    sdd-review) echo 'one fix pass' ;; # one review, one fix pass, RED then GREEN
+    finishing-a-development-branch) echo 'evidence-check' ;; # evidence gate before merge or PR
+    session-wrap) echo 'lesson' ;; # no memory or lesson write without approval
+    test-driven-development) echo 'failing test' ;; # Iron Law: no code without a failing test
+    verification-before-completion) echo 'fresh evidence' ;; # no completion claim without fresh evidence
+  esac
+}
 GATE_OWNERS=(sdd-brainstorm sdd-specify sdd-plan sdd-execute sdd-review finishing-a-development-branch session-wrap test-driven-development verification-before-completion)
 
 SKILLS13=(sdd-workflow sdd-init sdd-integrations sdd-brainstorm sdd-specify sdd-plan sdd-execute sdd-review
@@ -52,7 +55,7 @@ md_files() { find "$@" -type f -name '*.md' 2>/dev/null | sort; }
 SHIPPED_MD=$(md_files "${ROOT}/skills" "${ROOT}/agents"; [[ -f "${ROOT}/README.md" ]] && echo "${ROOT}/README.md")
 
 # ===== Skill set (AC-1.1, AC-1.5, AC-1.6) =====
-ACTUAL=$(find "${ROOT}/skills" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort | tr '\n' ' ')
+ACTUAL=$(find "${ROOT}/skills" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; 2>/dev/null | sort | tr '\n' ' ')
 EXPECTED=$(printf '%s\n' "${SKILLS13[@]}" | sort | tr '\n' ' ')
 assert_eq "${ACTUAL}" "${EXPECTED}" "exactly 13 skill dirs"
 MISSING_MD=""; for s in "${SKILLS13[@]}"; do [[ -f "$(skill_md "${s}")" ]] || MISSING_MD+="${s} "; done
@@ -196,14 +199,14 @@ assert_eq "${STALE}" "" "no scripts/hooks/lib reference in rules, CLAUDE.md, con
 
 # RF5: each hard gate is stated once, in its owner's `## Gates`.
 for s in "${GATE_OWNERS[@]}"; do
-  G=$(gates_of "${s}"); K="${GATE_KEYWORD[${s}]}"
+  G=$(gates_of "${s}"); K="$(gate_keyword "${s}")"
   assert_eq "$([[ -n "${G}" ]] && printf '%s\n' "${G}" | grep -qF -- "${K}" && echo named || echo "Gates ${G:+present but }lacks '${K}'")" \
     "named" "each owner's Gates names its hard-gate keyword: ${s}"
 done
 RESTATED=""
 for owner in "${GATE_OWNERS[@]}"; do
   [[ -n "$(gates_of "${owner}")" ]] || RESTATED+="${owner}(no Gates) "      # keeps this check from passing vacuously
-  K="${GATE_KEYWORD[${owner}]}"
+  K="$(gate_keyword "${owner}")"
   for s in "${SKILLS13[@]}"; do
     [[ "${s}" == "${owner}" ]] && continue
     gates_of "${s}" | grep -qF -- "${K}" && RESTATED+="${s}:'${K}' "
@@ -255,16 +258,28 @@ grep -qF 'all enumerated branches resolved' "${REVIEW_REF}" 2>/dev/null && OK="r
 assert_eq "${OK}" "yes" "unsupported coverage still meets branch-threshold"
 
 # Pins as in v5.0.0: "<model>|<effort>" ("-" when unpinned).
-declare -A PINS=(
-  [sdd-workflow]='-|-' [sdd-init]='-|-' [sdd-integrations]='-|-' [sdd-brainstorm]='opus|high' [sdd-specify]='opus|-'
-  [sdd-plan]='opus|high' [sdd-execute]='-|high' [sdd-review]='-|-' [finishing-a-development-branch]='sonnet|high'
-  [session-wrap]='-|-' [test-driven-development]='sonnet|high' [systematic-debugging]='sonnet|high'
-  [verification-before-completion]='-|-'
-)
+# pin_of <skill>: a case table, because macOS bash 3.2 has no associative arrays.
+pin_of() {
+  case "$1" in
+    sdd-workflow) echo '-|-' ;;
+    sdd-init) echo '-|-' ;;
+    sdd-integrations) echo '-|-' ;;
+    sdd-brainstorm) echo 'opus|high' ;;
+    sdd-specify) echo 'opus|-' ;;
+    sdd-plan) echo 'opus|high' ;;
+    sdd-execute) echo '-|high' ;;
+    sdd-review) echo '-|-' ;;
+    finishing-a-development-branch) echo 'sonnet|high' ;;
+    session-wrap) echo '-|-' ;;
+    test-driven-development) echo 'sonnet|high' ;;
+    systematic-debugging) echo 'sonnet|high' ;;
+    verification-before-completion) echo '-|-' ;;
+  esac
+}
 BAD=""
 for s in "${SKILLS13[@]}"; do
   M=$(fm_get "$(skill_md "${s}")" model); E=$(fm_get "$(skill_md "${s}")" effort)
-  [[ "${M:--}|${E:--}" == "${PINS[${s}]}" ]] || BAD+="${s}(${M:--}|${E:--}) "
+  [[ "${M:--}|${E:--}" == "$(pin_of "${s}")" ]] || BAD+="${s}(${M:--}|${E:--}) "
 done
 assert_eq "${BAD}" "" "skill model pins unchanged"
 

@@ -14,7 +14,7 @@ repo_with_031() {
   SDD_CWD="${REPO}"
 }
 branch_now()  { g rev-parse --abbrev-ref HEAD; }
-spec_dirs()   { find "${REPO}/docs/specs" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | tr '\n' ' '; }
+spec_dirs()   { find "${REPO}/docs/specs" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | tr '\n' ' '; }
 branch_list() { g for-each-ref --format='%(refname:short)' refs/heads refs/remotes | sort | tr '\n' ' '; }
 
 # --- on master: directory, identity line, branch, printed path
@@ -104,7 +104,7 @@ assert_eq "$(spec_dirs)" "031-old " "detached HEAD → nothing created"
 new_tmp; mkdir -p "${TMP}/docs/specs/031-old"
 SDD_CWD="${TMP}" run_sdd new my-feature
 assert_eq "${CODE}" "1" "outside git repo → exit 1"
-assert_eq "$(find "${TMP}/docs/specs" -mindepth 1 -maxdepth 1 -type d -printf '%f ')" "031-old " "outside git repo → nothing created"
+assert_eq "$(find "${TMP}/docs/specs" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | tr '\n' ' ')" "031-old " "outside git repo → nothing created"
 
 # --- branch creation failing leaves nothing created (a pre-commit-style hook cannot stop `git switch -c`; a
 # read-only refs dir does)

@@ -6,6 +6,19 @@ ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 TOTAL_PASS=0; TOTAL_FAIL=0
 FAILED=()
 
+# run_test_file <path>: a test file that never reaches summarize has aborted, whatever it exits with
+# (bash 3.2 exits 0 on some fatal errors).
+run_test_file() {
+  local output status=0
+  output=$(bash "$1" 2>&1) || status=$?
+  printf '%s\n' "${output}"
+  if ! grep -q '^Results: ' <<< "${output}"; then
+    echo "  FAIL: $(basename "$1") aborted before summarize"
+    return 1
+  fi
+  return "${status}"
+}
+
 # run_one <label> <command…>: runs the command, counts the file, remembers failures.
 run_one() {
   local label="$1" exit_code=0; shift
@@ -17,7 +30,7 @@ run_one() {
 
 shopt -s nullglob
 for test_file in "$SCRIPT_DIR"/test_*.sh "$ROOT"/tests/cli/test_*.sh "$ROOT"/tests/test_structure.sh; do
-  run_one "$(basename "$test_file")" bash "$test_file"
+  run_one "$(basename "$test_file")" run_test_file "$test_file"
 done
 run_one "sdd lint skills" "$ROOT/bin/sdd" lint skills
 
