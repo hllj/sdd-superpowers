@@ -213,8 +213,14 @@ Hooks run automatically, so a gate can't be skipped by a distracted session or a
 Users receive a new release only when the version changes. A commit pushed without a version bump is not delivered to them.
 
 1. Branch from `master`.
-2. Set the same new version in `.claude-plugin/plugin.json` (`version`) and `.claude-plugin/marketplace.json` (`plugins[0].version`). If they differ, `plugin.json` wins. Bump MINOR for a new skill, and MAJOR for a breaking hook or skill API change.
-3. Update the expected version in `tests/test_structure.sh`, and add a `CHANGELOG.md` section.
+2. Set the new version, replacing `X.Y.Z`. Bump MINOR for a new skill, and MAJOR for a breaking hook or skill API change:
+
+   ```bash
+   scripts/bump-version.sh X.Y.Z
+   ```
+
+   It updates `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and the expected version in `tests/test_structure.sh`. `scripts/bump-version.sh --check` reports whether they agree.
+3. Add a `CHANGELOG.md` section.
 4. Validate and test:
 
    ```bash

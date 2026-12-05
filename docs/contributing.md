@@ -102,6 +102,7 @@ Every failure prints a one-line reason to stderr. `sdd status` and `sdd steering
 |---|---|
 | `tests/hooks/test_<hook>.sh` | One per hook script; fixtures in `tests/hooks/fixtures/` |
 | `tests/cli/test_sdd_<subcommand>.sh` | One per subcommand; fixtures in `tests/cli/fixtures/` |
+| `tests/cli/test_bump_version.sh` | The release script `scripts/bump-version.sh` |
 | `tests/test_structure.sh` | Skill set and shape, agent pins, manifests, changelog and docs |
 
 Tests check structure and behaviour, never wording. Each test file:
