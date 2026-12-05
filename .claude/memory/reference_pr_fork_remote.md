@@ -1,19 +1,16 @@
 ---
 name: reference-pr-fork-remote
-description: PRs for this repo push the feature branch to the `fork` remote and target hllj/sdd-superpowers master; the desktop app cannot bind them
+description: Push feature branches to origin (hllj/sdd-superpowers) and PR into master; there is no fork remote; the local plugin marketplace reads this folder, so check out master before updating the plugin
 metadata:
   type: reference
 ---
 
-This checkout has two remotes:
-- `origin`: `hllj/sdd-superpowers`, the upstream. `master` tracks `origin/master`.
-- `fork`: `hop-bui-renesas/sdd-superpowers`, the user's fork.
+As of 2026-12-05 this checkout has one remote, `origin` (`hllj/sdd-superpowers`). The earlier `fork` remote no longer exists.
 
-Feature branches 026, 027, 028, and 030 were each pushed to `fork` and opened as PRs from `hop-bui-renesas:<branch>` into `hllj/sdd-superpowers` `master`. Examples: #49–#51 and #62.
+**PRs:** push with `git push -u origin <branch>`, then `gh pr create --base master`. The desktop app can bind these PRs and read their CI.
 
-**Why:** the user's GitHub account works through the fork, and the upstream repo receives cross-fork PRs. The desktop app's `bind_pr` refuses these PRs ("not a repository this session works in"), so PR/CI status has to be read with `gh pr checks <n> --repo hllj/sdd-superpowers`.
+**Plugin update on this machine:** the `sdd-superpowers-local` marketplace reads directly from this repo folder, so the installed version is whatever is checked out.
 
-**How to apply:** for "push and create PR":
-1. Push with `git push -u fork <branch>`.
-2. Create the PR with `gh pr create --repo hllj/sdd-superpowers --base master --head hop-bui-renesas:<branch>`.
-3. Don't retry `bind_pr`. Read CI once with `gh` and don't poll.
+**How to apply:** check out `master` at the wanted commit first, then run:
+1. `claude plugin marketplace update sdd-superpowers-local`
+2. `claude plugin update sdd-superpowers@sdd-superpowers-local --scope local`
