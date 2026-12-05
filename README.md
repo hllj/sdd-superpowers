@@ -52,7 +52,7 @@ Small tasks, like typos, config tweaks or questions, skip the pipeline.
 
 ## Install and update
 
-The marketplace in this repository is named `sdd-superpowers-local`.
+This plugin is distributed from this GitHub repository only. It is no longer listed in Anthropic's plugin directory (delisted on 2026-12-05). The marketplace in this repository is named `sdd-superpowers-local`.
 
 One command adds the marketplace and installs the plugin (needs a recent Claude Code; tested on 2.1.327):
 
@@ -60,7 +60,7 @@ One command adds the marketplace and installs the plugin (needs a recent Claude 
 claude plugin install sdd-superpowers --marketplace hllj/sdd-superpowers
 ```
 
-Always name the source. A bare `claude plugin install sdd-superpowers` installs from Anthropic's plugin directory, which listed the older 3.2.0 on 2026-12-05. `hllj/sdd-superpowers` alone is a marketplace source, not a plugin name.
+Always name the source: do not rely on a bare `claude plugin install sdd-superpowers`. `hllj/sdd-superpowers` alone is a marketplace source, not a plugin name.
 
 The same tasks step by step, in your shell:
 
@@ -80,9 +80,9 @@ The same tasks step by step, in your shell:
 - To stay on one release, add the marketplace at a tag: `claude plugin marketplace add hllj/sdd-superpowers#v5.0.1`. Remove the marketplace first if you already added it.
 - Without a GitHub SSH key, Claude Code clones over HTTPS. If it tries SSH and fails, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
-### Moving from Anthropic's plugin directory
+### If you installed from Anthropic's plugin directory
 
-If `claude plugin list` shows `sdd-superpowers@anthropic-plugin-directory`, the update commands above do not apply to that copy. Remove it first, so that two copies do not run their hooks side by side:
+The directory copy is the old 3.2.0. It no longer gets updates, and the directory may remove it. If `claude plugin list` shows `sdd-superpowers@anthropic-plugin-directory`, remove it first, so that two copies do not run their hooks side by side:
 
 ```bash
 claude plugin uninstall sdd-superpowers@anthropic-plugin-directory
@@ -94,7 +94,9 @@ Then install from this repository:
 claude plugin install sdd-superpowers --marketplace hllj/sdd-superpowers
 ```
 
-Restart Claude Code, and check that `claude plugin list` shows one `sdd-superpowers` entry. If you installed with a `--scope` other than `user`, pass the same `--scope` to the uninstall command.
+Restart Claude Code, and check that `claude plugin list` shows one `sdd-superpowers` entry. If you installed with a `--scope` other than `user`, pass the same `--scope` to the uninstall command. If you added it through the desktop app or claude.ai, remove it there first.
+
+Your project files (`docs/specs/`, `.claude/memory/`) stay where they are. Versions 4.0.0 and 5.0.0 changed the workflow a lot since 3.2.0; read [CHANGELOG.md](CHANGELOG.md) before you continue a feature.
 
 ## How it works
 
@@ -249,7 +251,7 @@ Users receive a new release only when the version changes. A commit pushed witho
 
 8. Check it as a user would: run the two update commands, then `claude plugin list`.
 
-`claude plugin validate` currently warns that the plugin has no icon. That matters only for the public plugin directory, and it makes `--strict` fail. `claude plugin tag` creates tags named `sdd-superpowers--vX.Y.Z`, which are needed only if another plugin declares a version dependency on this one; this project uses `vX.Y.Z`.
+`claude plugin validate` currently warns that the plugin has no icon. An icon is not needed to install from this repository, but the warning makes `--strict` fail. `claude plugin tag` creates tags named `sdd-superpowers--vX.Y.Z`, which are needed only if another plugin declares a version dependency on this one; this project uses `vX.Y.Z`.
 
 ## Contributing
 
