@@ -146,7 +146,9 @@ sequenceDiagram
 | No completion claim without fresh verification | `verification-before-completion` |
 | No merge without `evidence.md` reading `**Status:** PASS` | `finishing-a-development-branch` and the merge hook |
 
-PASS needs branch coverage at or above the project's threshold (default 90%), a test or Ruling for every uncovered branch, and your approval.
+PASS needs branch coverage at or above the project's threshold (default 90%), a test or Ruling for every uncovered branch, and your approval. It covers the commit named on the `**SHA:**` line of `evidence.md`: a later change outside the spec directory, `docs/lessons/` or `.claude/memory/` needs a new review.
+
+The hooks find a feature's spec from its branch name: `NNN-slug`, `<type>/NNN-slug` or `<type>/TICKET-slug`. The merge hook is a guard for the agent, not branch protection: merges made in the web UI are not checked.
 
 ## Skills and agents
 
@@ -201,7 +203,7 @@ Hooks run automatically, so a gate can't be skipped by a distracted session or a
 | `PreToolUse` Write `plan.md` | Blocks the plan unless `spec.md` is `Approved` |
 | `PreToolUse` Write or Edit | Records that this session wrote files |
 | `PostToolUse` Write memory file | Checks frontmatter and the `MEMORY.md` index entry |
-| `PreToolUse` Bash `git merge` | Blocks merging a feature into main/master without PASS evidence |
+| `PreToolUse` Bash `git merge`, `git pull`, `gh pr merge` | Blocks merging a feature without PASS evidence; `gh pr merge` needs the branch name, not a number or URL |
 | `SubagentStart` | Gives the 3 SDD agents the active spec, phase and handoff |
 | `Stop` | After a session with writes, reminds the agent to verify and run `session-wrap` |
 

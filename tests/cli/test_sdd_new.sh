@@ -45,6 +45,15 @@ run_sdd new my-feature
 assert_eq "${CODE}" "0" "on a correctly named branch: exit 0"
 assert_eq "${ERR}" "" "on a correctly named branch: no warning"
 
+for b in feat/032-my-feature feat/ABC-7-my-feature; do
+  repo_with_031
+  g checkout -q -b "$b"
+  run_sdd new my-feature
+  assert_eq "${CODE}" "0" "on $b: exit 0"
+  assert_eq "${OUT}" "docs/specs/032-my-feature" "on $b: spec dir"
+  assert_eq "${ERR}" "" "on $b: matches the convention, no warning"
+done
+
 # --- invalid slug: exit 2, nothing created
 repo_with_031
 BAD_SLUG=0

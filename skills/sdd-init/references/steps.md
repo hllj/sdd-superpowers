@@ -50,6 +50,8 @@ Ask one at a time; defaults in parentheses.
 
 Derive `branch_pattern` as a POSIX regex: `NNN-slug` is `^[0-9]+-[a-z0-9-]+$`; the prefixed forms add `(feat|fix|docs|chore|refactor|test)/` and, for tickets, `[A-Z]+-[0-9]+-`. Show a custom pattern's regex for confirmation.
 
+Hooks find a spec from `NNN-slug`, `<type>/NNN-slug` or `<type>/TICKET-slug` (the slug must equal the spec's). With a custom pattern, say they get no spec context and the merge hook cannot check it.
+
 ## Aborting
 
 Leaving before the first write leaves no files. After the first write, finish the scaffold without pausing, except for the existing-`.claude/CLAUDE.md` choice.
