@@ -8,7 +8,7 @@ description: Use when implementation claims to be complete and needs a final rev
 ## Steps
 
 1. Find the merge base. Read `coverage-command`, `coverage-format` and `branch-threshold` (default 90) from the test-strategy steering file.
-2. Run `sdd review-package <spec-dir> <merge-base> HEAD [coverage-file]`. With no spec, pass the diff only and skip the AC matrix.
+2. Run `sdd review-package <spec-dir> <merge-base> HEAD [coverage-file]`. With no spec, pass `-` as `<spec-dir>`, skip the AC matrix, write no `evidence.md` and stop after reporting.
 3. Dispatch one `code-reviewer` agent with the package path.
 4. Triage findings and run the single fix pass: read [fix-pass.md](references/fix-pass.md).
 5. Re-run the tests and coverage. Copy [evidence.md](templates/evidence.md) to the spec directory and fill it from fresh output.
@@ -25,6 +25,6 @@ description: Use when implementation claims to be complete and needs a final rev
 
 ## References
 
-- [review.md](references/review.md): read for the reviewer's report contents, the unsupported-coverage case and progress lines.
+- [review.md](references/review.md): reviewer report, unsupported coverage, progress lines.
 - [fix-pass.md](references/fix-pass.md): read when triaging and fixing findings.
 - [evidence.md](templates/evidence.md): the evidence file to copy and fill.

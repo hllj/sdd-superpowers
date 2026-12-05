@@ -363,4 +363,14 @@ assert_eq "${BAD}" "" "steering loaded-by lists only existing skills"
 grep -qF '**SHA:**' "${ROOT}/skills/sdd-review/templates/evidence.md"
 assert_eq "$?" "0" "evidence template has the SHA line"
 
+# 033 Story 3: no skill step is left open
+has_in() { grep -qF -- "$2" "${ROOT}/$1" && echo yes || echo no; }
+assert_eq "$(has_in skills/sdd-execute/SKILL.md 'commit the spec directory by name')" "yes" "033 AC-3.1: execute commits the spec documents"
+assert_eq "$(has_in skills/sdd-review/SKILL.md 'pass `-` as `<spec-dir>`')" "yes" "033 AC-3.3: review with no spec passes -"
+assert_eq "$(has_in skills/sdd-review/SKILL.md 'write no `evidence.md`')" "yes" "033 AC-3.3: review with no spec writes no evidence"
+assert_eq "$(has_in agents/implementer.md 'ask before starting')" "no" "033 AC-3.4: implementer is not told to ask"
+assert_eq "$(has_in agents/implementer.md 'report NEEDS_CONTEXT')" "yes" "033 AC-3.4: implementer reports NEEDS_CONTEXT"
+assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'send the user to')" "no" "033 AC-3.5: finishing does not hand the user a skill"
+assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'invoke `sdd-superpowers:sdd-review`')" "yes" "033 AC-3.5: finishing invokes sdd-review"
+
 summarize

@@ -40,6 +40,15 @@ mv "$SPEC/plan.md" "$TMP/plan.bak"
 C=$(cd "$TMP" && cat "$("$SCRIPT" review-package "$SPEC" "$BASE" "$HEAD_SHA" 2>/dev/null)" 2>/dev/null)
 assert_contains "$C" "bounded" "AC-6.1: bounded package notes mini-spec ACs replace plan"
 
+# 033 AC-3.2: "-" means there is no spec
+OUT=$(cd "$TMP" && "$SCRIPT" review-package - "$BASE" "$HEAD_SHA" 2>/dev/null); CODE=$?
+assert_eq "$CODE" "0" "033 AC-3.2: exits 0 with no spec"
+C=$(cat "$OUT" 2>/dev/null)
+assert_contains "$C" "a.sh" "033 AC-3.2: package contains the diff"
+for h in Spec Plan "Review Focus"; do
+  assert_eq "$(awk -v h="## $h" '$0==h{f=1;next} f&&NF{print;exit}' <<< "$C")" "not provided" "033 AC-3.2: ## $h is not provided"
+done
+
 # AC-6.2: empty range
 rm -f "$(g rev-parse --absolute-git-dir)"/sdd-review-package-*
 (cd "$TMP" && "$SCRIPT" review-package "$SPEC" "$HEAD_SHA" "$HEAD_SHA" >/dev/null 2>&1); CODE=$?
