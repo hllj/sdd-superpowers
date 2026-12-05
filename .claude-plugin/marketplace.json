@@ -5,7 +5,7 @@
       "name": "sdd-superpowers",
       "source": "./",
       "description": "Specification-Driven Development (SDD) for Claude Code: write specs first, generate code from them. Lean evidence pipeline: classify (spike/bounded/architectural) → brainstorm/specify (opus, spec-challenger) → contract-level plan with waves → execute (parallel sonnet implementers in worktrees, or native) → single opus review with evidence.md → evidence-gated merge.",
-      "version": "6.0.1"
+      "version": "6.0.2"
     }
   ],
   "owner": {
