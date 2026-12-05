@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/session-start.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/session-start.sh\"",
             "timeout": 10
           }
         ]
@@ -17,12 +17,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-plan-gate.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-plan-gate.sh\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-edit-state.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-edit-state.sh\"",
             "timeout": 5
           }
         ]
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-bash-merge-evidence-gate.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-bash-merge-evidence-gate.sh\"",
             "timeout": 5
           }
         ]
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-edit-state.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-edit-state.sh\"",
             "timeout": 5
           }
         ]
@@ -54,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/post-write-memory-validate.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/post-write-memory-validate.sh\"",
             "timeout": 5
           }
         ]
@@ -64,7 +64,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/post-skill-integration-check.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/post-skill-integration-check.sh\"",
             "timeout": 10
           }
         ]
@@ -76,7 +76,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/subagent-start.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/subagent-start.sh\"",
             "timeout": 5
           }
         ]
@@ -87,7 +87,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/stop.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/stop.sh\"",
             "timeout": 5
           }
         ]
