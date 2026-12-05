@@ -8,10 +8,11 @@ The plugin was inspired by [superpowers](https://github.com/obra/superpowers).
 
 ## Quickstart
 
-1. Install the plugin:
+1. Add this repository as a marketplace and install the plugin (see [Install and update](#install-and-update)):
 
    ```bash
-   /plugin install sdd-superpowers@superpowers-marketplace   # or: /plugin install sdd-superpowers
+   claude plugin marketplace add hllj/sdd-superpowers
+   claude plugin install sdd-superpowers@sdd-superpowers-local
    ```
 
 2. Open Claude Code in your project and set it up once:
@@ -48,6 +49,36 @@ The plugin was inspired by [superpowers](https://github.com/obra/superpowers).
    The agent reads `docs/specs/NNN-slug/progress.md` and resumes at the right phase.
 
 Small tasks, like typos, config tweaks or questions, skip the pipeline.
+
+## Install and update
+
+The marketplace in this repository is named `sdd-superpowers-local`.
+
+One command adds the marketplace and installs the plugin (needs a recent Claude Code; tested on 2.1.327):
+
+```bash
+claude plugin install sdd-superpowers --marketplace hllj/sdd-superpowers
+```
+
+Always name the source. A bare `claude plugin install sdd-superpowers` installs from Anthropic's plugin directory, which listed the older 3.2.0 on 2026-12-05. `hllj/sdd-superpowers` alone is a marketplace source, not a plugin name.
+
+The same tasks step by step, in your shell:
+
+| Task | Command |
+|---|---|
+| Add the marketplace | `claude plugin marketplace add hllj/sdd-superpowers` |
+| Install | `claude plugin install sdd-superpowers@sdd-superpowers-local` |
+| Check the installed version | `claude plugin list` |
+| Update, step 1: refresh the marketplace | `claude plugin marketplace update sdd-superpowers-local` |
+| Update, step 2: update the plugin | `claude plugin update sdd-superpowers@sdd-superpowers-local` |
+| Uninstall | `claude plugin uninstall sdd-superpowers@sdd-superpowers-local` |
+
+- Restart Claude Code after installing or updating.
+- Auto-update is off by default for third-party marketplaces. Turn it on in `/plugin` under **Marketplaces**, or update by hand.
+- Inside a session, `/plugin` opens the same actions as menus.
+- In the desktop app's Code tab, use **+**, then **Add plugins**. Cloud sessions do not see plugins installed on your computer.
+- To stay on one release, add the marketplace at a tag: `claude plugin marketplace add hllj/sdd-superpowers#v5.0.1`. Remove the marketplace first if you already added it.
+- Without a GitHub SSH key, Claude Code clones over HTTPS. If it tries SSH and fails, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
 ## How it works
 
@@ -160,6 +191,43 @@ Hooks run automatically, so a gate can't be skipped by a distracted session or a
 
 - Claude Code 2.1.91 or later: the first version that puts a plugin's `bin/` directory on the Bash tool PATH, which the plugin's agent tool needs.
 - `git`, `bash` and `jq`.
+
+## Releasing
+
+Users receive a new release only when the version changes. A commit pushed without a version bump is not delivered to them.
+
+1. Branch from `master`.
+2. Set the same new version in `.claude-plugin/plugin.json` (`version`) and `.claude-plugin/marketplace.json` (`plugins[0].version`). If they differ, `plugin.json` wins. Bump MINOR for a new skill, and MAJOR for a breaking hook or skill API change.
+3. Update the expected version in `tests/test_structure.sh`, and add a `CHANGELOG.md` section.
+4. Validate and test:
+
+   ```bash
+   claude plugin validate .
+   ```
+
+   ```bash
+   bash tests/hooks/run_all.sh
+   ```
+
+5. Try the working copy in a session before publishing. It replaces the installed copy for that session only:
+
+   ```bash
+   claude --plugin-dir .
+   ```
+
+6. Open a PR, wait for CI on Linux and macOS, then merge.
+7. Tag the merged commit and publish the release, replacing `X.Y.Z`:
+
+   ```bash
+   git fetch origin
+   git tag vX.Y.Z origin/master
+   git push origin vX.Y.Z
+   gh release create vX.Y.Z --verify-tag --title vX.Y.Z --notes "See CHANGELOG.md"
+   ```
+
+8. Check it as a user would: run the two update commands, then `claude plugin list`.
+
+`claude plugin validate` currently warns that the plugin has no icon. That matters only for the public plugin directory, and it makes `--strict` fail. `claude plugin tag` creates tags named `sdd-superpowers--vX.Y.Z`, which are needed only if another plugin declares a version dependency on this one; this project uses `vX.Y.Z`.
 
 ## Contributing
 

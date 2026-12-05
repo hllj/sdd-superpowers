@@ -131,7 +131,4 @@ docs/lessons/          lessons from session-wrap
 
 ## Releasing
 
-1. Bump the version in both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. Bump MINOR for a new skill, and MAJOR for a breaking hook or skill API change.
-2. Add a `CHANGELOG.md` section.
-3. Run the suite.
-4. Tag the release.
+See [Releasing](../README.md#releasing) in the README.
