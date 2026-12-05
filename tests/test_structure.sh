@@ -291,7 +291,7 @@ EXPECTED_TRIPLES=$(printf '%s\n' \
   'PreToolUse@@Bash@@pre-bash-merge-evidence-gate.sh' 'PreToolUse@@Edit@@pre-write-edit-state.sh' \
   'PostToolUse@@Write@@post-write-memory-validate.sh' 'PostToolUse@@Skill@@post-skill-integration-check.sh' \
   'SubagentStart@@^(sdd-superpowers:)?(implementer|spec-challenger|code-reviewer)$@@subagent-start.sh' \
-  'Stop@@@@stop.sh' | sort | tr '\n' ' ')
+  'PreToolUse@@Edit@@pre-write-plan-gate.sh' 'Stop@@@@stop.sh' | sort | tr '\n' ' ')
 assert_eq "${HOOK_TRIPLES}" "${EXPECTED_TRIPLES}" "hooks.json: same 8 scripts, anchored SubagentStart matcher"
 
 LEFTOVER=""
@@ -362,5 +362,21 @@ done
 assert_eq "${BAD}" "" "steering loaded-by lists only existing skills"
 grep -qF '**SHA:**' "${ROOT}/skills/sdd-review/templates/evidence.md"
 assert_eq "$?" "0" "evidence template has the SHA line"
+
+# 033 Story 3: no skill step is left open
+has_in() { grep -qF -- "$2" "${ROOT}/$1" && echo yes || echo no; }
+assert_eq "$(has_in skills/sdd-execute/SKILL.md 'commit the spec directory by name')" "yes" "033 AC-3.1: execute commits the spec documents"
+assert_eq "$(has_in skills/sdd-review/SKILL.md 'pass `-` as `<spec-dir>`')" "yes" "033 AC-3.3: review with no spec passes -"
+assert_eq "$(has_in skills/sdd-review/SKILL.md 'write no `evidence.md`')" "yes" "033 AC-3.3: review with no spec writes no evidence"
+assert_eq "$(has_in agents/implementer.md 'ask before starting')" "no" "033 AC-3.4: implementer is not told to ask"
+assert_eq "$(has_in agents/implementer.md 'report NEEDS_CONTEXT')" "yes" "033 AC-3.4: implementer reports NEEDS_CONTEXT"
+assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'send the user to')" "no" "033 AC-3.5: finishing does not hand the user a skill"
+assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'invoke `sdd-superpowers:sdd-review`')" "yes" "033 AC-3.5: finishing invokes sdd-review"
+
+# 033 review fixes M1 and M2
+REVIEW_STEPS=$(section "$(skill_md sdd-review)" '## Steps')
+assert_eq "$(grep '^2\.' <<< "${REVIEW_STEPS}" | grep -c 'stop')" "0" "033 M1: step 2 does not stop a no-spec review before the reviewer"
+assert_eq "$(grep '^3\.' <<< "${REVIEW_STEPS}" | grep -c 'write no `evidence.md`')" "1" "033 M1: the stop comes after the dispatch"
+assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'without dispatching a second reviewer')" "yes" "033 M2: a failed evidence check does not trigger a second review"
 
 summarize

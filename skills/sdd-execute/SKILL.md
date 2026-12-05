@@ -11,7 +11,7 @@ effort: high
 1. Run `sdd steering sdd-execute` and read it silently.
 2. Check the current branch; stop on main/master. Run the suite; stop if the baseline fails.
 3. Read `plan.md` and `spec.md`. No plan but an approved bounded spec: Native, each AC a task. Otherwise halt.
-4. Append `Phase: execute — started`.
+4. Append `Phase: execute — started`, then commit the spec directory by name.
 5. Take the mode from the plan's `Ruling:` line. Follow parallel.md or native.md.
 6. After each task, write its `Task` line. On failure use `sdd-superpowers:systematic-debugging`, and escalate per [dispatch.md](references/dispatch.md).
 7. When all tasks pass, run `sdd-superpowers:verification-before-completion`, then append `Phase: execute — complete`.
@@ -29,7 +29,7 @@ effort: high
 
 ## References
 
-- [references/parallel.md](references/parallel.md): Parallel mode; wave check, worktrees, integration, Progress lines.
-- [references/native.md](references/native.md): Native mode steps.
+- [references/parallel.md](references/parallel.md): Parallel mode.
+- [references/native.md](references/native.md): Native mode.
 - [references/dispatch.md](references/dispatch.md): before any dispatch; the shape, status handling, escalation.
 - [references/git.md](references/git.md): before the first commit; convention, staging, worktree setup.

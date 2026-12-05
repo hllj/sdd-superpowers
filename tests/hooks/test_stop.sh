@@ -11,6 +11,7 @@ echo "--- test_stop.sh ---"
 TMP=$(mktemp -d)
 mkdir -p "$TMP/docs/specs"
 SESSION_ID="test-stop-session-$$"
+trap 'rm -f "${TMPDIR:-/tmp}"/sdd-st*"${SESSION_ID}"*' EXIT
 STATE_FILE="${TMPDIR:-/tmp}/sdd-state-${SESSION_ID}.json"
 
 make_state_input() {
@@ -51,17 +52,24 @@ else
   PASS=$((PASS + 1)); echo "  PASS: AC-6.3: state file removed after Stop"
 fi
 
-# AC-4.3: output uses top-level systemMessage, not hookSpecificOutput
-SESSION_ID_43="${SESSION_ID}-ac43"
-STATE_FILE_43="${TMPDIR:-/tmp}/sdd-state-${SESSION_ID_43}.json"
-INPUT_W43=$(make_state_input "$TMP" "$SESSION_ID_43" "Write")
-CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STATE_SETTER" <<< "$INPUT_W43" > /dev/null
-INPUT43=$(make_stop_input "$TMP" "$SESSION_ID_43")
-OUTPUT43=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$INPUT43")
-HAS_SYS=$(echo "$OUTPUT43" | jq 'has("systemMessage")' 2>/dev/null || echo "false")
-assert_eq "$HAS_SYS" "true" "AC-4.3: output JSON has top-level systemMessage key"
-HAS_HOOK=$(echo "$OUTPUT43" | jq 'has("hookSpecificOutput")' 2>/dev/null || echo "false")
-assert_eq "$HAS_HOOK" "false" "AC-4.3: output JSON has no hookSpecificOutput key"
+# 033 AC-1.1: the reminder reaches the agent through additionalContext
+arm() { CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STATE_SETTER" <<< "$(make_state_input "$TMP" "$1" "Write")" > /dev/null; }
+stop_run() { CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$(make_stop_input "$TMP" "$1")"; }
+SID="${SESSION_ID}-ac11"; arm "$SID"; OUT=$(stop_run "$SID")
+assert_json_field "$OUT" '.hookSpecificOutput.hookEventName' "Stop" "033 AC-1.1: hookEventName is Stop"
+assert_contains "$(jq -r '.hookSpecificOutput.additionalContext // empty' <<< "$OUT")" "session-wrap" "033 AC-1.1: additionalContext carries the reminder"
+assert_eq "$(jq 'has("systemMessage")' <<< "$OUT")" "false" "033 AC-1.1: no systemMessage"
+# AC-1.4
+assert_contains "$OUT" "If the work is finished" "033 AC-1.4: wrap is conditional"
+assert_eq "$(grep -c 'Session end' <<< "$OUT")" "0" "033 AC-1.4: does not claim the session ended"
+# AC-1.2: once per session
+arm "$SID"
+assert_empty "$(stop_run "$SID")" "033 AC-1.2: second write in a reminded session is silent"
+# AC-1.3: stop_hook_active is silent and does not consume the reminder
+SID="${SESSION_ID}-ac13"; arm "$SID"
+OUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$(make_stop_input "$TMP" "$SID" | jq '.stop_hook_active=true')")
+assert_empty "$OUT" "033 AC-1.3: silent while stop_hook_active"
+assert_contains "$(stop_run "$SID")" "session-wrap" "033 AC-1.3: the session still gets its reminder"
 
 # FR-8: State setter fires on Edit too
 SESSION_ID2="${SESSION_ID}-edit"
@@ -80,7 +88,7 @@ INPUT_W41=$(make_state_input "$TMP" "$SESSION_ID_41" "Write")
 CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STATE_SETTER" <<< "$INPUT_W41" > /dev/null
 INPUT41=$(make_stop_input "$TMP" "$SESSION_ID_41")
 OUTPUT41=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$INPUT41")
-MSG41=$(echo "$OUTPUT41" | jq -r '.systemMessage // empty')
+MSG41=$(echo "$OUTPUT41" | jq -r '.hookSpecificOutput.additionalContext // empty')
 assert_contains "$MSG41" "feedback" \
   "AC-4.1: stop message mentions feedback type"
 assert_contains "$MSG41" "project" \
@@ -98,7 +106,7 @@ assert_contains "$MSG41" "session-wrap" \
 FIX="$SCRIPT_DIR/fixtures"
 HANDOFF_SENTENCE="append a Handoff via session-wrap"
 # The Stop message exactly as it is today, when no handoff reminder applies.
-BASE_MSG=$'Session end — invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done.'
+BASE_MSG=$'SDD reminder. If the work is finished, invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done. If the work is not finished, carry on and ignore this.'
 
 # stop_message <project-root> <branch> <suffix>: arm had_writes, run Stop, print systemMessage
 stop_message() {
@@ -107,7 +115,7 @@ stop_message() {
   CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STATE_SETTER" <<< "$(make_state_input "$root" "$sid" "Write")" > /dev/null
   inp=$(make_stop_input "$root" "$sid")
   (cd "$root" && export FAKE_BRANCH="$branch"; git() { echo "$FAKE_BRANCH"; }; export -f git; \
-   CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$inp") | jq -r '.systemMessage // empty'
+   CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$inp") | jq -r '.hookSpecificOutput.additionalContext // empty'
   rm -f "$state"
 }
 

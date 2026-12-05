@@ -22,7 +22,7 @@ The dispatch prompt gives: a brief path, prior decisions, worktree, base SHA, an
 
 ## Steps
 
-1. If requirements, dependencies, or acceptance criteria are unclear, ask before starting. Do not guess.
+1. If requirements, dependencies, or acceptance criteria are unclear, report NEEDS_CONTEXT before starting. Do not guess.
 2. Follow `sdd-superpowers:test-driven-development`: failing test first (RED), then implement (GREEN). For prose or config, use a grep-based RED then GREEN.
 3. Implement exactly what the brief specifies, following existing patterns.
 4. Run the project's FULL test suite. Name every failure, marked pre-existing or new.

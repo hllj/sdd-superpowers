@@ -1,5 +1,5 @@
 # scripts/lib/review-package-lib.sh — source only.
-#   review_package <spec_dir> <base> <head> [coverage_file]   run from inside the target git repo; prints the
+#   review_package <spec_dir|-> <base> <head> [coverage_file]   run from inside the target git repo; prints the
 #                                                             path of the written package. Exit 2 on usage or
 #                                                             range errors. Runs in a subshell so its exit
 #                                                             codes and EXIT trap stay local.
@@ -42,6 +42,9 @@ review_package() (
   TMP=$(mktemp)
   trap 'rm -rf "${TMP}"' EXIT
 
+  # "-" means there is no spec: nothing is read from a spec directory.
+  no_spec=0
+  if [[ "${spec_dir}" == "-" ]]; then no_spec=1; spec_dir="/dev/null/no-spec"; fi
   plan="${spec_dir}/plan.md"
 
   # Exclude the progress log from the diff: its Ruling lines are already in ## Rulings.
@@ -70,12 +73,14 @@ review_package() (
     echo
     echo "## Plan"
     echo
-    if [[ -f "${plan}" ]]; then cat "${plan}"; else echo "${BOUNDED_NOTE}"; fi
+    if [[ -f "${plan}" ]]; then cat "${plan}"; elif (( no_spec )); then echo "not provided"; else echo "${BOUNDED_NOTE}"; fi
     echo
     echo "## Review Focus"
     echo
     if [[ -f "${plan}" ]]; then
       awk '/^## Review Focus[[:space:]]*$/ {f=1; next} f && /^## / {exit} f' "${plan}"
+    elif (( no_spec )); then
+      echo "not provided"
     else
       echo "${BOUNDED_NOTE}"
     fi

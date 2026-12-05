@@ -54,6 +54,18 @@ for b in feat/032-my-feature feat/ABC-7-my-feature; do
   assert_eq "${ERR}" "" "on $b: matches the convention, no warning"
 done
 
+# 033 AC-2.3: only three-digit branch numbers count
+repo_with_031
+mkdir -p "${REPO}/docs/specs/032-prev"
+g branch fix/65-quote-hook-paths; g branch 2026-hotfix; g branch fix/650-x; g branch -D fix/650-x -q
+run_sdd new my-feature
+assert_eq "${OUT}" "docs/specs/033-my-feature" "033 AC-2.3: two- and four-digit branches are ignored"
+# 033 AC-2.4
+repo_with_031
+g branch 040-other
+run_sdd new my-feature
+assert_eq "${OUT}" "docs/specs/041-my-feature" "033 AC-2.4: a three-digit branch without a spec dir counts"
+
 # --- invalid slug: exit 2, nothing created
 repo_with_031
 BAD_SLUG=0
