@@ -109,4 +109,9 @@ SIDE=$(g rev-parse HEAD)
 (cd "$TMP" && "$SCRIPT" review-package "$SPEC" "$HEAD_SHA" "$SIDE" >/dev/null 2>&1); CODE=$?
 assert_exit_nonzero "$CODE" "AC-6.3: non-descendant range rejected"
 
+# 034 AC-1.2: too few arguments names the dash form
+USAGE_OUT=$("$(cd "$(dirname "$0")/../.." && pwd)/bin/sdd" review-package 2>&1)
+assert_eq "$?" "2" "034 AC-1.2: too few arguments: exit 2"
+assert_contains "$USAGE_OUT" "review-package <spec-dir|->" "034 AC-1.2: usage names the dash form"
+
 summarize

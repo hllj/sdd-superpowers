@@ -379,4 +379,12 @@ assert_eq "$(grep '^2\.' <<< "${REVIEW_STEPS}" | grep -c 'stop')" "0" "033 M1: s
 assert_eq "$(grep '^3\.' <<< "${REVIEW_STEPS}" | grep -c 'write no `evidence.md`')" "1" "033 M1: the stop comes after the dispatch"
 assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'without dispatching a second reviewer')" "yes" "033 M2: a failed evidence check does not trigger a second review"
 
+# ===== 034: docs match the behaviour =====
+HOOKDOC=$(cat "${ROOT}/CLAUDE.md")
+assert_eq "$(grep -c -F '`PreToolUse` on `Write` and `Edit` → `pre-write-plan-gate.sh`' <<< "${HOOKDOC}")" "1" "034 AC-1.1: CLAUDE.md plan gate covers Write and Edit"
+assert_eq "$(grep -c -E '^- `Stop` .*reaches the agent.*once per session' <<< "${HOOKDOC}")" "1" "034 AC-1.1: CLAUDE.md Stop reminder reaches the agent once"
+REL="${ROOT}/.claude/memory/feedback_release_process.md"
+assert_eq "$(grep -c -F 'scripts/bump-version.sh X.Y.Z' "${REL}" | tr -d ' ')" "1" "034 AC-1.3: release memory names the bump script"
+assert_eq "$(grep -c -F 'scripts/bump-version.sh --check' "${REL}" | tr -d ' ')" "1" "034 AC-1.3: release memory names --check"
+
 summarize

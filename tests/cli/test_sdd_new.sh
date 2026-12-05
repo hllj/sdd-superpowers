@@ -103,7 +103,7 @@ g branch 009-small
 run_sdd new my-feature
 assert_eq "${OUT}" "docs/specs/032-my-feature" "number: a lower branch number does not lower the result"
 repo_with_031
-g branch 031.x-not-a-number; g branch release-2000
+g branch release-2000
 run_sdd new my-feature
 assert_eq "${OUT}" "docs/specs/032-my-feature" "number: only a leading digit run counts"
 

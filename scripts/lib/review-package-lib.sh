@@ -7,7 +7,7 @@ review_package() (
   BOUNDED_NOTE="bounded: no plan.md — acceptance criteria in spec govern"
 
   usage() {
-    echo "usage: sdd review-package <spec-dir> <base> <head> [coverage-file]" >&2
+    echo "usage: sdd review-package <spec-dir|-> <base> <head> [coverage-file]" >&2
     exit 2
   }
 

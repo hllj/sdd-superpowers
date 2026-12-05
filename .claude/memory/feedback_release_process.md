@@ -8,8 +8,8 @@ metadata:
 Release steps in order:
 
 1. Create release branch: `git checkout -b release/vX.Y.Z`
-2. Bump version in `.claude-plugin/plugin.json` — `"version"` field, semver
-3. Bump version in `.claude-plugin/marketplace.json` — `"plugins"[0]."version"` field, must match plugin.json exactly
+2. Set the version with `scripts/bump-version.sh X.Y.Z`: it writes `plugin.json`, `marketplace.json` and the version assertion in `tests/test_structure.sh`
+3. Confirm the three places agree with `scripts/bump-version.sh --check`
 4. Update `CHANGELOG.md` — add new `## [X.Y.Z] - YYYY-MM-DD` section above the previous release
 5. Update `README.md` — any version badge or "latest release" references
 6. Commit: `chore(release): bump version to vX.Y.Z`

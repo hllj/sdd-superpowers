@@ -7,11 +7,18 @@ CWD="${CWD:-$PWD}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "${SCRIPT_DIR}/../lib/detect-active-spec.sh"
+source "${SCRIPT_DIR}/../lib/reminder.sh"
 
 detect_sdd_project "$CWD" || exit 0
 
 SKILL_NAME=$(echo "$INPUT" | jq -r '.tool_input.skill // .tool_input.skill_name // empty')
 [[ -n "$SKILL_NAME" ]] || exit 0
+
+# session-wrap is what the Stop reminder asks for, so running it settles the reminder.
+SESSION_ID=$(echo "$INPUT" | jq -r '.session_id // empty')
+if [[ -n "$SESSION_ID" && "${SKILL_NAME#sdd-superpowers:}" == "session-wrap" ]]; then
+  touch "$(reminder_marker "$SESSION_ID")" 2>/dev/null || true
+fi
 
 MANIFEST="${CWD}/.claude/integrations.md"
 [[ -f "$MANIFEST" ]] || exit 0

@@ -205,7 +205,7 @@ Hooks run automatically, so a gate can't be skipped by a distracted session or a
 | `PostToolUse` Write memory file | Checks frontmatter and the `MEMORY.md` index entry |
 | `PreToolUse` Bash `git merge`, `git pull`, `gh pr merge` | Blocks merging a feature without PASS evidence; `gh pr merge` needs the branch name, not a number or URL |
 | `SubagentStart` | Gives the 3 SDD agents the active spec, phase and handoff |
-| `Stop` | Once per session, after a turn with writes, reminds the agent to verify and, if the work is finished, run `session-wrap` |
+| `Stop` | Once per session, after a turn with writes, reminds the agent to verify and, if the work is finished, run `session-wrap`; silent once `session-wrap` has run |
 
 ## Requirements
 

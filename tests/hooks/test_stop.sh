@@ -108,7 +108,7 @@ HANDOFF_SENTENCE="append a Handoff via session-wrap"
 # The Stop message exactly as it is today, when no handoff reminder applies.
 BASE_MSG=$'SDD reminder. If the work is finished, invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done. If the work is not finished, carry on and ignore this.'
 
-# stop_message <project-root> <branch> <suffix>: arm had_writes, run Stop, print systemMessage
+# stop_message <project-root> <branch> <suffix>: arm had_writes, run Stop, print additionalContext
 stop_message() {
   local root="$1" branch="$2" sid="${SESSION_ID}-$3" inp state
   state="${TMPDIR:-/tmp}/sdd-state-${sid}.json"
@@ -157,5 +157,14 @@ CHANGED=$(find "$TMP_P/docs/specs" -newer "$MARKER")
 assert_empty "$CHANGED" "AC-7.3: stop hook modifies nothing under docs/specs"
 
 rm -rf "$TMP" "$TMP_P"
+
+# 034 AC-2.1: no session id means no reminder and no marker
+NOID_TMP=$(mktemp -d)
+mkdir -p "$NOID_TMP/p/docs/specs"
+CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" TMPDIR="$NOID_TMP" bash "$STATE_SETTER" <<< "$(make_state_input "$NOID_TMP/p" "" "Write")" > /dev/null
+OUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" TMPDIR="$NOID_TMP" bash "$STOP_SCRIPT" <<< "$(make_stop_input "$NOID_TMP/p" "")")
+assert_empty "$OUT" "034 AC-2.1: no session_id: Stop prints nothing"
+assert_eq "$(find "$NOID_TMP" -name 'sdd-stop-reminded-*' | wc -l | tr -d ' ')" "0" "034 AC-2.1: no session_id: no reminder marker"
+rm -rf "$NOID_TMP"
 
 summarize
