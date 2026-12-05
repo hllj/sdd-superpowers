@@ -24,10 +24,24 @@ while IFS= read -r script_path; do
   [ -f "$FULL" ]
   assert_exit_zero $? "Script exists: $script_path"
 done < <(jq -r '.. | objects | .command? // empty' "$HOOKS_JSON" \
-           | sed "s|\${CLAUDE_PLUGIN_ROOT}||")
+           | sed -e 's|"||g' -e "s|\${CLAUDE_PLUGIN_ROOT}||")
 
 # All hooks use type: command
 TYPES=$(jq -r '.. | objects | .type? // empty' "$HOOKS_JSON" | sort -u)
 assert_eq "$TYPES" "command" "FR-10: all hooks use type: command"
+
+# Every command must survive a plugin root containing spaces (issue #65).
+# Run each exact command string through sh, as Claude Code does.
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+SPACED="$TMP/Application Support/plugin"
+mkdir -p "$SPACED"
+cp -R "$PLUGIN_ROOT/scripts" "$SPACED/scripts"
+while IFS= read -r command; do
+  [ -n "$command" ] || continue
+  printf '{"cwd":"%s"}' "$TMP" \
+    | CLAUDE_PLUGIN_ROOT="$SPACED" sh -c "$command" >/dev/null 2>&1
+  assert_exit_zero $? "issue-65: runs from a spaced plugin root: $command"
+done < <(jq -r '.. | objects | .command? // empty' "$HOOKS_JSON")
 
 summarize

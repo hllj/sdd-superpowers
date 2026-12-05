@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.1] - 2026-12-05
+
+### Fixed
+
+- **Hooks failed with exit 127 when the plugin path contains spaces** (for example under `~/Library/Application Support/` in the Claude desktop app), so no gate or context hook ran. All hook commands in `hooks/hooks.json` now quote the path ([#65](https://github.com/hllj/sdd-superpowers/issues/65)).
+
 ## [5.0.0] - 2026-12-05
 
 Combines features 031 (per-spec progress log and handoff) and 032 (lean plugin rewrite). Neither shipped on its own.
