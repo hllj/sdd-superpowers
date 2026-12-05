@@ -317,7 +317,7 @@ assert_eq "${MISSING}" "" "each of the 8 subcommands has a CLI test file"
 # ===== Release and docs (AC-1.7-adjacent, AC-6.6, AC-7.7-adjacent, AC-10.7 to AC-10.9) =====
 PV=$(jq -r .version "${ROOT}/.claude-plugin/plugin.json" 2>/dev/null)
 MV=$(jq -r '.plugins[0].version // .version' "${ROOT}/.claude-plugin/marketplace.json" 2>/dev/null)
-assert_eq "${PV} ${MV}" "6.0.0 6.0.0" "versions equal and 6.0.0"
+assert_eq "${PV} ${MV}" "6.0.1 6.0.1" "versions equal and 6.0.1"
 
 CL=$(awk '/^## \[5\.0\.0\]/{f=1;next} f&&/^## \[/{exit} f' "${ROOT}/CHANGELOG.md" 2>/dev/null)
 BRK=$(printf '%s\n' "${CL}" | awk '/^### BREAKING/{f=1;next} f&&/^### /{exit} f')

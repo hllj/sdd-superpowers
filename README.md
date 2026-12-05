@@ -77,7 +77,7 @@ The same tasks step by step, in your shell:
 - Auto-update is off by default for third-party marketplaces. Turn it on in `/plugin` under **Marketplaces**, or update by hand.
 - Inside a session, `/plugin` opens the same actions as menus.
 - In the desktop app's Code tab, use **+**, then **Add plugins**. Cloud sessions do not see plugins installed on your computer.
-- To stay on one release, add the marketplace at a tag: `claude plugin marketplace add hllj/sdd-superpowers#v5.0.1`. Remove the marketplace first if you already added it.
+- To stay on one release, add the marketplace at a tag: `claude plugin marketplace add hllj/sdd-superpowers#v6.0.1`. Remove the marketplace first if you already added it.
 - Without a GitHub SSH key, Claude Code clones over HTTPS. If it tries SSH and fails, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
 ### If you installed from Anthropic's plugin directory
