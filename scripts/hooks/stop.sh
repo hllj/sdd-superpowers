@@ -9,6 +9,7 @@ SESSION_ID=$(echo "$INPUT" | jq -r '.session_id // empty')
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "${SCRIPT_DIR}/../lib/detect-active-spec.sh"
 source "${SCRIPT_DIR}/../lib/progress.sh"
+source "${SCRIPT_DIR}/../lib/reminder.sh"
 
 detect_sdd_project "$CWD" || exit 0
 
@@ -16,7 +17,7 @@ detect_sdd_project "$CWD" || exit 0
 [[ "$(echo "$INPUT" | jq -r '.stop_hook_active // false')" != "true" ]] || exit 0
 
 STATE_FILE="${TMPDIR:-/tmp}/sdd-state-${SESSION_ID}.json"
-REMINDED_FILE="${TMPDIR:-/tmp}/sdd-stop-reminded-${SESSION_ID}"
+REMINDED_FILE=$(reminder_marker "${SESSION_ID}")
 HAD_WRITES=false
 
 if [ -f "$STATE_FILE" ]; then
@@ -25,7 +26,8 @@ if [ -f "$STATE_FILE" ]; then
 fi
 
 [[ "$HAD_WRITES" = "true" ]] || exit 0
-# The reminder costs a model turn, so send it once per session.
+# The reminder costs a model turn, so send it once per session; with no session id that cannot be kept.
+[[ -n "${SESSION_ID}" ]] || exit 0
 [[ ! -e "$REMINDED_FILE" ]] || exit 0
 
 MESSAGE=$'SDD reminder. If the work is finished, invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done. If the work is not finished, carry on and ignore this.'

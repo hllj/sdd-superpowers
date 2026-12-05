@@ -14,7 +14,7 @@ case "${cmd}" in
   new)            [[ $# -eq 1 ]] || usage; spec_new "${PWD}" "$1" ;;
   progress)       [[ "${1:-}" == "add" && $# -eq 3 ]] || usage; progress_add "$2" "$3" ;;
   brief)          [[ $# -eq 2 ]] || usage; brief_write "$1" "$2" ;;
-  review-package) [[ $# -ge 3 && $# -le 4 ]] || usage; review_package "$@" ;;
+  review-package) review_package "$@" ;;
   evidence-check) [[ $# -eq 1 || ( $# -eq 3 && "$2" == "--ref" ) ]] || usage
                   evidence_status "${PWD}" "$1" "${3:-}" ;;
   steering)       [[ $# -eq 1 ]] || usage; steering_print "${PWD}" "$1" ;;

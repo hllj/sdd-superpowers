@@ -123,4 +123,48 @@ OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
 assert_empty "$OUTPUT" "Negative path: silent outside an SDD project (no docs/specs/)"
 
 rm -rf "$TMP" "$TMP_NON_SDD"
+# 034 AC-2.2 to AC-2.4: running session-wrap through the Skill tool silences the Stop reminder
+MARK_TMP=$(mktemp -d)
+SDD_P="$MARK_TMP/sdd"; PLAIN_P="$MARK_TMP/plain"
+mkdir -p "$SDD_P/docs/specs" "$PLAIN_P"
+skill_run() { # <project> <session> <skill>
+  TMPDIR="$MARK_TMP" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$(jq -n --arg cwd "$1" --arg sid "$2" --arg skill "$3" \
+    '{hook_event_name:"PostToolUse",session_id:$sid,cwd:$cwd,tool_name:"Skill",tool_input:{skill:$skill}}')"
+}
+stop_after() { # <session>
+  printf '{"had_writes":true}' > "$MARK_TMP/sdd-state-$1.json"
+  TMPDIR="$MARK_TMP" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$PLUGIN_ROOT/scripts/hooks/stop.sh" <<< "$(jq -n --arg cwd "$SDD_P" --arg sid "$1" \
+    '{hook_event_name:"Stop",session_id:$sid,cwd:$cwd}')"
+}
+for name in session-wrap sdd-superpowers:session-wrap; do
+  sid="w-${name%%:*}"
+  skill_run "$SDD_P" "$sid" "$name" > /dev/null
+  assert_empty "$(stop_after "$sid")" "034 AC-2.2: after ${name}: Stop prints nothing"
+done
+skill_run "$SDD_P" other sdd-superpowers:sdd-review > /dev/null
+assert_contains "$(stop_after other)" "session-wrap" "034 AC-2.3: after another skill: reminder sent"
+skill_run "$PLAIN_P" plain session-wrap > /dev/null
+assert_eq "$([[ -e "$MARK_TMP/sdd-stop-reminded-plain" ]] && echo marked || echo none)" "none" "034 AC-2.4: non-SDD project: no marker"
+assert_eq "$(find "$SDD_P" -type f | wc -l | tr -d ' ')" "0" "034 contract: nothing written under the project"
+rm -rf "$MARK_TMP"
+
+# 034 review: remaining branches of the marker step
+EDGE_TMP=$(mktemp -d)
+EDGE_P="$EDGE_TMP/p"
+mkdir -p "$EDGE_P/docs/specs" "$EDGE_P/.claude"
+printf '| Trigger Skill | Custom Skill | Purpose |\n|---|---|---|\n| session-wrap | my:notify | tell |\n' > "$EDGE_P/.claude/integrations.md"
+wrap_input() { # <session>
+  jq -n --arg cwd "$EDGE_P" --arg sid "$1" '{hook_event_name:"PostToolUse",session_id:$sid,cwd:$cwd,tool_name:"Skill",tool_input:{skill:"session-wrap"}}'
+}
+OUT=$(TMPDIR="$EDGE_TMP" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$(wrap_input both)")
+assert_contains "$OUT" "my:notify" "034 contract: session-wrap still gets its integration offer"
+assert_eq "$([[ -e "$EDGE_TMP/sdd-stop-reminded-both" ]] && echo marked || echo none)" "marked" "034 contract: and the marker is created"
+TMPDIR="$EDGE_TMP" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$(wrap_input "")" > /dev/null
+assert_eq "$([[ -e "$EDGE_TMP/sdd-stop-reminded-" ]] && echo marked || echo none)" "none" "034 AC-2.1: no session_id: Skill hook creates no marker"
+OUT=$(TMPDIR="$EDGE_TMP/missing" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$(wrap_input ro)" 2>/dev/null); CODE=$?
+assert_eq "$CODE" "0" "034 contract: unwritable TMPDIR: exit 0"
+assert_contains "$OUT" "my:notify" "034 contract: unwritable TMPDIR: offer still printed"
+assert_eq "$(unset TMPDIR; source "$PLUGIN_ROOT/scripts/lib/reminder.sh"; reminder_marker s1)" "/tmp/sdd-stop-reminded-s1" "034 contract: marker falls back to /tmp"
+rm -rf "$EDGE_TMP"
+
 summarize
