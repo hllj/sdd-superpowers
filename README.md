@@ -200,7 +200,7 @@ Hooks run automatically, so a gate can't be skipped by a distracted session or a
 | Event | What it does |
 |---|---|
 | `SessionStart` | Injects the foundation, memory index, active spec and its `progress.md` |
-| `PreToolUse` Write `plan.md` | Blocks the plan unless `spec.md` is `Approved` |
+| `PreToolUse` Write or Edit `plan.md` | Blocks the plan unless `spec.md` is `Approved` |
 | `PreToolUse` Write or Edit | Records that this session wrote files |
 | `PostToolUse` Write memory file | Checks frontmatter and the `MEMORY.md` index entry |
 | `PreToolUse` Bash `git merge`, `git pull`, `gh pr merge` | Blocks merging a feature without PASS evidence; `gh pr merge` needs the branch name, not a number or URL |

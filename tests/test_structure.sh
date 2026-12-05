@@ -291,7 +291,7 @@ EXPECTED_TRIPLES=$(printf '%s\n' \
   'PreToolUse@@Bash@@pre-bash-merge-evidence-gate.sh' 'PreToolUse@@Edit@@pre-write-edit-state.sh' \
   'PostToolUse@@Write@@post-write-memory-validate.sh' 'PostToolUse@@Skill@@post-skill-integration-check.sh' \
   'SubagentStart@@^(sdd-superpowers:)?(implementer|spec-challenger|code-reviewer)$@@subagent-start.sh' \
-  'Stop@@@@stop.sh' | sort | tr '\n' ' ')
+  'PreToolUse@@Edit@@pre-write-plan-gate.sh' 'Stop@@@@stop.sh' | sort | tr '\n' ' ')
 assert_eq "${HOOK_TRIPLES}" "${EXPECTED_TRIPLES}" "hooks.json: same 8 scripts, anchored SubagentStart matcher"
 
 LEFTOVER=""

@@ -42,6 +42,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-plan-gate.sh\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/pre-write-edit-state.sh\"",
             "timeout": 5
           }

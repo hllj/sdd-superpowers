@@ -15,7 +15,8 @@ spec_next_number() {
   done
   while IFS= read -r ref; do
     name="${ref##*/}"
-    [[ "${name}" =~ ^([0-9]+)- ]] || continue
+    # Only the padded form counts: fix/65-… and 2026-hotfix are not spec numbers.
+    [[ "${name}" =~ ^([0-9]{3})- ]] || continue
     n=$((10#${BASH_REMATCH[1]}))
     if (( n > max )); then max="${n}"; fi
   done < <(git -C "${cwd}" for-each-ref --format='%(refname:short)' refs/heads refs/remotes 2>/dev/null || true)
