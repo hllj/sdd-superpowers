@@ -80,6 +80,22 @@ The same tasks step by step, in your shell:
 - To stay on one release, add the marketplace at a tag: `claude plugin marketplace add hllj/sdd-superpowers#v5.0.1`. Remove the marketplace first if you already added it.
 - Without a GitHub SSH key, Claude Code clones over HTTPS. If it tries SSH and fails, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
+### Moving from Anthropic's plugin directory
+
+If `claude plugin list` shows `sdd-superpowers@anthropic-plugin-directory`, the update commands above do not apply to that copy. Remove it first, so that two copies do not run their hooks side by side:
+
+```bash
+claude plugin uninstall sdd-superpowers@anthropic-plugin-directory
+```
+
+Then install from this repository:
+
+```bash
+claude plugin install sdd-superpowers --marketplace hllj/sdd-superpowers
+```
+
+Restart Claude Code, and check that `claude plugin list` shows one `sdd-superpowers` entry. If you installed with a `--scope` other than `user`, pass the same `--scope` to the uninstall command.
+
 ## How it works
 
 ```mermaid
