@@ -1,0 +1,31 @@
+name: test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The suite and the `env bash` scripts must use the system bash: 3.2 on macOS, not a Homebrew one.
+      - name: Put system bash first on PATH
+        if: runner.os == 'macOS'
+        run: echo "/bin" >> "$GITHUB_PATH"
+      - name: Show tool versions
+        run: |
+          bash --version | head -n 1
+          git --version
+          jq --version
+      - name: Run test suite
+        run: bash tests/hooks/run_all.sh
