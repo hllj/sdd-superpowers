@@ -21,3 +21,4 @@ Finding: M7 a no-op branch line in test_sdd_new — deferred
 Finding: M8 execute spec commit fails when nothing is uncommitted — deferred
 Ruling: user approved the Rulings and Deferred Minors lists; evidence set to PASS — explicit approval in chat — cost if wrong: none
 Phase: review — complete — 2026-12-05 — evidence PASS
+Phase: finish — complete — 2026-12-05
