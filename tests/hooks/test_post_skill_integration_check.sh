@@ -13,7 +13,7 @@ mkdir -p "$TMP/docs/specs" "$TMP/.claude"
 make_input() {
   jq -n --arg cwd "$1" --arg skill "$2" \
     '{"hook_event_name":"PostToolUse","session_id":"t1","cwd":$cwd,
-      "tool_name":"Skill","tool_input":{"skill_name":$skill}}'
+      "tool_name":"Skill","tool_input":{"skill":$skill}}'
 }
 
 # AC-2.5: silent when no manifest file exists
@@ -95,6 +95,18 @@ EXIT_CODE=0
 OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT") || EXIT_CODE=$?
 assert_exit_zero "$EXIT_CODE" "Documented limitation: literal pipe in Purpose does not crash the hook"
 assert_contains "$OUTPUT" "pipe-purpose" "Documented limitation: custom skill name still matched despite pipe in Purpose"
+
+# The Skill tool sends the name as `skill`, usually namespaced with the plugin
+cat > "$TMP/.claude/integrations.md" <<'EOF2'
+| Trigger Skill | Custom Skill | Purpose |
+|---|---|---|
+| sdd-plan | real-payload | p |
+EOF2
+for name in sdd-plan sdd-superpowers:sdd-plan; do
+  INPUT=$(jq -n --arg cwd "$TMP" --arg s "$name" '{cwd:$cwd,tool_name:"Skill",tool_input:{skill:$s}}')
+  OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
+  assert_contains "$OUTPUT" "real-payload" "tool_input.skill=$name matches a bare Trigger Skill row"
+done
 
 # Negative path: silent outside an SDD project (no docs/specs/)
 TMP_NON_SDD=$(mktemp -d)

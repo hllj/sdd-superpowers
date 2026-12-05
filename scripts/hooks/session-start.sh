@@ -26,7 +26,7 @@ if [ -f "${CWD}/.claude/memory/foundation.md" ]; then
   append_section ".claude/memory/foundation.md" "$(cat "${CWD}/.claude/memory/foundation.md")"
 fi
 
-ACTIVE_SPEC_DIR=$(detect_active_spec "$CWD")
+ACTIVE_SPEC_DIR=$(active_spec_strict "$CWD")
 PROGRESS_FILE=""
 if [[ -n "$ACTIVE_SPEC_DIR" ]]; then
   PROGRESS_FILE=$(progress_file "$ACTIVE_SPEC_DIR" || true)

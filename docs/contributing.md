@@ -92,7 +92,7 @@ Every failure prints a one-line reason to stderr. `sdd status` and `sdd steering
 | `sdd progress add` | Validates a line against the progress grammar, then appends it |
 | `sdd brief` | Writes the implementer brief under `.sdd/` and prints the brief path and a worktree-relative report path |
 | `sdd review-package` | Builds the reviewer's diff package |
-| `sdd evidence-check` | Checks `evidence.md` reads `**Status:** PASS`, optionally at a ref |
+| `sdd evidence-check` | Checks `evidence.md` reads `**Status:** PASS`; at a ref, also that no code changed since its `**SHA:**` |
 | `sdd steering` | Prints the steering files whose `loaded-by` names the skill |
 | `sdd lint` | Lints `skills`, a `plan`, a `memory` file or a `progress` log |
 

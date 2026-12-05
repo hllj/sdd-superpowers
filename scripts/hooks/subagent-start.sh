@@ -15,7 +15,7 @@ source "${SCRIPT_DIR}/../lib/progress.sh"
 
 detect_sdd_project "$CWD" || exit 0
 
-ACTIVE_SPEC_DIR=$(detect_active_spec "$CWD")
+ACTIVE_SPEC_DIR=$(active_spec_strict "$CWD")
 [[ -n "$ACTIVE_SPEC_DIR" ]] || exit 0
 
 PROGRESS_FILE=$(progress_file "${ACTIVE_SPEC_DIR}" || true)

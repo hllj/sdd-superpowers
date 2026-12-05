@@ -119,5 +119,11 @@ assert_contains "$(ctx_of "$OUT_B")" "^Phase: execute — started — 2026-12-03
 assert_eq "$([[ $((T_END - T_START)) -lt 5 ]] && echo fast || echo "slow: $((T_END - T_START))s")" "fast" \
   "2000-line progress under 5s"
 
+# On a branch with no spec number, no spec is injected as active
+CTX_M=$(ctx_of "$(cd "$TMP" && git() { echo "master"; }; export -f git; \
+  CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" CWD="$TMP" bash "$SCRIPT" <<< "$INPUT")")
+assert_eq "$(echo "$CTX_M" | grep -c 'Active spec')" "0" "master: no spec injected as active"
+assert_contains "$CTX_M" "Foundation content" "master: foundation still injected"
+
 rm -rf "$TMP" "$TMP_NOSDD"
 summarize

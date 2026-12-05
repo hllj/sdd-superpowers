@@ -6,6 +6,7 @@ description: Template for docs/specs/NNN-slug/evidence.md, written by sdd-review
 # Evidence: <Feature>
 
 **Status:** FAIL
+**SHA:** <reviewed commit>
 
 ## Acceptance Criteria
 

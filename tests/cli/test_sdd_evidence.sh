@@ -49,7 +49,9 @@ for body in 'status: pass' '**Status:** PASS (pending)' 'see **Status:** PASS la
 done
 
 # --- --ref reads the committed tree, not the working copy
-printf '# Evidence\n\n**Status:** PASS\n' > "${EV}"
+echo base > "${REPO}/code"; g add -A; g commit -q -m "code"
+SHA=$(g rev-parse HEAD)
+printf '# Evidence\n\n**Status:** PASS\n**SHA:** %s\n' "${SHA}" > "${EV}"
 g add -A; g commit -q -m "evidence PASS"
 printf '# Evidence\n\n**Status:** FAIL\n' > "${EV}"
 run_sdd evidence-check "${SPEC_REL}" --ref HEAD
@@ -69,6 +71,22 @@ run_sdd evidence-check "${SPEC_REL}" --ref HEAD
 assert_eq "${CODE}" "1" "--ref with no evidence.md in the tree: exit 1"
 assert_quiet_stdout "--ref with no evidence.md in the tree: exit 1"
 assert_has "$(reason)" "no evidence.md" "--ref with no evidence.md in the tree: no evidence.md"
+
+# --- --ref binds PASS to the reviewed SHA
+at_ref() { run_sdd evidence-check "${SPEC_REL}" --ref HEAD; }
+commit_ev() { mkdir -p "${REPO}/${SPEC_REL}"; printf '**Status:** PASS\n%s\n' "$1" > "${EV}"; g add -A; g commit -q -m ev; }
+commit_ev ""
+at_ref; assert_eq "${CODE}" "1" "--ref without a SHA line fails"; assert_has "$(reason)" "no SHA line" "--ref: names the missing SHA"
+commit_ev "**SHA:** deadbeef"
+at_ref; assert_eq "${CODE}" "1" "--ref with an unknown SHA fails"; assert_has "$(reason)" "not an ancestor" "--ref: names the bad SHA"
+SHA=$(g rev-parse HEAD)
+commit_ev "**SHA:** ${SHA}"
+mkdir -p "${REPO}/docs/lessons" "${REPO}/.claude/memory"
+echo p > "${REPO}/${SPEC_REL}/progress.md"; echo l > "${REPO}/docs/lessons/l.md"; echo m > "${REPO}/.claude/memory/m.md"
+g add -A; g commit -q -m bookkeeping
+at_ref; assert_eq "${CODE}" "0" "bookkeeping commits after the SHA still pass"
+echo changed > "${REPO}/code"; g add -A; g commit -q -m "code after PASS"
+at_ref; assert_eq "${CODE}" "1" "code committed after the SHA fails"; assert_has "$(reason)" "changed since" "--ref: names the change"
 
 # --- usage errors exit 2
 run_sdd evidence-check;                         assert_eq "${CODE}" "2" "usage error exits 2: no arguments"
