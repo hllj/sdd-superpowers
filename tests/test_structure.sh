@@ -352,4 +352,15 @@ if [[ -n "${EVT}" ]]; then
 fi
 assert_eq "${OK}" "yes" "evidence template sections and starts FAIL"
 
+# Steering `loaded-by` names only skills that exist
+BAD=""
+for f in "${ROOT}"/.claude/memory/steering/*.md; do
+  for s in $(sed -n 's/^loaded-by:[[:space:]]*//p' "$f" | tr ',' ' '); do
+    [[ -f "${ROOT}/skills/${s}/SKILL.md" ]] || BAD="${BAD}${s} "
+  done
+done
+assert_eq "${BAD}" "" "steering loaded-by lists only existing skills"
+grep -qF '**SHA:**' "${ROOT}/skills/sdd-review/templates/evidence.md"
+assert_eq "$?" "0" "evidence template has the SHA line"
+
 summarize

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Evidence is bound to a commit.** `evidence.md` needs a `**SHA:**` line; the merge hook and `sdd evidence-check --ref` fail when it is missing or when anything outside the spec directory, `docs/lessons/` or `.claude/memory/` changed after it.
+- **The merge hook also gates** `git pull <remote> <branch>`, `gh pr merge`, and a merge chained after `git checkout main`. `gh pr merge` with a PR number or URL is denied; pass the branch name.
+- **Hooks no longer guess the active spec** from directory modification time. Like `sdd status`, they use only the spec numbered by the current branch.
+
+### Fixed
+
+- The custom integration hook never fired: it read `tool_input.skill_name` instead of `tool_input.skill`.
+- `team-practices` steering named the removed `using-git` skill instead of `sdd-execute`.
+
 ## [5.0.1] - 2026-12-05
 
 ### Fixed

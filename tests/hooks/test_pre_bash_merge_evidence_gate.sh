@@ -18,8 +18,11 @@ branch_with() {
   g checkout -q -b "$1" master
   mkdir -p "$TMP/docs/specs/$2"
   echo "# Spec" > "$TMP/docs/specs/$2/spec.md"
-  [[ -n "${3:-}" ]] && printf '%s\n' "$3" > "$TMP/docs/specs/$2/evidence.md"
   g add -A; g commit -q -m "spec $2"
+  if [[ -n "${3:-}" ]]; then
+    printf '%s\n**SHA:** %s\n' "$3" "$(g rev-parse HEAD)" > "$TMP/docs/specs/$2/evidence.md"
+    g add -A; g commit -q -m "evidence $2"
+  fi
   g checkout -q master
 }
 
@@ -135,8 +138,41 @@ assert_eq "$(decision "$(run "$TMP_MAIN" "git merge 030-x")")" "deny" "HEAD = ma
 
 # AC-9.7 / RF-2: non-main HEAD allowed
 g checkout -q -b 031-other
-allow_case "git checkout master && git merge 030-missing" "AC-9.7: non-main HEAD allowed (RF-2 compound command)"
+allow_case "git merge 030-missing" "AC-9.7: non-main HEAD allowed"
+deny_case "git checkout master && git merge 030-missing" "checkout master in the same command is gated"
+deny_case "git switch master; git merge 030-missing" "switch master in the same command is gated"
+deny_case "git checkout -q master && git pull . 030-missing" "checkout master then pull is gated"
+allow_case "git checkout master && git merge 030-pass" "checkout master then merge of an evidenced branch allowed"
 g checkout -q master
+allow_case "git checkout 031-other && git merge 030-missing" "switching off master first is not gated"
+allow_case "git checkout -b scratch && git merge 030-missing" "new branch first is not gated"
+deny_case "git checkout -- docs && git merge 030-missing" "path checkout does not change the branch"
+
+# git pull <repo> <branch> merges too
+deny_case "git pull . 030-missing" "pull . <branch> is gated"
+deny_case "git pull --no-rebase . 030-fail" "pull with options is gated"
+deny_case "git pull origin 030-missing" "pull <remote> <branch> falls back to the local branch"
+allow_case "git pull . 030-pass" "pull of an evidenced branch allowed"
+allow_case "git pull" "bare pull allowed"
+allow_case "git pull origin master" "pull of master allowed"
+
+# gh pr merge
+deny_case "gh pr merge 030-missing --squash" "gh pr merge <branch> is gated"
+deny_case "gh pr merge --body 'x y' owner:030-missing" "gh pr merge skips option values and owner prefix"
+deny_case "gh pr merge 12 --squash" "gh pr merge <number> cannot be checked: denied"
+deny_case "gh pr merge https://github.com/o/r/pull/12" "gh pr merge <url> cannot be checked: denied"
+allow_case "gh pr merge 030-pass --merge" "gh pr merge of an evidenced branch allowed"
+allow_case "gh pr merge chore-release" "gh pr merge of an unprefixed branch allowed"
+allow_case "gh pr merge --disable-auto 12" "gh pr merge --disable-auto merges nothing"
+allow_case "gh pr view 12" "other gh commands allowed"
+g checkout -q 030-missing
+deny_case "gh pr merge --squash" "gh pr merge with no selector uses the current branch"
+g checkout -q master
+
+# evidence is bound to the reviewed SHA
+g checkout -q -b 040-stale 030-pass; echo x > "$TMP/code"; g add -A; g commit -q -m "after PASS"; g checkout -q master
+g branch -q -f 030-stale 040-stale
+deny_case "git merge 030-stale" "code committed after PASS is denied"
 
 allow_case "git status" "AC-9.9: non-merge command allowed"
 assert_empty "$(run "$TMP_NOSDD" "git merge 030-missing")" "AC-9.8: silent outside SDD project"

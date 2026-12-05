@@ -106,7 +106,7 @@ stop_message() {
   state="${TMPDIR:-/tmp}/sdd-state-${sid}.json"
   CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STATE_SETTER" <<< "$(make_state_input "$root" "$sid" "Write")" > /dev/null
   inp=$(make_stop_input "$root" "$sid")
-  (cd "$root" && git() { echo "$branch"; }; export -f git; \
+  (cd "$root" && export FAKE_BRANCH="$branch"; git() { echo "$FAKE_BRANCH"; }; export -f git; \
    CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$inp") | jq -r '.systemMessage // empty'
   rm -f "$state"
 }

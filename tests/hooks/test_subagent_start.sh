@@ -52,7 +52,7 @@ line_of() { echo "$1" | grep -n -m1 -- "$2" | cut -d: -f1 | grep . || echo 0; }
 run_subagent_start() {
   local root="$1" branch="$2" inp
   inp=$(jq -n --arg cwd "$root" '{"hook_event_name":"SubagentStart","session_id":"t1","cwd":$cwd}')
-  (cd "$root" && git() { echo "$branch"; }; export -f git; \
+  (cd "$root" && export FAKE_BRANCH="$branch"; git() { echo "$FAKE_BRANCH"; }; export -f git; \
    CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" CWD="$root" bash "$SCRIPT" <<< "$inp")
 }
 

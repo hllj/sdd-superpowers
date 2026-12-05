@@ -1,6 +1,6 @@
 ---
 scope: team-practices
-loaded-by: sdd-plan, sdd-review, using-git
+loaded-by: sdd-plan, sdd-execute, sdd-review
 ---
 
 # Team Practices

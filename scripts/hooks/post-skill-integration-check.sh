@@ -10,19 +10,20 @@ source "${SCRIPT_DIR}/../lib/detect-active-spec.sh"
 
 detect_sdd_project "$CWD" || exit 0
 
-SKILL_NAME=$(echo "$INPUT" | jq -r '.tool_input.skill_name // empty')
+SKILL_NAME=$(echo "$INPUT" | jq -r '.tool_input.skill // .tool_input.skill_name // empty')
 [[ -n "$SKILL_NAME" ]] || exit 0
 
 MANIFEST="${CWD}/.claude/integrations.md"
 [[ -f "$MANIFEST" ]] || exit 0
 
-MATCHES=$(awk -F'|' -v skill="$SKILL_NAME" '
+MATCHES=$(awk -F'|' -v skill="${SKILL_NAME#sdd-superpowers:}" '
   /^\|/ {
     col1=$2; gsub(/^[ \t]+|[ \t]+$/, "", col1)
     if (col1 == "" || col1 == "Trigger Skill" || col1 ~ /^-+$/) next
     if (NF < 5) next
     col2=$3; gsub(/^[ \t]+|[ \t]+$/, "", col2)
     col3=$4; gsub(/^[ \t]+|[ \t]+$/, "", col3)
+    sub(/^sdd-superpowers:/, "", col1)
     if (col1 == skill) print col2 "\t" col3
   }
 ' "$MANIFEST")

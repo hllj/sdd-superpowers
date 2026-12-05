@@ -25,7 +25,7 @@ fi
 MESSAGE=$'Session end — invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done.'
 
 # Spec 031: remind about a Handoff when the active spec has unfinished progress.
-SPEC_DIR=$(detect_active_spec "$CWD" 2>/dev/null || true)
+SPEC_DIR=$(active_spec_strict "$CWD" 2>/dev/null || true)
 if [[ -n "${SPEC_DIR}" ]]; then
   PROGRESS=$(progress_file "${SPEC_DIR}" 2>/dev/null || true)
   if [[ -n "${PROGRESS}" ]] && ! progress_is_finished "${PROGRESS}"; then

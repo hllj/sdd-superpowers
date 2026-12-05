@@ -15,7 +15,8 @@ When `coverage-format` is `unsupported`, the reviewer enumerates every changed b
 
 ## Evidence
 
-- Record the current SHA and fresh command output, never remembered output.
+- Record fresh command output, never remembered output.
+- Set `**SHA:**` to the full SHA of the reviewed code (`git rev-parse HEAD` after the fix pass is committed). A later change outside the spec directory, `docs/lessons/` or `.claude/memory/` voids PASS.
 - Fill Acceptance Criteria, Diff Branch Coverage, Uncovered Branches, Rulings, Deferred Minors and User Approval.
 - A failing coverage command stays FAIL and is recorded.
 - With no spec there is no PASS evidence: report quality findings only.
