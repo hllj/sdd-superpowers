@@ -12,3 +12,4 @@ Finding: roadmap memory still numbers sdd-retro as 034 — deferred
 Finding: AC-1.2 test rebuilds the sdd path — deferred
 Ruling: user approved the Rulings and Deferred Minors lists; evidence set to PASS — explicit approval in chat — cost if wrong: none
 Phase: review — complete — 2026-12-05 — evidence PASS
+Phase: finish — complete — 2026-12-05
