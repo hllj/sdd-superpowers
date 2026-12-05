@@ -31,6 +31,8 @@ branch_with 030-fail 030-feat '**Status:** FAIL'
 branch_with 030-lower 030-feat 'status: pass'
 branch_with 030-pass 030-feat '**Status:** PASS'
 branch_with 029-old 029-old
+branch_with 001-first 001-first
+branch_with 001-done 001-done '**Status:** PASS'
 branch_with 0300-big 0300-big
 branch_with chore-release 000-chore-dir-unused
 branch_with 031-nodir 999-unrelated
@@ -59,8 +61,10 @@ deny_case "git merge 030-lower" "RF-4: lowercase pass denied"
 allow_case "git merge 030-pass" "AC-9.4: allow when source evidence PASS (master dir has no evidence)"
 allow_case "git merge origin/030-pass" "RF-1: remote-prefixed source resolves to the source commit"
 allow_case "git merge chore-release" "AC-9.5: unprefixed branch allowed"
-allow_case "git merge 029-old" "AC-9.6: spec <=029 allowed"
-deny_case "git merge 0300-big" "RF-5: 0300 compared numerically (>=030), no evidence"
+deny_case "git merge 029-old" "every numbered feature is gated: 029 without evidence denied"
+deny_case "git merge 001-first" "every numbered feature is gated: 001 without evidence denied"
+allow_case "git merge 001-done" "every numbered feature is gated: 001 with PASS evidence allowed"
+deny_case "git merge 0300-big" "RF-5: 4-digit 0300 without evidence denied"
 allow_case "git merge 031-nodir" "numeric-prefixed branch whose spec dir is absent on source allowed"
 allow_case "git merge no-such-branch" "unresolvable source allowed"
 allow_case "git merge -- -030-pass" "source starting with - rejected (allowed, never gated)"
@@ -107,6 +111,11 @@ allow_case "git merge --no-ff" "merge with options only (no heads) allowed"
 allow_case "git merge 'unterminated" "unterminated quote allowed (unresolvable head)"
 allow_case "echo merge done" "mentions merge but is not git merge"
 allow_case "git log merge" "git subcommand other than merge allowed"
+
+# RF-2 (spec 032): a chained cd before git merge is still gated
+deny_case "cd $TMP && git merge 030-missing" "chained cd && git merge still denied"
+deny_case "cd /tmp; git merge --no-ff 030-fail" "chained cd; git merge still denied"
+allow_case "cd $TMP && git merge 030-pass" "chained cd && git merge of an evidenced branch allowed"
 
 # cwd absent -> $PWD
 OUT=$(cd "$TMP" && jq -n '{"hook_event_name":"PreToolUse","session_id":"t1","tool_name":"Bash","tool_input":{"command":"git merge 030-missing"}}' \

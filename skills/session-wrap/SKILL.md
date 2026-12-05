@@ -5,90 +5,26 @@ description: Use when ending a session to capture memory candidates and narrativ
 
 # Session Wrap
 
-**Announce at start:** "Starting session-wrap to capture session memory and lessons."
+## Steps
 
-## Overview
+1. Scan the conversation and this session's `Ruling:`, `BLOCKED:`, `Fix:` and `Finding:` progress lines (`git diff HEAD` on `progress.md`, plus this session's commits).
+2. Draft up to 5 candidates, labeled memory (feedback, project, user, reference) or lesson. Drop what code or git history already tells a fresh session.
+3. Draft one handoff line, unless the spec's last phase line is `finish — complete`.
+4. Ask one chat question with options: Save all, Select, Skip, or Deep review.
+5. Write only what the user approved:
+   - memory into `.claude/memory/<slug>.md` plus its `MEMORY.md` entry
+   - lessons into `docs/lessons/YYYY-MM-DD-<slug>.md` from [the template](templates/lesson.md)
+   - the handoff via `sdd progress add <spec-dir> "<line>"`
+6. Report "N memories, M lessons written", then `handoff written` or `handoff skipped`. Suggest the commit `chore(memory): capture session learnings`.
 
-<examples>
-<example>
-<context>The user says "let's wrap up" at the end of a session with several approach corrections and a couple of external references mentioned along the way.</context>
-<correct>Invoke session-wrap, scan for feedback/project/user/reference memory candidates and lesson candidates, present a labeled digest, and write only the candidates the user approves.</correct>
-<incorrect>Silently write observations to memory without presenting them for approval, or let the session close without checking whether anything is worth capturing.</incorrect>
-</example>
-</examples>
+Nothing worth saving: say so and close without asking. Select naming nothing counts as Skip.
 
-Scan the conversation for knowledge worth preserving. Present candidates for approval. Write only what the user approves — skipped candidates produce no files.
+## Gates
 
-## Quick Mode (auto-digest)
+- No memory, lesson or handoff write without the user's approval in this session; a skipped candidate is never re-proposed.
+- A slug collision needs the user's choice: overwrite, rename or skip.
+- Runs in-session; never spawn subagents.
 
-**When invoked by an endpoint skill (e.g., `finishing-a-development-branch`) or routed via `sdd-workflow`.** Scan the conversation and produce a digest of up to 5 candidates labeled by type:
+## References
 
-```
-**Memory candidates:**
-- [feedback] <summary>
-
-**Lesson candidates:**
-- [lesson] <summary>
-
-Save these?
-1. **Save all** — write all to standard locations; report "N memories written, M lessons written"; suggest commit
-2. **Select** — name bullets to keep; write only those
-3. **Skip** — save nothing
-4. **Deep Mode** — hand off to Deep Mode below
-```
-
-**Select with no bullets named:** Treat as Skip — write nothing.
-**No candidates:** Report "Nothing worth saving found this session." Close without prompting.
-**Over 5:** Present top 5 by significance; note more are available in deep mode.
-**On write:** Memory → `.claude/memory/<slug>.md` + `MEMORY.md`. Lessons → `docs/lessons/YYYY-MM-DD-<slug>.md` (create if needed). On memory slug collision, warn before overwriting. Suggest `chore(memory): capture session learnings`.
-
-## Deep Mode (full review)
-
-**When invoked directly by the user, or when the user selects "Deep Mode" from Quick Mode.** Scan and review each candidate individually, starting from scratch.
-
-### Memory Phase
-
-Scan for facts that are non-obvious from code or git history. Group by type, omit empty groups:
-
-| Type | What to scan for |
-|------|-----------------|
-| `feedback` | Approach corrections or validations the user gave |
-| `project` | Status, goal, or deadline changes that occurred |
-| `user` | New preferences or expertise observed |
-| `reference` | External resources, tools, or docs encountered |
-
-For each candidate, present: type, slug, rationale, and body (Why + How to apply). Ask: Approve, Edit, or Skip? On approval, write `.claude/memory/<slug>.md` and add to `MEMORY.md`. Warn before overwriting an existing slug.
-
-**If no candidates found:** Report "No memory candidates found" and proceed to the lesson phase.
-
-### Lesson Phase
-
-Scan for narrative learnings worth referencing in future specs or plans:
-
-- Decisions that required non-obvious reasoning
-- Approaches that failed before the working solution was found
-- Surprises or constraints discovered during implementation
-- Insights that would change how future specs or plans are written
-
-Present each candidate using the lesson template (see `templates/lesson.md`).
-
-**On approval:** If `docs/lessons/` does not exist, create it. Write to `docs/lessons/YYYY-MM-DD-<slug>.md`.
-
-**If no candidates found:** Report "No lesson candidates found."
-
-### Closing Summary
-
-Report "N memories written, M lessons written." If files were written, suggest: `chore(memory): capture session learnings`.
-
-## Constraints
-
-- Does NOT spawn subagents — runs entirely in-session
-- Does NOT write any file the user has not explicitly approved
-- Does NOT re-propose skipped candidates
-- Quick Mode does NOT auto-write files — the user must explicitly choose "Save all" or "Select"
-
-## Error Handling
-
-- **Memory slug collision**: Warn before overwriting; ask whether to overwrite, rename, or skip.
-- **No candidates found in either phase**: Report "Nothing worth saving found this session" and close without prompting.
-- **User requests gate bypass**: The gate is "no memory or lesson write without explicit user approval." Explain that skipping approval risks writing candidates the user never reviewed. Offer Quick Mode's "Save all" as a faster path that still keeps them in control.
+- [modes.md](references/modes.md): read for Deep review, the Handoff rules and the Progress lines template.

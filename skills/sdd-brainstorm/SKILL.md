@@ -7,53 +7,30 @@ effort: high
 
 # SDD: Brainstorm
 
-## Overview
+Turn a fuzzy idea into an approved PRD and ADRs for `sdd-superpowers:sdd-specify`.
 
-Turn fuzzy ideas into a validated PRD and ADRs through dialogue. Both feed `sdd-superpowers:sdd-specify` as a fast-path input.
+## Steps
 
-<examples>
-<example>
-<context>User says "I'm thinking we might want some kind of notification system — not sure if push, email, or in-app."</context>
-<correct>Invoke sdd-brainstorm: competing approaches and an open technology choice — decide before specifying.</correct>
-<incorrect>Jump to sdd-specify — the competing approaches become blocking [NEEDS CLARIFICATION] items.</incorrect>
-</example>
-<example>
-<context>User says "I want to add dark mode, it's clear: a CSS variable toggle. Can we just spec it?"</context>
-<correct>If the approach is settled and nothing needs investigating, go directly to sdd-specify.</correct>
-<incorrect>Brainstorm every idea regardless of fuzziness — wasted overhead.</incorrect>
-</example>
-</examples>
+1. Run `sdd steering sdd-brainstorm`.
+2. Dispatch an `Explore` agent over the codebase, `docs/specs/` and `docs/adr/` before the first question.
+3. Ask one question at a time, intent first; write back what the user said versus what you assumed. Split a multi-subsystem idea first.
+4. Propose 2-3 approaches with a recommendation. UI or layout questions use `references/visual-mockups.md`.
+5. Investigate each ADR-worthy decision; the rest stay inline in the PRD (`references/process.md`).
+6. Present the design in sections, asking in chat after each.
+7. Run `sdd new <slug>`, then append the started line (`references/process.md`). Report the number and branch plainly.
+8. Write ADRs from `templates/adr.md` (Proposed), then `prd.md` from `templates/prd.md`.
+9. Run the review loop in `references/prd-reviewer.md`.
+10. Ask one chat question with options (approve, change PRD, change ADR). On approval set each ADR to Accepted, append the complete line, invoke `sdd-superpowers:sdd-specify`.
 
-<HARD-GATE>
-Do NOT invoke sdd-specify, sdd-plan, or any implementation skill until the user has approved prd.md and every ADR it links to. Do NOT write code. This skill produces ONLY prd.md and ADR files.
-</HARD-GATE>
+## Gates
 
-## When to Use
+- No specify, plan or code until the user approved `prd.md` and every linked ADR.
+- An ADR goes Proposed to Accepted only on that approval; a superseded ADR is marked "Superseded by <id>", never deleted.
+- The PRD review loop runs at most 3 times, then goes to the user.
+- Approval covers only the artifact shown.
 
-- The idea is vague, exploratory, or has competing approaches ("I'm thinking about…", "what if we…")
-- A technical decision needs investigation before committing — library/framework choice, performance target, security requirement, external integration
-- NOT when the idea is clear, or `prd.md` already exists — go straight to `sdd-superpowers:sdd-specify`
+## References
 
-## Quick Reference
-
-Outputs: `docs/specs/NNN-<feature-slug>/prd.md` (WHY/WHAT) and `docs/adr/<NNN>-<slug>.md` per significant technical decision (HOW, and why).
-
-Steps: Explore agent reads codebase first → intent question first, one question at a time → 2-3 approaches with trade-offs → ADRs only for hard-to-reverse or genuinely competing decisions → section-by-section design approval → ADRs (`Status: Proposed`) then `prd.md` → spec review loop (max 3) → user approval, ADRs flip to `Accepted` → invoke `sdd-superpowers:sdd-specify` with the `prd.md` path.
-
-Approval applies only to the artifact presented — an approved idea or design does not approve the spec or plan.
-
-**REQUIRED READING before proceeding:** [reference.md](reference.md) — step table, checklist, flow diagram, templates, investigation guides, review loop, visual companion.
-
-## Constraints
-
-- Does NOT invoke sdd-specify, sdd-plan, or any implementation skill until the user has explicitly approved `prd.md` and every linked ADR
-- Does NOT write code — this skill produces only `prd.md` and ADR files
-- Does NOT produce a spec — `prd.md` and ADRs feed into sdd-specify; they are different artifacts
-- Does NOT write an ADR for a trivial or obvious decision — mention it inline in `prd.md` instead
-
-## Error Handling
-
-- **`prd.md` already exists**: Skip to `sdd-superpowers:sdd-specify` — do not re-run brainstorm.
-- **User wants to jump straight to implementation**: Stop. Redirect through sdd-specify → sdd-plan → sdd-execute first.
-- **New technical question after the spec exists (e.g., during sdd-plan)**: Re-invoke narrowly for that one decision — one more ADR, no full re-run.
-- **User requests gate bypass**: Explain that unapproved decisions leave no record of why a choice was made; offer to complete the short approval step.
+- `references/process.md`: choosing and investigating ADR decisions, progress lines.
+- `references/visual-mockups.md`: when a question is about UI or layout.
+- `references/prd-reviewer.md`: at step 9.

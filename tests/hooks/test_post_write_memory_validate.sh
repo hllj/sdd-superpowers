@@ -34,6 +34,19 @@ OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
 assert_contains "$OUTPUT" "description" "AC-3.1: mentions missing description"
 assert_contains "$OUTPUT" "type" "AC-3.1: mentions missing metadata.type"
 
+# AC-3.1: validate when the name field is missing
+cat > "$TMP/.claude/memory/noname.md" <<'NONAME'
+---
+description: A memory without a name
+metadata:
+  type: feedback
+---
+# Body
+NONAME
+INPUT=$(make_input "$TMP" "$TMP/.claude/memory/noname.md")
+OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
+assert_contains "$OUTPUT" "'name' field" "AC-3.1: mentions missing name"
+
 # AC-3.1: validate when slug not in MEMORY.md
 cat > "$TMP/.claude/memory/valid.md" <<'VALID'
 ---
@@ -54,6 +67,13 @@ echo "- [valid-memory](valid.md) — test" >> "$TMP/.claude/memory/MEMORY.md"
 INPUT=$(make_input "$TMP" "$TMP/.claude/memory/valid.md")
 OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
 assert_empty "$OUTPUT" "AC-3.1: silent when valid and indexed"
+
+# Index links the filename (underscores) while name: uses dashes — the convention MEMORY.md actually uses
+printf -- '---\nname: reference-by-file\ndescription: d\nmetadata:\n  type: reference\n---\n# Body\n' > "$TMP/.claude/memory/reference_by_file.md"
+echo "- [By file](reference_by_file.md) — test" >> "$TMP/.claude/memory/MEMORY.md"
+INPUT=$(make_input "$TMP" "$TMP/.claude/memory/reference_by_file.md")
+OUTPUT=$(CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$SCRIPT" <<< "$INPUT")
+assert_empty "$OUTPUT" "memory index: silent when MEMORY.md links the filename"
 
 # AC-3.2: silent for writes outside .claude/memory/
 INPUT=$(make_input "$TMP" "$TMP/docs/specs/001-test/spec.md")

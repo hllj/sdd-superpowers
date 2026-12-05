@@ -3,7 +3,7 @@ set -uo pipefail  # intentionally omits -e: tests call commands that return non-
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/helpers.sh"
 
-LIB="$(cd "$SCRIPT_DIR/../.." && pwd)/scripts/hooks/lib/detect-active-spec.sh"
+LIB="$(cd "$SCRIPT_DIR/../.." && pwd)/scripts/lib/detect-active-spec.sh"
 
 echo "--- test_lib.sh: detect-active-spec.sh ---"
 

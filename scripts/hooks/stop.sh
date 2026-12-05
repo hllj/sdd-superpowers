@@ -7,7 +7,8 @@ CWD="${CWD:-$PWD}"
 SESSION_ID=$(echo "$INPUT" | jq -r '.session_id // empty')
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "${SCRIPT_DIR}/lib/detect-active-spec.sh"
+source "${SCRIPT_DIR}/../lib/detect-active-spec.sh"
+source "${SCRIPT_DIR}/../lib/progress.sh"
 
 detect_sdd_project "$CWD" || exit 0
 
@@ -21,6 +22,15 @@ fi
 
 [[ "$HAD_WRITES" = "true" ]] || exit 0
 
-jq -n '{
-  systemMessage: "Session end — invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done."
-}'
+MESSAGE=$'Session end — invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done.'
+
+# Spec 031: remind about a Handoff when the active spec has unfinished progress.
+SPEC_DIR=$(detect_active_spec "$CWD" 2>/dev/null || true)
+if [[ -n "${SPEC_DIR}" ]]; then
+  PROGRESS=$(progress_file "${SPEC_DIR}" 2>/dev/null || true)
+  if [[ -n "${PROGRESS}" ]] && ! progress_is_finished "${PROGRESS}"; then
+    MESSAGE+=$'\n\nIf work on the active spec continues next session, append a Handoff via session-wrap.'
+  fi
+fi
+
+jq -n --arg msg "${MESSAGE}" '{systemMessage: $msg}'

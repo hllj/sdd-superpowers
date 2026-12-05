@@ -7,72 +7,28 @@ effort: high
 
 # SDD: Plan
 
-**Announce at start:** "I'm using the sdd-plan skill to create the implementation plan."
+## Steps
 
-## Overview
+1. Run `sdd steering sdd-plan` and read its output silently.
+2. Read `spec.md` and any linked ADRs. If the spec is unapproved or has open `NEEDS CLARIFICATION` items, go to `sdd-superpowers:sdd-specify`.
+3. Append the plan `started` line (Progress lines in [process.md](references/process.md)).
+4. Draft from [plan.md](templates/plan.md): every FR becomes a task. Apply the checks and self-review in process.md.
+5. Save `docs/specs/NNN-slug/plan.md` at once, with no plan mode.
+6. Run `sdd lint plan` and fix each violation it names.
+7. Choose the mode per process.md and append it as a `Ruling:` line.
+8. Post a summary of at most 10 lines: waves, task count, mode with a one-sentence reason.
+9. Append the `complete` line and continue to `sdd-superpowers:sdd-execute`, unless the user interrupts.
 
-Turn an approved spec into a contract-level plan: interfaces and test cases, no implementation code.
+## Gates
 
-<examples>
-<example>
-<context>spec.md exists but its status is still "Draft" and three [NEEDS CLARIFICATION] items remain open.</context>
-<correct>Do NOT plan. Redirect to sdd-specify to resolve the clarifications and get approval.</correct>
-<incorrect>Plan against the Draft spec — open items surface mid-plan as unknowns.</incorrect>
-</example>
-</examples>
+- No plan without a user-approved spec and zero `NEEDS CLARIFICATION` items.
+- Every task has Files, Interfaces (exact signatures), Test cases, Implements, Depends on, Wave.
+- Code only in Wave 0; later tasks hold contracts, never implementation or test code.
+- Tasks share a wave only if their files are disjoint and they consume only interfaces from an earlier wave.
+- Review Focus: at most 5 entries, each pinned by a named test case.
+- Save and move on; the mode is a Ruling, not a question.
 
-<HARD-GATE>
-Do NOT start planning until `spec.md` exists, the user explicitly approved it in this session, zero `[NEEDS CLARIFICATION]` items remain, and its status is `Approved`.
-</HARD-GATE>
+## References
 
-## Quick Reference
-
-Output: `docs/specs/NNN-slug/plan.md` only. Data-model and API contracts live in the spec's Design and Contracts section.
-
-Call `EnterPlanMode` before drafting and `ExitPlanMode` for approval before writing `plan.md`.
-
-Plan structure: `**Spec:**`/`**Decisions:**` header, Global Constraints, Review Focus (at most 5 entries), Wave 0: Contracts and Stubs, task waves, integration verification. Each task has `**Files:**`, `**Interfaces:**` (Consumes/Produces, exact signatures), `**Test cases:**` (name, Given/When/Then, expected), `**Implements:**`, `**Depends on:**`, `**Wave:**`.
-
-Only Wave 0 holds code: real interface stubs and failing contract tests.
-
-**Wave rule:** tasks share a wave only if their file sets are disjoint and they consume only interfaces committed in an earlier wave.
-
-**REQUIRED READING:** [reference.md](reference.md)
-
-## No Placeholders
-
-These are plan failures:
-- Missing signatures in `**Interfaces:**`
-- Missing test cases for a task
-- "Handle edge cases" or "add error handling" without named cases
-- References to interfaces not defined in Wave 0 or an earlier task
-- "TBD", "TODO", "implement later"
-
-Missing implementation code is NOT a failure; implementation or test code outside Wave 0 is forbidden.
-
-## Self-Review
-
-1. **Spec coverage** — every FR has a task; list gaps
-2. **Placeholder scan** — search for the failures above
-3. **Interface consistency** — Consumes and Produces signatures match across tasks
-4. **Review Focus** — at most 5 entries, each pinned by a named test case in the owning task
-
-## Execution Handoff
-
-After saving `plan.md`, offer two modes and recommend one with a one-sentence reason from the plan:
-
-- **Parallel** — implementer subagents per task, one worktree per task in multi-task waves.
-- **Native** — this session implements the plan itself, then one final review.
-
-Then run `sdd-superpowers:sdd-execute`.
-
-## Constraints
-
-- Does NOT make decisions untraceable to a spec requirement
-- Does NOT plan while any HARD-GATE condition is unmet
-
-## Error Handling
-
-- **`EnterPlanMode`/`ExitPlanMode` are unavailable in the current environment**: Present the draft as a normal message and get explicit approval before writing `plan.md`.
-- **No ADR exists for a feature with unresolved tech choices**: Offer `sdd-superpowers:sdd-brainstorm` to produce the ADR first.
-- **User requests gate bypass**: The gate is "no plan without an approved spec." A plan on a Draft spec needs rework when the spec changes; offer to resolve open items first.
+- [references/process.md](references/process.md): read before drafting; checks, self-review, mode choice, Progress lines.
+- [templates/plan.md](templates/plan.md): the structure to copy.

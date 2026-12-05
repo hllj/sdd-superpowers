@@ -94,6 +94,60 @@ assert_contains "$MSG41" "reference" \
 assert_contains "$MSG41" "session-wrap" \
   "AC-4.2: stop message names session-wrap skill"
 
-rm -rf "$TMP"
+# --- spec 031: handoff reminder ---
+FIX="$SCRIPT_DIR/fixtures"
+HANDOFF_SENTENCE="append a Handoff via session-wrap"
+# The Stop message exactly as it is today, when no handoff reminder applies.
+BASE_MSG=$'Session end — invoke session-wrap to capture memory and lessons:\n  - feedback: approach corrections or validations received this session?\n  - project: status, goal, or deadline changes?\n  - user: new preferences or expertise observed?\n  - reference: external resources encountered?\n\nVerification: run verification-before-completion before claiming any work is done.'
+
+# stop_message <project-root> <branch> <suffix>: arm had_writes, run Stop, print systemMessage
+stop_message() {
+  local root="$1" branch="$2" sid="${SESSION_ID}-$3" inp state
+  state="${TMPDIR:-/tmp}/sdd-state-${sid}.json"
+  CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STATE_SETTER" <<< "$(make_state_input "$root" "$sid" "Write")" > /dev/null
+  inp=$(make_stop_input "$root" "$sid")
+  (cd "$root" && git() { echo "$branch"; }; export -f git; \
+   CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" bash "$STOP_SCRIPT" <<< "$inp") | jq -r '.systemMessage // empty'
+  rm -f "$state"
+}
+
+TMP_P=$(mktemp -d)
+SPEC_P="$TMP_P/docs/specs/011-plugin-hooks"
+mkdir -p "$SPEC_P"
+echo "# Feature 011" > "$SPEC_P/spec.md"
+
+# AC-7.1: writes + unfinished progress -> handoff sentence
+cp "$FIX/progress_normal.md" "$SPEC_P/progress.md"
+MSG_UNF=$(stop_message "$TMP_P" "011-plugin-hooks" "ac71")
+assert_contains "$MSG_UNF" "$HANDOFF_SENTENCE" \
+  "AC-7.1: writes + unfinished progress -> message contains '$HANDOFF_SENTENCE'"
+assert_contains "$MSG_UNF" "session-wrap" \
+  "AC-7.1: reminder message still names session-wrap"
+
+# AC-7.2: writes + no progress.md -> message unchanged
+rm -f "$SPEC_P/progress.md"
+MSG_NOP=$(stop_message "$TMP_P" "011-plugin-hooks" "ac72a")
+assert_eq "$MSG_NOP" "$BASE_MSG" "AC-7.2: writes + no progress -> message unchanged"
+
+# AC-7.2: writes + finished progress -> message unchanged
+cp "$FIX/progress_finished.md" "$SPEC_P/progress.md"
+MSG_FIN=$(stop_message "$TMP_P" "011-plugin-hooks" "ac72b")
+assert_eq "$MSG_FIN" "$BASE_MSG" "AC-7.2: writes + finished progress -> message unchanged"
+
+# AC-7.2: reopened after finish counts as unfinished -> handoff sentence
+cp "$FIX/progress_reopened.md" "$SPEC_P/progress.md"
+MSG_REO=$(stop_message "$TMP_P" "011-plugin-hooks" "ac72c")
+assert_contains "$MSG_REO" "$HANDOFF_SENTENCE" \
+  "AC-7.2: reopened after finish -> message contains '$HANDOFF_SENTENCE'"
+
+# AC-7.3: the Stop hook modifies nothing under docs/specs
+cp "$FIX/progress_normal.md" "$SPEC_P/progress.md"
+find "$TMP_P/docs/specs" -exec touch -t 202001010000 {} +
+MARKER="$TMP_P/marker"; touch "$MARKER"
+stop_message "$TMP_P" "011-plugin-hooks" "ac73" > /dev/null
+CHANGED=$(find "$TMP_P/docs/specs" -newer "$MARKER")
+assert_empty "$CHANGED" "AC-7.3: stop hook modifies nothing under docs/specs"
+
+rm -rf "$TMP" "$TMP_P"
 
 summarize

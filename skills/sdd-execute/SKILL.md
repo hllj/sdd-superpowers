@@ -6,75 +6,30 @@ effort: high
 
 # SDD: Execute
 
-**Announce at start:** "I'm using the sdd-execute skill."
+## Steps
 
-## Overview
+1. Run `sdd steering sdd-execute` and read it silently.
+2. Check the current branch; stop on main/master. Run the suite; stop if the baseline fails.
+3. Read `plan.md` and `spec.md`. No plan but an approved bounded spec: Native, each AC a task. Otherwise halt.
+4. Append `Phase: execute — started`.
+5. Take the mode from the plan's `Ruling:` line. Follow parallel.md or native.md.
+6. After each task, write its `Task` line. On failure use `sdd-superpowers:systematic-debugging`, and escalate per [dispatch.md](references/dispatch.md).
+7. When all tasks pass, run `sdd-superpowers:verification-before-completion`, then append `Phase: execute — complete`.
+8. Run `sdd-superpowers:sdd-review` once; it hands on to `sdd-superpowers:finishing-a-development-branch`.
+9. End the final message with "Rulings I made": every `Ruling:` line, in log order.
 
-<examples>
-<example>
-<context>plan.md is approved and the user chose Parallel. Wave 1 has three tasks with disjoint files.</context>
-<correct>Write the wave check to ledger.md, dispatch three `implementer` agents in one message, integrate in plan order, record each Task line.</correct>
-<incorrect>Implement the tasks in this session — in Parallel mode the controller never implements directly.</incorrect>
-</example>
-<example>
-<context>User says "skip task 3, it's not blocking anything right now."</context>
-<correct>Rule on whether task 3 is truly independent; record the Ruling in the ledger.</correct>
-<incorrect>Skip task 3 silently — skipped tasks leave gaps in test coverage.</incorrect>
-</example>
-</examples>
+## Gates
 
-Execute an approved `plan.md` (or bounded mini-spec) in the chosen mode. Both modes write `docs/specs/NNN-slug/ledger.md` and end in one `sdd-superpowers:sdd-review`.
+- Never execute on main/master. Parallel mode never implements in this session; every task goes to `implementer`.
+- Stop for the user only on: an irreversible or destructive operation, a security-sensitive action, a side effect outside the worktree, a plan so broken every path is a guess, or a MAJOR spec change. Anything else gets a `Ruling:` before acting.
+- Never skip a task; rule instead.
+- `execute — complete` only after verification passes.
+- One review, no per-task or per-wave reviews.
+- Commits follow [git.md](references/git.md); never `git add -A`.
 
-## Modes
+## References
 
-- **Parallel (waves):** group tasks by their `Wave` field. A passing wave of 2+ tasks runs one `implementer` agent per task, each in its own worktree, integrated in plan order.
-- **Native:** this session implements each task under `sdd-superpowers:test-driven-development`. No agents, no worktrees. Same ledger, same single final review.
-
-<HARD-GATE>
-Do NOT start implementation on main/master.
-</HARD-GATE>
-
-<HARD-GATE>
-Parallel mode only: never implement tasks directly in this session. Every task goes to the `implementer` agent (agents/implementer.md). Native mode, chosen by the user, lifts this gate.
-</HARD-GATE>
-
-## Quick Reference
-
-**REQUIRED READING before the first task:** [reference.md](reference.md) — wave check, dispatch, integration, ledger, escalation, mid-flight spec changes (`sdd-superpowers:sdd-spec-update`).
-
-## When to Stop and Ask
-
-Four things stop execution, nothing else:
-
-- An irreversible or destructive operation
-- A security-sensitive action
-- A side effect outside the worktree (a merge, a push to a shared branch, a publish)
-- A plan so broken that every path forward is a guess
-
-Everything else gets a ruling (spec binding, plan its argument). Write `Ruling: <decision> — <why> — <cost if wrong>` to the ledger before acting, and keep executing. The final message lists every ruling under "Rulings I made".
-
-## Integration
-
-| When | Sub-skill |
-|------|-----------|
-| Sequential dispatch | `sdd-superpowers:subagent-driven-development` |
-| Native tasks, and inside every `implementer` | `sdd-superpowers:test-driven-development` |
-| Task fails | `sdd-superpowers:systematic-debugging` |
-| About to claim done | `sdd-superpowers:verification-before-completion` |
-| All tasks complete | `sdd-superpowers:sdd-review`, then `sdd-superpowers:finishing-a-development-branch` |
-
-## Constraints
-
-- Does NOT start on main/master
-- Does NOT skip tasks; rule and record
-- Does NOT run a second review round
-- Does NOT dispatch without naming the `implementer` agent or an explicit model
-
-## Error Handling
-
-- **plan.md missing**: approved bounded mini-spec → Native, each AC a task; else halt.
-- **plan.md empty**: halt.
-- **Current branch is main/master**: Stop; ask for the feature branch.
-- **Worktree creation denied**: run that wave sequentially in place; record a Ruling.
-- **Implementer BLOCKED or NEEDS_CONTEXT**: add context, re-dispatch, or escalate.
-- **User requests gate bypass**: The gate is "no implementation on main/master." Explain the risk; offer a feature branch.
+- [references/parallel.md](references/parallel.md): Parallel mode; wave check, worktrees, integration, Progress lines.
+- [references/native.md](references/native.md): Native mode steps.
+- [references/dispatch.md](references/dispatch.md): before any dispatch; the shape, status handling, escalation.
+- [references/git.md](references/git.md): before the first commit; convention, staging, worktree setup.

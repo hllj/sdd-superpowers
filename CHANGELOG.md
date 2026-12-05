@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-12-05
+
+Combines features 031 (per-spec progress log and handoff) and 032 (lean plugin rewrite). Neither shipped on its own.
+
+### BREAKING
+
+- **Renamed** `ledger.md` to `progress.md` in every spec directory, with no fallback: existing `ledger.md` files are no longer read. Rename them by hand.
+- **Removed or merged five skills.** `subagent-driven-development` and the worktree and commit parts of `using-git` are now in `sdd-execute`; merge and cleanup are in `finishing-a-development-branch`; `receiving-code-review` is now in `sdd-review`; `sdd-spec-update` is now in `sdd-specify`; `writing-skills` moved to a repo-local skill under `.claude/skills/` and is no longer shipped.
+- **`scripts/review-package.sh` is replaced by `sdd review-package`**, a subcommand of the new `bin/sdd` tool. Shared hook logic moved from `scripts/hooks/lib/` to `scripts/lib/`.
+- **`sdd-init` no longer writes `.claude/settings.json`.**
+- **Removed the visual companion server.** `sdd-brainstorm` now shows mockups inline in chat.
+- **Plan approval and the execution-mode question are gone.** After spec approval the user stops only at evidence sign-off and the merge or PR choice (plus four stop conditions and a MAJOR spec change).
+- **`SubagentStart` fires only** for `implementer`, `spec-challenger` and `code-reviewer`.
+- **Requires Claude Code 2.1.91 or later**, which puts the plugin `bin/` directory on PATH.
+- **The evidence gate covers every numbered feature.** `finishing-a-development-branch` and the merge hook now require PASS evidence for all features, not only those numbered 030 or higher. A new project starting at 001 is gated from its first feature.
+
+### Added
+
+- **Per-spec progress log** (`docs/specs/NNN/progress.md`), an append-only lifecycle log written by the phase skills.
+- **SessionStart injection** of the active spec's progress log and **SubagentStart injection** of its phase and handoff.
+- **`sdd-workflow` resume** from the progress log when a session starts mid-feature.
+- **`session-wrap` handoff** entry written to `progress.md` at session end.
+- **`bin/sdd`** with 8 agent-facing subcommands: `status`, `new`, `progress add`, `brief`, `review-package`, `evidence-check`, `steering`, `lint`.
+- **`tests/cli/`** behaviour tests for each subcommand, and `tests/test_structure.sh` structure checks.
+
+### Changed
+
+- The `Stop` hook reminder now prompts for a handoff in `progress.md`.
+- `sdd-brainstorm` may write `progress.md` bookkeeping alongside `prd.md` and ADRs.
+- **Every skill** now follows the Steps / Gates / References shape with word limits, enforced by `sdd lint skills`.
+- Skills are 13 in total.
+- **README** rewritten: a chat Quickstart, plus mermaid diagrams of the pipeline, parallel execution and project files. `docs/contributing.md` gained an architecture diagram and a contributor quickstart.
+- **`sdd brief`** prints the report path relative to the implementer's working root, because worktree-isolated agents cannot write to the main checkout.
+
+### Fixed
+
+- **`sdd-review`** no longer accepts Rulings in place of coverage when `coverage-format` is `unsupported`: hand-counted coverage must meet `branch-threshold`.
+- **Memory lint and the memory hook** accept a `MEMORY.md` entry that links the filename, so memories named `reference-x` in `reference_x.md` are no longer reported as unindexed.
+
 ## [4.0.0] - 2026-12-04
 
 ### BREAKING
