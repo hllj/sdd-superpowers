@@ -13,7 +13,7 @@ effort: high
 2. Detect the base branch as in [options.md](references/options.md).
 3. Ask one chat question with the 3 options in [options.md](references/options.md).
 4. For option 1 (merge) or 2 (PR) only: run `sdd progress add <spec-dir> "Phase: finish — complete — <date>"` and commit it on the feature branch, so the merge or PR carries it. Keep writes nothing.
-5. For option 1 or 2 only: run `sdd evidence-check <spec-dir> --ref HEAD`. If it fails, name the reason in plain language, stop, and invoke `sdd-superpowers:sdd-review`.
+5. For option 1 or 2 only: run `sdd evidence-check <spec-dir> --ref HEAD`. If it fails, name the reason in plain language, then invoke `sdd-superpowers:sdd-review`: with an `evidence.md`, redo verification and sign-off without dispatching a second reviewer.
 6. Execute the choice, then clean up as options.md describes.
 7. Invoke `sdd-superpowers:session-wrap`.
 

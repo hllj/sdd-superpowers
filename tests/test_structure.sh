@@ -373,4 +373,10 @@ assert_eq "$(has_in agents/implementer.md 'report NEEDS_CONTEXT')" "yes" "033 AC
 assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'send the user to')" "no" "033 AC-3.5: finishing does not hand the user a skill"
 assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'invoke `sdd-superpowers:sdd-review`')" "yes" "033 AC-3.5: finishing invokes sdd-review"
 
+# 033 review fixes M1 and M2
+REVIEW_STEPS=$(section "$(skill_md sdd-review)" '## Steps')
+assert_eq "$(grep '^2\.' <<< "${REVIEW_STEPS}" | grep -c 'stop')" "0" "033 M1: step 2 does not stop a no-spec review before the reviewer"
+assert_eq "$(grep '^3\.' <<< "${REVIEW_STEPS}" | grep -c 'write no `evidence.md`')" "1" "033 M1: the stop comes after the dispatch"
+assert_eq "$(has_in skills/finishing-a-development-branch/SKILL.md 'without dispatching a second reviewer')" "yes" "033 M2: a failed evidence check does not trigger a second review"
+
 summarize

@@ -8,8 +8,8 @@ description: Use when implementation claims to be complete and needs a final rev
 ## Steps
 
 1. Find the merge base. Read `coverage-command`, `coverage-format` and `branch-threshold` (default 90) from the test-strategy steering file.
-2. Run `sdd review-package <spec-dir> <merge-base> HEAD [coverage-file]`. With no spec, pass `-` as `<spec-dir>`, skip the AC matrix, write no `evidence.md` and stop after reporting.
-3. Dispatch one `code-reviewer` agent with the package path.
+2. Run `sdd review-package <spec-dir> <merge-base> HEAD [coverage-file]`. With no spec, pass `-` as `<spec-dir>`.
+3. Dispatch one `code-reviewer` agent with the package path. With no spec: no AC matrix; report its findings, write no `evidence.md`, stop.
 4. Triage findings and run the single fix pass: read [fix-pass.md](references/fix-pass.md).
 5. Re-run the tests and coverage. Copy [evidence.md](templates/evidence.md) to the spec directory and fill it from fresh output.
 6. Ask the user one chat question to sign off the Rulings and Deferred Minors, with options approve or change.
