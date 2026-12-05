@@ -47,7 +47,8 @@ assert_eq "$(progress_last_handoff "$FIX/progress_normal.md")" \
   "Handoff: plan — done: spec approved; plan outline drafted — next: write Wave 0 contract tasks — open: none" \
   "progress_last_handoff: fresh handoff printed verbatim"
 STALE=$(progress_last_handoff "$FIX/progress_stale_handoff.md")
-assert_eq "${STALE:0:17}" "Handoff: stale — " \
+# Prefix match, not ${STALE:0:17}: substring offsets count bytes in the C locale.
+assert_eq "$([[ "${STALE}" == "Handoff: stale — "* ]] && echo stale || echo "${STALE}")" "stale" \
   "progress_last_handoff: handoff before last phase is stale"
 assert_contains "$STALE" "Handoff: specify — done: spec approved" \
   "progress_last_handoff: stale output keeps the original line"

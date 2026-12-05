@@ -29,11 +29,15 @@ RESULT=$(cd "$TMP" && git() { echo "001-test-feature"; }; export -f git; \
          CWD="$TMP" detect_active_spec "$TMP")
 assert_contains "$RESULT" "001-test-feature" "detect_active_spec: matches branch NNN prefix to spec dir"
 
-# T4: Fallback to most recently modified spec dir
-touch -t 202001010000 "$TMP/docs/specs/001-test-feature/spec.md"
-touch -t 202501010000 "$TMP/docs/specs/002-another-feature/spec.md"
+# T4: Fallback to most recently modified spec dir. Set the DIRECTORY mtimes (what the fallback reads) and
+# check both directions, so the result cannot come from find's filesystem-dependent order.
+touch -t 202001010000 "$TMP/docs/specs/001-test-feature"
+touch -t 202501010000 "$TMP/docs/specs/002-another-feature"
 RESULT=$(CWD="$TMP" detect_active_spec "$TMP")
 assert_contains "$RESULT" "002-another-feature" "detect_active_spec: fallback returns most recently modified spec dir"
+touch -t 202601010000 "$TMP/docs/specs/001-test-feature"
+RESULT=$(CWD="$TMP" detect_active_spec "$TMP")
+assert_contains "$RESULT" "001-test-feature" "detect_active_spec: fallback follows mtime, not listing order"
 
 # T5: Empty when no spec dirs exist
 TMP_EMPTY=$(mktemp -d)
