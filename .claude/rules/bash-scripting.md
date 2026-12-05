@@ -10,3 +10,4 @@
 ✓ When a script exceeds ~100 lines or needs shared logic, extract into a sourced library under `scripts/lib/`.
 ✗ Never parse `ls` output — use globs or `find` directly.
 ✗ Never use `eval` — use arrays for multi-value data instead.
+✓ Code must run on Linux and on macOS `/bin/bash` 3.2: no `declare -A`, `mapfile`/`readarray` or `${var,,}`; no GNU-only options such as `find -printf`; no substring offsets over non-ASCII text.
