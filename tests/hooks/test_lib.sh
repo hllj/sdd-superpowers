@@ -52,6 +52,19 @@ RESULT=$(spec_dir_for_source "$TMP_G" "origin/030-x")
 assert_eq "$RESULT" "docs/specs/030-x" "spec_dir_for_source: remote-prefixed ref resolves to spec dir"
 RESULT=$(spec_dir_for_source "$TMP_G" "chore")
 assert_empty "$RESULT" "spec_dir_for_source: non-numeric ref returns empty"
+# prefixed branch conventions offered by sdd-init
+gg branch feat/030-x 030-x; gg branch feat/ABC-12-x 030-x; gg branch feat/ABC-12-other 030-x
+assert_eq "$(spec_dir_for_source "$TMP_G" "feat/030-x")" "docs/specs/030-x" "spec_dir_for_source: feat/NNN-slug resolves"
+assert_eq "$(spec_dir_for_source "$TMP_G" "feat/ABC-12-x")" "docs/specs/030-x" "spec_dir_for_source: feat/TICKET-slug resolves by slug"
+assert_empty "$(spec_dir_for_source "$TMP_G" "feat/ABC-12-other")" "spec_dir_for_source: ticket branch with no such slug is empty"
+for b in 030-x feat/030-x feat/ABC-12-x; do
+  gg checkout -q "$b"
+  assert_eq "$(active_spec_strict "$TMP_G")" "$TMP_G/docs/specs/030-x" "active_spec_strict: $b"
+done
+gg checkout -q feat/ABC-12-other
+assert_empty "$(active_spec_strict "$TMP_G")" "active_spec_strict: unknown ticket slug is empty"
+gg checkout -q master
+
 RESULT=$(spec_dir_for_source "$TMP_G" "-030-x")
 assert_empty "$RESULT" "spec_dir_for_source: ref starting with - returns empty"
 RESULT=$(spec_dir_for_source "$TMP_G" "031-nothing")

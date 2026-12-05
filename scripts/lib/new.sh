@@ -46,7 +46,7 @@ spec_new() {
     fi
   done
   # Already on a branch named <digits>-<slug>: adopt its number; that branch is not a conflict.
-  if [[ "${branch}" =~ ^([0-9]+)-${slug}$ ]]; then
+  if [[ "${branch##*/}" =~ ^([0-9]+)-${slug}$ ]]; then
     num=$(printf '%03d' $((10#${BASH_REMATCH[1]})))
   fi
   while IFS= read -r ref; do
@@ -61,7 +61,7 @@ spec_new() {
   target="${num}-${slug}"
   if [[ "${branch}" == "main" || "${branch}" == "master" ]]; then
     git -C "${cwd}" switch -q -c "${target}" 2>/dev/null || { echo "sdd new: could not create branch ${target}" >&2; return 1; }
-  elif [[ "${branch}" != "${target}" ]]; then
+  elif [[ "${branch##*/}" != "${target}" ]] && ! [[ "${branch}" == */* && "${branch##*/}" =~ ^[A-Z]+-[0-9]+-${slug}$ ]]; then
     echo "sdd new: warning: current branch '${branch}' is not named ${target}" >&2
   fi
 
